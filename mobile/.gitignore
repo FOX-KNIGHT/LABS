@@ -1,0 +1,29 @@
+node_modules/
+
+# Firebase files for your own project (add them yourself, see README.md)
+firebase/*.json
+firebase/*.plist
+android/app/google-services.json
+ios/App/App/GoogleService-Info.plist
+
+# Signing keys: never commit these
+*.keystore
+*.jks
+*.p8
+*.p12
+*.mobileprovision
+local.properties
+
+# Build output
+android/.gradle/
+android/build/
+android/app/build/
+android/capacitor-cordova-android-plugins/
+ios/App/build/
+ios/App/DerivedData/
+ios/App/Pods/
+
+# Made again by `npm run prepare:native`
+ios/App/CapApp-SPM/symlinks/
+ios/App/CapApp-SPM/.build/
+ios/App/CapApp-SPM/.swiftpm/

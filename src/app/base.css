@@ -1,0 +1,241 @@
+/* Hallmark · theme: custom · genre: modern-minimal · axes: dark/geometric-sans/cool · modes: light+dark · posture: restrained · v2.0.0 */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+  font-synthesis: none;
+}
+
+/* Installed on a phone with a notch: keep the status bar area unreadable-free with a solid matching notch rail. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--notch-bar);
+  z-index: var(--z-sticky-nav);
+  pointer-events: none;
+}
+
+body {
+  overflow-x: clip;
+  padding-top: env(safe-area-inset-top, 0px);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+button:not(:disabled):active,
+a[href]:active {
+  transform: translateY(1px);
+}
+
+[disabled],
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+[aria-busy="true"] {
+  cursor: progress;
+}
+
+[data-theme="dark"] .logo-light,
+[data-theme="light"] .logo-dark {
+  display: none;
+}
+
+[data-theme="light"] .when-dark,
+[data-theme="dark"] .when-light {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.bar {
+  background: var(--bar);
+}
+
+/* Quiet matte 3D studio ground — depth from tonal range, no halo blur. */
+.stage {
+  background: radial-gradient(112% 92% at 50% 24%, var(--stage-a) 0%, var(--stage-b) 86%);
+  box-shadow: var(--inset-edge);
+}
+
+/* Precision optical corner ticks on hardware instrumentation stages and camera viewfinders. */
+.ticks {
+  position: relative;
+}
+.ticks::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 1.5px solid var(--rule-2);
+  -webkit-mask: conic-gradient(at var(--tick) var(--tick), transparent 75%, var(--ink) 0) 0 0 / calc(100% - var(--tick)) calc(100% - var(--tick));
+  mask: conic-gradient(at var(--tick) var(--tick), transparent 75%, var(--ink) 0) 0 0 / calc(100% - var(--tick)) calc(100% - var(--tick));
+}
+
+.skel {
+  border-radius: var(--radius-card);
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+  opacity: 0.85;
+  animation: skel-pulse 1.5s var(--ease-in-out) infinite alternate;
+}
+@keyframes skel-pulse {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 0.95;
+  }
+}
+
+.gbar {
+  height: 2px;
+  background: linear-gradient(90deg, var(--blue) 0 25%, var(--red) 25% 50%, var(--yellow) 50% 75%, var(--green) 75% 100%);
+}
+
+/* Scanner viewfinder corner brackets and GPU-composited optical sweep. */
+.vf {
+  position: relative;
+}
+.vf > i {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border: 0 solid;
+  pointer-events: none;
+  z-index: 2;
+}
+.vf > i:nth-child(1) {
+  top: 12px;
+  left: 12px;
+  border-top-width: 3px;
+  border-left-width: 3px;
+  border-color: var(--blue);
+  border-top-left-radius: 6px;
+}
+.vf > i:nth-child(2) {
+  top: 12px;
+  right: 12px;
+  border-top-width: 3px;
+  border-right-width: 3px;
+  border-color: var(--red);
+  border-top-right-radius: 6px;
+}
+.vf > i:nth-child(3) {
+  bottom: 12px;
+  left: 12px;
+  border-bottom-width: 3px;
+  border-left-width: 3px;
+  border-color: var(--yellow);
+  border-bottom-left-radius: 6px;
+}
+.vf > i:nth-child(4) {
+  bottom: 12px;
+  right: 12px;
+  border-bottom-width: 3px;
+  border-right-width: 3px;
+  border-color: var(--green);
+  border-bottom-right-radius: 6px;
+}
+.vf-sweep {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  height: 2px;
+  z-index: 3;
+  background: linear-gradient(90deg, transparent, var(--blue-t), transparent);
+  animation: vf-sweep 1.8s var(--ease-in-out) infinite alternate;
+}
+@keyframes vf-sweep {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(220px);
+  }
+}
+
+.pb-nav {
+  padding-bottom: calc(var(--space-3xl) + env(safe-area-inset-bottom));
+}
+
+dialog.sheet {
+  margin: auto 0 0;
+  width: 100%;
+  max-width: 100%;
+  max-height: 92dvh;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  overflow: visible;
+}
+dialog.sheet::backdrop {
+  background: var(--backdrop-scrim);
+}
+dialog.sheet[open] {
+  animation: sheet-in var(--dur-short) var(--ease-out);
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* Touch vs desktop pointer scanning visibility (controlled by lead host setting data-laptop-scan="1"). */
+@media (pointer: fine) {
+  body:not(:has([data-laptop-scan="1"])) .touch-only,
+  body:not(:has([data-laptop-scan="1"])) .vf > i.touch-frame {
+    display: none !important;
+  }
+  body:has([data-laptop-scan="1"]) .fine-only {
+    display: none !important;
+  }
+}
