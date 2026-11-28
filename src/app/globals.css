@@ -1,0 +1,48 @@
+/* Hallmark · theme: custom · genre: modern-minimal · axes: dark/geometric-sans/cool · modes: light+dark · posture: restrained · v2.0.0 */
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./base.css" layer(base);
+
+@layer components {
+  .plate {
+    box-shadow: var(--inset-edge), var(--card-shadow);
+  }
+  .field {
+    @apply h-11 w-full rounded-lg border border-line-strong bg-paper-3 px-3.5 text-[15px] text-fg transition-[background-color,border-color] placeholder:text-muted/75 hover:bg-paper-2 focus:border-focus focus:bg-paper focus:outline-none focus:ring-2 focus:ring-focus/25;
+  }
+  textarea.field {
+    @apply h-auto min-h-24 py-2.5 leading-relaxed;
+  }
+  select.field {
+    @apply cursor-pointer pr-8;
+  }
+  input[type="date"].field {
+    @apply min-w-0;
+  }
+  .check {
+    @apply h-5 w-5 shrink-0 cursor-pointer accent-accent;
+  }
+
+  .tbl {
+    @apply w-full border-collapse text-left text-sm;
+  }
+  .tbl th {
+    @apply border-b border-line bg-paper-2 px-3 py-2.5 text-[13px] font-medium text-muted;
+  }
+  .tbl td {
+    @apply border-b border-line/70 px-3 py-3 align-top tabular-nums;
+  }
+  .tbl tbody tr {
+    @apply transition-colors hover:bg-paper-2/65;
+  }
+  .tbl tr:last-child td {
+    @apply border-b-0;
+  }
+
+  .prose-aurix p {
+    @apply leading-relaxed text-soft;
+  }
+  .prose-aurix p + p {
+    @apply mt-3;
+  }
+}

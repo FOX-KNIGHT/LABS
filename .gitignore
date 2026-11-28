@@ -1,0 +1,21 @@
+node_modules
+.next
+.next-*
+.data
+.env
+.env.local
+*.tsbuildinfo
+next-env.d.ts
+test-results
+playwright-report
+
+# keys and secrets: these must never be committed
+.env.*.local
+.env.production
+.env.development
+.vercel
+*-firebase-adminsdk-*.json
+service-account*.json
+*.jks
+*.keystore
+*.p8

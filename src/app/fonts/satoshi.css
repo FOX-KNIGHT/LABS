@@ -1,0 +1,21 @@
+/* Satoshi */
+@font-face {
+  font-family: 'Satoshi';
+  src: url('./satoshi-1.woff2') format('woff2'),
+       url('./satoshi-2.woff2') format('woff'),
+       url('./satoshi-3.woff2') format('truetype');
+  font-weight: 500;
+  font-display: swap;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Satoshi';
+  src: url('./satoshi-4.woff2') format('woff2'),
+       url('./satoshi-5.woff2') format('woff'),
+       url('./satoshi-6.woff2') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+  font-style: normal;
+}
+
+

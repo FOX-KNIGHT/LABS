@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0f1f">
+<meta name="robots" content="noindex">
+<title>No connection · AURIX</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: #0a0f1f; color: #fff; font-family: Lato, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { width: 100%; max-width: 26rem; text-align: center; }
+  .bar { height: 3px; border-radius: 2px; margin: 0 auto 28px; width: 96px; background: linear-gradient(90deg, #4285f4 0 25%, #ea4335 25% 50%, #fbbc04 50% 75%, #34a853 75% 100%); }
+  h1 { margin: 0; font: 700 28px/1.2 "Source Serif 4", Georgia, serif; }
+  p { margin: 12px 0 0; color: #aab4d4; font-size: 16px; line-height: 1.6; }
+  button { margin-top: 28px; height: 48px; padding: 0 28px; border: 0; border-radius: 10px; background: #4285f4; color: #fff; font: 700 16px/1 inherit; cursor: pointer; }
+  button:focus-visible { outline: 2px solid #8ab4f8; outline-offset: 3px; }
+  .alt { display: block; margin-top: 16px; color: #8ab4f8; font-weight: 700; font-size: 16px; }
+  .alt[hidden] { display: none; }
+  small { display: block; margin-top: 24px; color: #8d97b8; font-size: 13px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<main>
+  <div class="bar" aria-hidden="true"></div>
+  <h1>You are offline</h1>
+  <p>AURIX needs the internet to scan a part and to load your team and kit. Connect to the lab Wi-Fi or mobile data, then try again.</p>
+  <button type="button" onclick="location.reload()">Try again</button>
+  <a id="saved" class="alt" href="/saved" hidden>Open the saved guides</a>
+  <small>Anything you already saved is still there when you reconnect.</small>
+</main>
+<script>
+  // guides saved with "Save for offline" open from this device
+  if ("caches" in window) {
+    caches.keys().then(function (names) {
+      var saved = names.filter(function (n) { return n.indexOf("aurix-saved-") === 0; });
+      if (saved.length) document.getElementById("saved").hidden = false;
+    }).catch(function () {});
+  }
+</script>
+</body>
+</html>

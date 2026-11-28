@@ -1,0 +1,8 @@
+# Keep line endings the build tools expect, whatever computer the files are saved from.
+* text=auto
+*.sh text eol=lf
+mobile/android/gradlew text eol=lf
+*.bat text eol=crlf
+*.png binary
+*.jpg binary
+*.ico binary

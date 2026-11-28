@@ -1,0 +1,16 @@
+node_modules
+.next
+.next-*
+.data
+.git
+.github
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+mobile
+tests
+test-results
+playwright-report
+README.md
+docs
