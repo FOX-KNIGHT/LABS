@@ -65,14 +65,14 @@ export default async function HostDoubtsPage({ searchParams }: { searchParams: P
       <PageTitle eyebrow="Mentor Queue" title="Doubts">Questions from teams. Reply here and the team sees your answer in its app.</PageTitle>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {FILTERS.map((f) => (
-          <Link key={f.id} href={href({ status: f.id, id: null })} aria-current={f.id === status ? "page" : undefined} className={cn("rounded-full border px-3.5 py-1.5 text-sm font-bold transition", f.id === status ? "border-blue/50 bg-blue/14 text-blue-t shadow-sm" : "border-line bg-panel text-muted hover:border-fg/20 hover:text-fg")}>
+          <Link key={f.id} href={href({ status: f.id, id: null })} aria-current={f.id === status ? "page" : undefined} className={cn("chip px-3.5 py-1.5 text-sm font-bold transition", f.id === status ? "border-blue/50 bg-blue/14 text-blue-t" : "hover:border-fg/20 hover:text-fg")}>
             {f.label} <span className="tabular-nums opacity-70">{count(f.id)}</span>
           </Link>
         ))}
         <span className="mx-1 hidden h-5 w-px bg-line sm:block" />
-        <Link href={href({ track: null, id: null })} className={cn("rounded-full border px-3 py-1.5 text-sm font-bold transition", track == null ? "border-blue/50 bg-blue/14 text-blue-t shadow-sm" : "border-line bg-panel text-muted hover:border-fg/20 hover:text-fg")}>All tracks</Link>
+        <Link href={href({ track: null, id: null })} className={cn("chip px-3 py-1.5 text-sm font-bold transition", track == null ? "border-blue/50 bg-blue/14 text-blue-t" : "hover:border-fg/20 hover:text-fg")}>All tracks</Link>
         {[1, 2, 3, 4, 5, 6].map((n) => (
-          <Link key={n} href={href({ track: n, id: null })} aria-label={`Track ${n}`} className={cn("rounded-full border px-3 py-1.5 text-sm font-bold transition", track === n ? "border-blue/50 bg-blue/14 text-blue-t shadow-sm" : "border-line bg-panel text-muted hover:border-fg/20 hover:text-fg")}>T{n}</Link>
+          <Link key={n} href={href({ track: n, id: null })} aria-label={`Track ${n}`} className={cn("chip px-3 py-1.5 text-sm font-bold transition", track === n ? "border-blue/50 bg-blue/14 text-blue-t" : "hover:border-fg/20 hover:text-fg")}>T{n}</Link>
         ))}
       </div>
 
@@ -80,13 +80,13 @@ export default async function HostDoubtsPage({ searchParams }: { searchParams: P
         <div className={cn("space-y-2", open ? "hidden lg:block" : "block")}>
           {list.length === 0 ? <Empty title="No doubts here">Nothing matches this filter. New doubts from teams appear in this list.</Empty> : null}
           {list.map((d) => (
-            <Link key={d.id} href={href({ id: d.id })} className={cn("block rounded-2xl border p-3.5 shadow-card transition", open?.id === d.id ? "border-blue/60 bg-blue/12 ring-1 ring-inset ring-blue/25" : "border-line bg-panel hover:border-blue/40 hover:bg-panel2/60")}>
+            <Link key={d.id} href={href({ id: d.id })} className={cn("bento-bay plate block p-3.5 transition", open?.id === d.id ? "border-blue/60 bg-blue/12 ring-1 ring-inset ring-blue/25" : "hover:border-blue/40 hover:bg-paper-3")}>
               <div className="flex items-center justify-between gap-2">
                 <Badge tone={STATUS[d.status].tone}>{STATUS[d.status].label}</Badge>
                 <span className="text-xs text-muted">{timeAgo(d.updatedAt)}</span>
               </div>
               <p className="mt-2 line-clamp-2 font-bold leading-snug">{d.title}</p>
-              <p className="mt-1 text-sm text-muted">{d.teamName} · {d.replies.length} {d.replies.length === 1 ? "reply" : "replies"}</p>
+              <p className="mt-1 text-sm text-muted">{d.teamName} - {d.replies.length} {d.replies.length === 1 ? "reply" : "replies"}</p>
             </Link>
           ))}
         </div>

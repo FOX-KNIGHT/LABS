@@ -141,13 +141,13 @@ export function AttendanceBoard({ session, rows }: { session: number; rows: Boar
       </div>
 
       {error ? <p role="alert" className="mb-3 rounded-lg bg-red/15 px-3 py-2 text-sm font-bold text-red-t">{error}</p> : null}
-      {groups.length === 0 ? <p className="rounded-2xl border border-line p-6 text-center text-muted">Nobody matches. Clear the search or choose another team.</p> : null}
+      {groups.length === 0 ? <p className="bento-bay border-dashed p-6 text-center text-muted">Nobody matches. Clear the search or choose another team.</p> : null}
 
       <div className="space-y-4 pb-24">
         {groups.map((g) => {
           const done = g.members.filter((r) => marks[r.email]?.status).length;
           return (
-            <section key={g.id} className="rounded-2xl border border-line bg-panel shadow-card">
+            <section key={g.id} className="bento-bay plate">
               <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
                 <h3 className="flex items-center gap-2 text-lg"><Users aria-hidden className="h-4 w-4 text-muted" />{g.name} <span className="text-sm font-normal text-muted">{done} of {g.members.length} marked</span></h3>
                 {g.id !== "none" && done < g.members.length ? (
@@ -163,7 +163,7 @@ export function AttendanceBoard({ session, rows }: { session: number; rows: Boar
                         <Avatar name={r.name} size={36} />
                         <div className="min-w-0">
                           <p className="truncate font-bold">{r.name}</p>
-                          <p className="truncate text-xs text-muted">{r.regNo}{m?.status && m.at ? ` · ${m.by === "you" ? "marked just now" : `${m.by ? `${m.by.split("@")[0]}, ` : ""}${timeAgo(m.at)}`}` : ""}</p>
+                          <p className="truncate text-xs text-muted">{r.regNo}{m?.status && m.at ? ` - ${m.by === "you" ? "marked just now" : `${m.by ? `${m.by.split("@")[0]}, ` : ""}${timeAgo(m.at)}`}` : ""}</p>
                         </div>
                       </div>
                       <div role="group" aria-label={`Attendance for ${r.name}`} className="grid grid-cols-4 gap-1.5 sm:w-80">
@@ -186,7 +186,7 @@ export function AttendanceBoard({ session, rows }: { session: number; rows: Boar
       </div>
 
       {undo ? (
-        <div role="status" className="fixed inset-x-4 bottom-4 z-30 mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl border border-blue/40 bg-panel/95 px-4 py-3 shadow-pop backdrop-blur-lg">
+        <div role="status" className="bento-bay plate fixed inset-x-4 bottom-4 z-30 mx-auto flex max-w-md items-center justify-between gap-3 border-blue/40 bg-paper-2/95 px-4 py-3 backdrop-blur-lg">
           <span className="min-w-0 truncate text-sm font-bold">{undo.label}</span>
           <button type="button" onClick={() => { undo.run(); setUndo(null); }} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-3 text-sm font-bold text-blue-t hover:bg-blue/15"><Undo2 aria-hidden className="h-4 w-4" />Undo</button>
         </div>

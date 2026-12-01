@@ -122,7 +122,7 @@ export default async function Home() {
   return (
     <PublicShell right={<ButtonLink href="/signin" variant="soft" size="sm">Sign in</ButtonLink>}>
       {/* Hero stage */}
-      <section className="grid items-center gap-10 pb-16 pt-8 sm:pb-24 sm:pt-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
+      <section className="cad-grid -mx-4 grid items-center gap-10 rounded-xl border border-line/70 px-4 pb-16 pt-8 sm:mx-0 sm:px-6 sm:pb-24 sm:pt-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14 lg:px-8">
         <div>
           <h1 className="max-w-[16ch] text-[2.65rem] leading-[1.01] sm:text-[3.75rem] xl:text-[4.25rem]">
             Build a working IoT device in four weeks.
@@ -253,6 +253,10 @@ export default async function Home() {
               <dd className="text-[15px] leading-relaxed text-muted">Pick where each wire lands on the DevKit and spot missing voltage dividers or 3.3 V hazards on the 3D model.</dd>
             </div>
             <div className="grid gap-2 py-5 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] sm:items-baseline">
+              <dt className="text-base font-medium text-fg">Web Serial and resistor lab</dt>
+              <dd className="text-[15px] leading-relaxed text-muted">Decode live ESP32 USB serial logs for brownouts and panics, verify 4-band resistor values and 5 V dividers, and print lab wiring sheets right in your browser.</dd>
+            </div>
+            <div className="grid gap-2 py-5 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] sm:items-baseline">
               <dt className="text-base font-medium text-fg">Track kit issue and viva</dt>
               <dd className="text-[15px] leading-relaxed text-muted">See what the lab desk has issued to your team, tick weekly build steps, submit checkpoints, and ask mentors.</dd>
             </div>
@@ -261,7 +265,7 @@ export default async function Home() {
       </section>
 
       {/* Closing band */}
-      <section className="rounded-xl border border-line bg-paper-2 px-6 py-12 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:px-10">
+      <section className="bento-bay ticks px-6 py-12 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:px-10">
         <div className="max-w-lg">
           <h2 className="text-2xl sm:text-3xl">Ready for kickoff?</h2>
           <p className="mt-2 text-base text-muted">Sign in with your college email. Your team, kit, and checkpoints are waiting.</p>

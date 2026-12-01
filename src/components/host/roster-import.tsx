@@ -70,7 +70,7 @@ export function RosterImport() {
       ) : null}
       <Status state={state} />
       {summary ? (
-        <div className="mt-4 rounded-2xl border border-line bg-bg2 p-4">
+        <div className="bento-bay mt-4 p-4">
           <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {[
               ["New people", summary.created],

@@ -5,6 +5,7 @@ import { contactEmail, isDemo } from "@/lib/env";
 import { HOST_LEVEL_LABEL, type Capability, type HostLevel } from "@/lib/types";
 import { can } from "@/lib/permissions";
 import { HostNav, MemberBottomNav, MemberTopNav, MoreMenu, SignOutButton, ThemeToggle, type HostNavItem } from "./chrome";
+import { CommandPalette } from "./command-palette";
 import { OfflineStrip } from "./offline";
 import { Avatar, Badge, cn } from "./ui";
 
@@ -115,11 +116,12 @@ export function PublicShell({ children, right }: { children: ReactNode; right?: 
     <div className="flex min-h-dvh flex-col">
       <DemoRibbon />
       <div className="gbar" />
-      <header className="border-b border-line bg-paper">
+      <header className="bar sticky top-[env(safe-area-inset-top)] z-20 border-b border-line">
         <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-8">
           <Wordmark />
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3">
             <Partners />
+            <CommandPalette scope="public" />
             {right}
             <ThemeToggle />
           </div>
@@ -141,11 +143,12 @@ export function MemberShell({ children, name, teamName, doubtBadge, laptopScan =
       <div className="gbar" />
       <header className="bar sticky top-[env(safe-area-inset-top)] z-20 border-b border-line">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-8">
-          <div className="flex min-w-0 items-center gap-6">
-            <Wordmark href="/w/iot" sub="IoT Workshop" />
+          <div className="flex min-w-0 items-center gap-5">
+            <Wordmark href="/w/iot" sub="IoT Lab" />
             <MemberTopNav doubtBadge={doubtBadge} />
           </div>
           <div className="flex items-center gap-2">
+            <CommandPalette scope="member" />
             <Link href="/w/iot/account" className="hidden items-center gap-2.5 rounded-lg py-1 pl-2.5 pr-1 text-right text-sm leading-tight transition-colors hover:bg-paper-3 2xl:flex" title="Your account">
               <span>
                 <span className="block font-medium text-fg">{name}</span>
@@ -195,7 +198,7 @@ export function HostShell({ children, name, level, badges }: { children: ReactNo
     <div className="flex min-h-dvh flex-col">
       <DemoRibbon />
       <div className="gbar" />
-      <header className="bar border-b border-line">
+      <header className="bar sticky top-[env(safe-area-inset-top)] z-20 border-b border-line">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-8">
           <div className="flex items-center gap-4">
             <Wordmark href="/host" />
@@ -204,6 +207,7 @@ export function HostShell({ children, name, level, badges }: { children: ReactNo
             </Badge>
           </div>
           <div className="flex items-center gap-2.5">
+            <CommandPalette scope="host" />
             <span className="hidden sm:inline-flex">
               <Avatar name={name} size={34} />
             </span>

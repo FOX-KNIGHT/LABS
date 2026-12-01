@@ -3,31 +3,214 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0a0f1f" />
-  <title>AURIX</title>
+  <meta name="theme-color" content="#0b0e14" />
+  <title>AURIX // Link Offline</title>
   <style>
-    :root { color-scheme: dark; }
+    :root {
+      color-scheme: dark;
+      --paper: #0b0e14;
+      --paper-2: #121722;
+      --paper-3: #19202e;
+      --line: rgba(148, 163, 184, 0.22);
+      --fg: #eef2fa;
+      --soft: #c7d1e4;
+      --muted: #8b98b2;
+      --accent: #3b82f6;
+      --blue: #60a5fa;
+      --green: #34d399;
+      --yellow: #fbbf24;
+    }
     * { box-sizing: border-box; }
+    html, body { height: 100%; }
     body {
-      margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
-      background: #0a0f1f; color: #eef2ff;
-      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: calc(20px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+      background-color: var(--paper);
+      background-image:
+        radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(59, 130, 246, 0.06) 0%, transparent 45%);
+      background-size: 24px 24px, 100% 100%;
+      color: var(--fg);
+      font: 15px/1.55 "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
-    main { max-width: 22rem; text-align: center; }
-    h1 { margin: 0 0 8px; font-size: 1.4rem; }
-    p { margin: 0 0 20px; color: #b4bfdc; }
+    .panel {
+      width: 100%;
+      max-width: 24rem;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, var(--paper-2) 0%, rgba(18, 23, 34, 0.94) 100%);
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .wordmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+    }
+    .bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 14px;
+    }
+    .bars span { width: 3.5px; border-radius: 2px; }
+    .bars span:nth-child(1) { height: 12px; background: #4285f4; }
+    .bars span:nth-child(2) { height: 14px; background: #ea4335; }
+    .bars span:nth-child(3) { height: 10px; background: #fbbc05; }
+    .bars span:nth-child(4) { height: 13px; background: #34a853; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      background: rgba(251, 191, 36, 0.1);
+      color: var(--yellow);
+      font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.35rem;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    p {
+      margin: 0 0 16px;
+      color: var(--soft);
+      font-size: 14px;
+    }
+    .box {
+      margin: 16px 0 20px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .box code {
+      font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+      font-size: 11.5px;
+      color: var(--blue);
+      word-break: break-all;
+    }
+    .actions {
+      display: grid;
+      gap: 10px;
+    }
     button {
-      min-height: 48px; padding: 0 28px; border: 0; border-radius: 999px; cursor: pointer;
-      background: #4285f4; color: #fff; font: inherit; font-weight: 700;
+      width: 100%;
+      min-height: 46px;
+      padding: 0 20px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background-color 140ms ease, border-color 140ms ease;
     }
-    button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    .primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .primary:active { background: #2563eb; }
+    .ghost {
+      background: var(--paper-3);
+      border-color: var(--line);
+      color: var(--soft);
+    }
+    .status {
+      margin-top: 12px;
+      min-height: 18px;
+      font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+      font-size: 11.5px;
+      color: var(--muted);
+      text-align: center;
+    }
+    button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
   </style>
 </head>
 <body>
-  <main>
-    <h1>Cannot reach AURIX</h1>
-    <p>Check your internet connection, then try again. Guides you saved for offline use open from the app when it can reach the server.</p>
-    <button type="button" onclick="history.length > 1 ? history.back() : location.reload()">Try again</button>
+  <main class="panel">
+    <div class="brand">
+      <div class="wordmark">
+        <span class="bars" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        <span>AURIX</span>
+      </div>
+      <span class="pill" id="net-badge">OFFLINE</span>
+    </div>
+
+    <h1>Server link offline</h1>
+    <p>AURIX cannot reach the workbench host right now. Check Wi-Fi, mobile data, or your deployed HTTPS server URL.</p>
+
+    <div class="box">
+      <strong>Testing with a Mac over USB?</strong><br />
+      Keep Next.js running on port 3001 and forward USB with <code>adb reverse tcp:3001 tcp:3001</code>. For global wireless access, rebuild with your public <code>https://</code> site in <code>AURIX_APP_URL</code>.
+    </div>
+
+    <div class="actions">
+      <button type="button" class="primary" onclick="retry()">Reconnect now</button>
+      <button type="button" class="ghost" onclick="probe()">Check connectivity</button>
+    </div>
+    <p class="status" id="status" role="status"></p>
   </main>
+  <script>
+    var badge = document.getElementById("net-badge");
+    var statusEl = document.getElementById("status");
+    function updateOnline() {
+      if (navigator.onLine) {
+        badge.textContent = "LINK READY";
+        badge.style.color = "var(--green)";
+        badge.style.borderColor = "rgba(52, 211, 153, 0.35)";
+        badge.style.background = "rgba(52, 211, 153, 0.1)";
+      } else {
+        badge.textContent = "OFFLINE";
+        badge.style.color = "var(--yellow)";
+      }
+    }
+    function retry() {
+      statusEl.textContent = "Reconnecting...";
+      if (history.length > 1) {
+        history.back();
+        setTimeout(function () { location.reload(); }, 600);
+      } else {
+        location.reload();
+      }
+    }
+    function probe() {
+      updateOnline();
+      statusEl.textContent = navigator.onLine
+        ? "Network interface active. Tap Reconnect now."
+        : "No internet interface detected on this device.";
+    }
+    window.addEventListener("online", function () {
+      updateOnline();
+      statusEl.textContent = "Connection detected. Reloading...";
+      setTimeout(retry, 500);
+    });
+    window.addEventListener("offline", updateOnline);
+    updateOnline();
+  </script>
 </body>
 </html>

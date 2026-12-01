@@ -103,7 +103,7 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
               const Icon = ICONS[b.icon];
               return (
                 <Panel key={b.id} className={cn("flex items-start gap-3", !has && "opacity-70")}>
-                  <span className={cn("grid h-12 w-12 shrink-0 place-items-center rounded-2xl", has ? cn(TONE[b.tone].soft, TONE[b.tone].text) : "bg-fg/5 text-muted")}>
+                  <span className={cn("grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-line", has ? cn(TONE[b.tone].soft, TONE[b.tone].text) : "bg-paper-3 text-muted")}>
                     <Icon aria-hidden className="h-6 w-6" />
                   </span>
                   <div className="min-w-0">
@@ -139,7 +139,7 @@ async function Rankings({ show, teamId }: { show: boolean; teamId: string | null
             <div key={r.teamId} className="text-center">
               <p className={cn("truncate text-sm font-bold", r.teamId === teamId && "text-blue-t")}>{r.teamName}</p>
               <p className="text-xs text-muted tabular-nums">{r.total} marks</p>
-              <div className={cn("mt-2 grid place-items-center rounded-t-2xl border border-b-0 font-display text-3xl font-bold shadow-card", rows.length >= 3 ? heights[i] : "h-24", place === 1 ? "border-yellow/40 bg-yellow/25 text-yellow-t" : place === 2 ? "border-blue/35 bg-blue/18 text-blue-t" : "border-red/35 bg-red/18 text-red-t")}>{place}</div>
+              <div className={cn("plate mt-2 grid place-items-center rounded-t-xl border border-b-0 font-display text-3xl font-bold", rows.length >= 3 ? heights[i] : "h-24", place === 1 ? "border-yellow/40 bg-yellow/25 text-yellow-t" : place === 2 ? "border-blue/35 bg-blue/18 text-blue-t" : "border-red/35 bg-red/18 text-red-t")}>{place}</div>
             </div>
           );
         })}

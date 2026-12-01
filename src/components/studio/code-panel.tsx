@@ -22,7 +22,7 @@ function Sample({ partId, sample, example, conn, open, guide, onFocus }: { partI
   const label = (id: string) => part.pins.find((p) => p.id === id)?.label ?? id;
 
   return (
-    <details open={open} className="group rounded-2xl border border-line bg-panel/80">
+    <details open={open} className="bento-bay group">
       <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 px-4 py-3 [&::-webkit-details-marker]:hidden">
         <span className="flex items-center gap-2 font-bold">
           <ChevronRight aria-hidden className="h-4 w-4 text-muted transition group-open:rotate-90" />
@@ -46,7 +46,7 @@ function Sample({ partId, sample, example, conn, open, guide, onFocus }: { partI
                 const ref = useMine ? conn[p.pinId] || example[p.pinId] : example[p.pinId];
                 return (
                   <li key={p.pinId}>
-                    <button type="button" onMouseEnter={() => onFocus(p.pinId)} onMouseLeave={() => onFocus(null)} onFocus={() => onFocus(p.pinId)} onBlur={() => onFocus(null)} className="rounded-full border border-line bg-bg2 px-3 py-1 text-sm transition hover:border-blue/60">
+                    <button type="button" onMouseEnter={() => onFocus(p.pinId)} onMouseLeave={() => onFocus(null)} onFocus={() => onFocus(p.pinId)} onBlur={() => onFocus(null)} className="chip hover:border-blue/60">
                       <span className="font-bold">{label(p.pinId)}</span>
                       <span className="text-muted"> on </span>
                       <span className="font-bold text-blue-t">{ref ? pinName(ref) : `GPIO ${p.gpio}`}</span>
@@ -102,14 +102,14 @@ export function CodePanel({ partId, conn, onFocus, onOpenLab }: { partId: PartId
       <p className="text-sm leading-relaxed text-muted">Open the Arduino IDE, choose the ESP32 Dev Module board, paste the code and upload.{part.wiring.length > 0 ? " The code uses the pins of the first wiring in the guide." : ""}</p>
       {part.wiring.length > 0 ? (
         differs ? (
-          <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-line bg-panel/80 px-4 py-3 text-sm">
+          <label className="bento-bay flex cursor-pointer items-center gap-3 px-4 py-3 text-sm">
             <input type="checkbox" className="check" checked={!guide} onChange={(e) => setGuide(!e.target.checked)} />
             <span>
               <span className="font-bold">Use the pins I chose in the wiring check.</span> <span className="text-muted">The numbers in the code follow your wiring.</span>
             </span>
           </label>
         ) : !wired && onOpenLab ? (
-          <p className="rounded-xl border border-line bg-panel/80 px-4 py-3 text-sm leading-relaxed text-soft">
+          <p className="bento-bay px-4 py-3 text-sm leading-relaxed text-soft">
             Wired it differently? Set your pins in the wiring check and this code will use them.{" "}
             <button type="button" onClick={onOpenLab} className={btn("soft", "sm", "ml-1 h-8")}>
               Open the wiring check

@@ -114,7 +114,7 @@ export function InstallApp({ variant = "card" }: { variant?: "card" | "banner" }
   if (variant === "banner") {
     if (dismissed || kind === "installed" || kind === "other") return null;
     return (
-      <div className="mb-5 rounded-2xl border border-blue/40 bg-blue/10 p-4 md:hidden" role="region" aria-label="Install the app">
+      <div className="bento-bay mb-5 border-blue/40 bg-blue/10 p-4 md:hidden" role="region" aria-label="Install the app">
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="font-bold">Put AURIX on your home screen</p>
@@ -149,7 +149,7 @@ export function InstallApp({ variant = "card" }: { variant?: "card" | "banner" }
   }
 
   return (
-    <div className={cn("rounded-2xl border bg-panel/80 p-4 sm:p-5", kind === "installed" ? "border-green/45" : "border-line")}>
+    <div className={cn("bento-bay p-4 sm:p-5", kind === "installed" && "border-green/45")}>
       {kind === "installed" ? (
         <p className="flex items-center gap-2 font-bold text-green-t">
           <CircleCheck aria-hidden className="h-5 w-5" />

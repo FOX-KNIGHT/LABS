@@ -3,39 +3,62 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a0f1f">
+<meta name="theme-color" content="#0b0e14">
 <meta name="robots" content="noindex">
-<title>No connection · AURIX</title>
+<title>Offline · AURIX</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: #0a0f1f; color: #fff; font-family: Lato, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { width: 100%; max-width: 26rem; text-align: center; }
-  .bar { height: 3px; border-radius: 2px; margin: 0 auto 28px; width: 96px; background: linear-gradient(90deg, #4285f4 0 25%, #ea4335 25% 50%, #fbbc04 50% 75%, #34a853 75% 100%); }
-  h1 { margin: 0; font: 700 28px/1.2 "Source Serif 4", Georgia, serif; }
-  p { margin: 12px 0 0; color: #aab4d4; font-size: 16px; line-height: 1.6; }
-  button { margin-top: 28px; height: 48px; padding: 0 28px; border: 0; border-radius: 10px; background: #4285f4; color: #fff; font: 700 16px/1 inherit; cursor: pointer; }
-  button:focus-visible { outline: 2px solid #8ab4f8; outline-offset: 3px; }
-  .alt { display: block; margin-top: 16px; color: #8ab4f8; font-weight: 700; font-size: 16px; }
-  .alt[hidden] { display: none; }
-  small { display: block; margin-top: 24px; color: #8d97b8; font-size: 13px; line-height: 1.5; }
+  body {
+    margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 24px;
+    background: #0b0e14; color: #f3f5fa;
+    background-image: radial-gradient(circle, #212838 1px, transparent 1px);
+    background-size: 24px 24px;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main {
+    width: 100%; max-width: 28rem; padding: 28px; border-radius: 12px;
+    background: #141923; border: 1px solid #2b3347;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+    text-align: left;
+  }
+  .bar { height: 2px; margin-bottom: 20px; background: linear-gradient(90deg, #4285f4 0 25%, #ea4335 25% 50%, #fbbc04 50% 75%, #34a853 75% 100%); }
+  .tag { display: inline-block; padding: 3px 8px; border-radius: 4px; background: #1c2331; border: 1px solid #2f394f; color: #9db0d8; font-size: 12px; font-weight: 600; }
+  h1 { margin: 14px 0 0; font-size: 24px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; }
+  p { margin: 10px 0 0; color: #a7b4d0; font-size: 15px; line-height: 1.55; }
+  .actions { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 10px; }
+  button, a.btn {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px;
+    border-radius: 8px; font: 600 14px/1 inherit; cursor: pointer; text-decoration: none;
+  }
+  button { border: 1px solid #4285f4; background: #3b7ef2; color: #fff; }
+  a.btn { border: 1px solid #35415c; background: #19202e; color: #e2e8f5; }
+  button:focus-visible, a.btn:focus-visible { outline: 2px solid #8ab4f8; outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  small { display: block; margin-top: 18px; color: #7e8ba8; font-size: 13px; line-height: 1.45; }
 </style>
 </head>
 <body>
 <main>
   <div class="bar" aria-hidden="true"></div>
-  <h1>You are offline</h1>
-  <p>AURIX needs the internet to scan a part and to load your team and kit. Connect to the lab Wi-Fi or mobile data, then try again.</p>
-  <button type="button" onclick="location.reload()">Try again</button>
-  <a id="saved" class="alt" href="/saved" hidden>Open the saved guides</a>
-  <small>Anything you already saved is still there when you reconnect.</small>
+  <span class="tag">Connection unavailable</span>
+  <h1>AURIX lab is offline</h1>
+  <p>Live team data, submissions, doubts, and AI photo scans require network connectivity.</p>
+  <div class="actions">
+    <button type="button" onclick="location.reload()">Retry connection</button>
+    <a id="saved" class="btn" href="/saved" hidden>Open offline 3D guides</a>
+    <a id="savedBench" class="btn" href="/saved/bench" hidden>Open offline 3D bench</a>
+  </div>
+  <small>When online earlier, saved 3D components, pinouts, and starter sketches remain available on this device.</small>
 </main>
 <script>
-  // guides saved with "Save for offline" open from this device
   if ("caches" in window) {
     caches.keys().then(function (names) {
       var saved = names.filter(function (n) { return n.indexOf("aurix-saved-") === 0; });
-      if (saved.length) document.getElementById("saved").hidden = false;
+      if (saved.length) {
+        document.getElementById("saved").hidden = false;
+        document.getElementById("savedBench").hidden = false;
+      }
     }).catch(function () {});
   }
 </script>

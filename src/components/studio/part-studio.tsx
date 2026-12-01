@@ -17,6 +17,7 @@ import { btn, cn } from "../styles";
 import { Badge, Notice, Panel, SectionTitle, TrackChip } from "../ui";
 import { CodePanel } from "./code-panel";
 import { PinList, rowId } from "./pin-list";
+import { ResistorTool } from "./resistor-tool";
 import { Simulator, hasSim } from "./sims";
 import { TAB_IDS, VIEW_IDS, type TabId, type ViewId } from "./tabs";
 import { WiringDiagram } from "./wiring-diagram";
@@ -291,7 +292,7 @@ export function PartStudio({ partId, scan: scanned, plans, yourTrackId, review, 
               <SectionTitle title="How to use it" />
               <ol className="grid gap-3">
                 {part.how.map((step, i) => (
-                  <li key={step} className="flex gap-4 rounded-2xl border border-line bg-panel/80 p-4">
+                  <li key={step} className="bento-bay flex gap-4 p-4">
                     <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue/15 text-sm font-bold text-blue-t">
                       {i + 1}
                     </span>
@@ -431,6 +432,11 @@ export function PartStudio({ partId, scan: scanned, plans, yourTrackId, review, 
                   </ul>
                 </>
               ) : null}
+              {partId === "hcsr04" || partId === "mq2" ? (
+                <div className="bento-bay p-4">
+                  <ResistorTool compact />
+                </div>
+              ) : null}
             </div>
           ) : null}
 
@@ -441,7 +447,7 @@ export function PartStudio({ partId, scan: scanned, plans, yourTrackId, review, 
                   <p className="text-sm leading-relaxed text-muted">The tracks that use this part, and what it does in each.</p>
                   <ul className="grid gap-3">
                     {part.usedIn.map((u) => (
-                      <li key={u.trackId} className={cn("rounded-2xl border bg-panel/80 p-4", yourTrackId === u.trackId ? "border-blue/60" : "border-line")}>
+                      <li key={u.trackId} className={cn("bento-bay p-4", yourTrackId === u.trackId ? "border-blue/60" : "")}>
                         <div className="flex flex-wrap items-center gap-2">
                           <TrackChip trackId={u.trackId} />
                           {yourTrackId === u.trackId ? <Badge tone="blue">Your track</Badge> : null}

@@ -84,7 +84,7 @@ function DeskFields({ teamName, lines, canMove }: { teamName: string; lines: Des
   return (
     <>
       <input type="hidden" name="moves" value={JSON.stringify(moves)} />
-      <ul className="divide-y divide-line rounded-2xl border border-line bg-panel/80">
+      <ul className="bento-bay divide-y divide-line">
         {lines.map((l) => {
           const maxGive = Math.max(0, Math.min(l.shared ? 1 - l.held : l.required - l.held, l.available));
           return (
@@ -124,7 +124,7 @@ function DeskFields({ teamName, lines, canMove }: { teamName: string; lines: Des
 
       {canMove ? (
         // the bar stays in view only while there is something to save, so it never hides the first rows
-        <div className={cn("mt-4 rounded-2xl border border-line bg-bg/95 p-4 backdrop-blur", moves.length > 0 && "sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-10 shadow-xl shadow-black/30 sm:bottom-4")}>
+        <div className={cn("bento-bay mt-4 bg-paper/95 p-4 backdrop-blur", moves.length > 0 && "plate sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-10 sm:bottom-4")}>
           <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
             <label className="block">
               <span className="mb-1.5 block text-sm font-bold text-soft">Note (optional)</span>

@@ -7,6 +7,14 @@
   .plate {
     box-shadow: var(--inset-edge), var(--card-shadow);
   }
+  .bento-bay {
+    @apply overflow-hidden rounded-[10px] border border-line bg-paper-2;
+    box-shadow: var(--inset-edge), var(--card-shadow);
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-md border border-line bg-paper-3 px-2 py-0.5 text-xs font-medium text-soft;
+    box-shadow: var(--inset-edge);
+  }
   .field {
     @apply h-11 w-full rounded-lg border border-line-strong bg-paper-3 px-3.5 text-[15px] text-fg transition-[background-color,border-color] placeholder:text-muted/75 hover:bg-paper-2 focus:border-focus focus:bg-paper focus:outline-none focus:ring-2 focus:ring-focus/25;
   }

@@ -81,8 +81,8 @@ async function IssueTab({ teams, kitOf, avail, selected, s }: { teams: Team[]; k
                 scroll={false}
                 aria-current={here ? "page" : undefined}
                 className={cn(
-                  "block h-full rounded-xl border p-3 shadow-card transition",
-                  here ? "border-blue/60 bg-blue/14 ring-1 ring-inset ring-blue/25" : "border-line bg-panel hover:border-blue/40 hover:bg-panel2/60",
+                  "bento-bay plate block h-full p-3 transition",
+                  here ? "border-blue/60 bg-blue/14 ring-1 ring-inset ring-blue/25" : "hover:border-blue/40 hover:bg-paper-3",
                 )}
               >
                 <span className="block font-bold leading-tight">{t.name}</span>
@@ -140,7 +140,7 @@ function StockTab({ stock, teamName }: { stock: Awaited<ReturnType<typeof stockR
           {none.map((r) => partName(r.partId)).join(", ")}
         </Notice>
       ) : null}
-      <div className="overflow-x-auto rounded-2xl border border-line bg-panel/80">
+      <div className="bento-bay overflow-x-auto">
         <table className="tbl min-w-[40rem]">
           <thead>
             <tr>
@@ -212,7 +212,7 @@ function LedgerTable({ rows, showTeam }: { rows: LedgerEntry[]; showTeam: boolea
       {/* phones: one card per change */}
       <ul className="space-y-2 sm:hidden">
         {rows.map((e) => (
-          <li key={e.id} className="rounded-xl border border-line bg-panel/80 p-3">
+          <li key={e.id} className="bento-bay p-3">
             <div className="flex items-center justify-between gap-3">
               <p className="min-w-0 font-bold leading-snug">{partName(e.partId)}</p>
               <Badge tone={MOVE[e.type].tone}>

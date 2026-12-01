@@ -253,7 +253,7 @@ export default async function WorkshopHome() {
           <section>
             <h2 className="mb-4 text-xl">Announcements</h2>
             {visible.length === 0 ? (
-              <p className="rounded-2xl border border-dashed border-line bg-panel/50 px-4 py-8 text-center text-sm text-muted">Nothing yet. Organisers post updates here.</p>
+              <p className="bento-bay border-dashed px-4 py-8 text-center text-sm text-muted">Nothing yet. Organisers post updates here.</p>
             ) : (
               <ul className="space-y-3">
                 {visible.map((a) => (

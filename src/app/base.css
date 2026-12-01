@@ -91,6 +91,14 @@ a[href]:active {
 
 .bar {
   background: var(--bar);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* Precision optical CAD coordinate dot-matrix for hero & empty bench bays. */
+.cad-grid {
+  background-image: radial-gradient(circle, var(--rule) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
 /* Quiet matte 3D studio ground — depth from tonal range, no halo blur. */
@@ -230,6 +238,11 @@ dialog.sheet[open] {
 }
 
 /* Touch vs desktop pointer scanning visibility (controlled by lead host setting data-laptop-scan="1"). */
+@media (pointer: coarse) {
+  .fine-only {
+    display: none !important;
+  }
+}
 @media (pointer: fine) {
   body:not(:has([data-laptop-scan="1"])) .touch-only,
   body:not(:has([data-laptop-scan="1"])) .vf > i.touch-frame {
@@ -237,5 +250,20 @@ dialog.sheet[open] {
   }
   body:has([data-laptop-scan="1"]) .fine-only {
     display: none !important;
+  }
+}
+
+@media print {
+  header.bar,
+  nav[aria-label="Workshop"],
+  nav[aria-label="Host console"],
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    padding-top: 0 !important;
+    background: var(--paper);
+    color: var(--ink);
   }
 }

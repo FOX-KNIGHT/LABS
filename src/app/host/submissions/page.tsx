@@ -50,7 +50,7 @@ export default async function SubmissionsPage({ searchParams }: { searchParams: 
       <PageTitle eyebrow="Checkpoint Review" title="Submissions">Each team hands in links for every checkpoint. Open one, check the links against the list, then approve it or ask for changes.</PageTitle>
       <div className="mb-6 flex flex-wrap gap-2">
         {FILTERS.map((f) => (
-          <Link key={f.id} href={f.id === "submitted" ? "/host/submissions" : `/host/submissions?status=${f.id}`} aria-current={f.id === status ? "page" : undefined} className={cn("rounded-full border px-3.5 py-1.5 text-sm font-bold transition", f.id === status ? "border-blue/50 bg-blue/14 text-blue-t shadow-sm" : "border-line bg-panel text-muted hover:border-fg/20 hover:text-fg")}>
+          <Link key={f.id} href={f.id === "submitted" ? "/host/submissions" : `/host/submissions?status=${f.id}`} aria-current={f.id === status ? "page" : undefined} className={cn("chip px-3.5 py-1.5 text-sm font-bold transition", f.id === status ? "border-blue/50 bg-blue/14 text-blue-t" : "hover:border-fg/20 hover:text-fg")}>
             {f.label} <span className="tabular-nums opacity-70">{count(f.id)}</span>
           </Link>
         ))}
@@ -68,7 +68,7 @@ export default async function SubmissionsPage({ searchParams }: { searchParams: 
                 const ms = MILESTONE_BY_ID[x.milestoneId];
                 const team = teamOf.get(x.teamId);
                 return (
-                  <details key={x.id} open={x.status === "submitted" && list.length <= 3} className="group rounded-2xl border border-line bg-panel shadow-card">
+                  <details key={x.id} open={x.status === "submitted" && list.length <= 3} className="bento-bay plate group">
                     <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 px-4 py-3.5 [&::-webkit-details-marker]:hidden">
                       <span className="flex flex-wrap items-center gap-2">
                         <span className="font-bold">{x.teamName}</span>

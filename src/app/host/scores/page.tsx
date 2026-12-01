@@ -51,7 +51,7 @@ export default async function ScoresPage() {
           const sc = scoreOf.get(t.id);
           const row = rows.find((r) => r.teamId === t.id);
           return (
-            <details key={t.id} className="group rounded-2xl border border-line bg-panel shadow-card">
+            <details key={t.id} className="bento-bay plate group">
               <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 px-4 py-3.5 [&::-webkit-details-marker]:hidden">
                 <span className="flex flex-wrap items-center gap-2"><span className="font-bold">{t.name}</span>{t.trackId ? <TrackChip trackId={t.trackId} full={false} /> : null}</span>
                 <span className="flex items-center gap-2">

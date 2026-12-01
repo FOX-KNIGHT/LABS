@@ -207,13 +207,34 @@ function PinMarker({
   );
 }
 
-function JumperWire3D({ wire, highlighted, dimmed }: { wire: SystemWire3D; highlighted: boolean; dimmed: boolean }) {
+function JumperWire3D({ wire, highlighted, dimmed, animatePulse }: { wire: SystemWire3D; highlighted: boolean; dimmed: boolean; animatePulse: boolean }) {
   const a = wire.points[0];
   const b = wire.points[wire.points.length - 1];
   const r = highlighted ? 0.072 : 0.052;
+  const dotRef = useRef<THREE.Mesh>(null);
+  const curve = useMemo(
+    () => new THREE.CatmullRomCurve3(wire.points.map((p) => new THREE.Vector3(...p)), false, "catmullrom", 0.5),
+    [wire.points],
+  );
+  const phase = useMemo(() => (wire.key.split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0) % 10) / 10, [wire.key]);
+
+  useFrame(({ clock }) => {
+    const m = dotRef.current;
+    if (!m || !animatePulse || wire.points.length < 3 || dimmed) return;
+    const t = (clock.elapsedTime * (wire.status === "error" ? 0.85 : 0.45) + phase) % 1;
+    const pt = curve.getPointAt(t);
+    m.position.copy(pt);
+  });
+
   return (
     <group>
       <Tube points={wire.points} r={r} color={dimmed && wire.status !== "error" ? "#4e5669" : wire.color} seg={56} rough={0.42} coat={0.35} />
+      {animatePulse && wire.points.length >= 3 && !dimmed ? (
+        <mesh ref={dotRef}>
+          <sphereGeometry args={[highlighted ? 0.11 : 0.085, 10, 8]} />
+          <meshBasicMaterial color={wire.status === "error" ? "#ff7a70" : "#ffffff"} toneMapped={false} />
+        </mesh>
+      ) : null}
       {[a, b].map((p, i) => (
         <mesh key={i} position={[p[0], p[1] + 0.12, p[2]]}>
           <boxGeometry args={[0.19, 0.27, 0.19]} />
@@ -735,7 +756,7 @@ export default function SystemViewer3D({
   };
 
   const wantSpin = spinWanted && !touched && !reduced && !armedPin;
-  const animate = wantSpin || ((plan.hasError || plan.usbOverloaded || plan.wifiOn) && !reduced);
+  const animate = wantSpin || !reduced;
   const floorSize = Math.ceil((plan.boundsRadius * 4.5) / 10) * 10;
   const partCountKey = `${plan.placed.length}:${showBreadboard ? "bb" : "nobb"}`;
 
@@ -820,6 +841,7 @@ export default function SystemViewer3D({
               <JumperWire3D
                 key={w.key}
                 wire={w}
+                animatePulse={!reduced}
                 highlighted={
                   (!!armedPin && w.instanceId === armedPin.instanceId && w.pinId === armedPin.pinId) ||
                   (!!focusRequest && ((focusRequest.instanceId && w.instanceId === focusRequest.instanceId && (!focusRequest.pinId || w.pinId === focusRequest.pinId)) || (focusRequest.espRef && w.espRef === focusRequest.espRef))) ||

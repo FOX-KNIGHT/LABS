@@ -67,7 +67,7 @@ export function PathBoard({ weeks, initialDone, currentWeek }: { weeks: PathWeek
           const complete = n === w.steps.length;
           const isNow = w.week === open;
           return (
-            <details key={w.week} open={isNow || (currentWeek != null && w.week < open && !complete)} className={cn("group rounded-2xl border bg-panel/80", isNow ? "border-blue/60" : "border-line")}>
+            <details key={w.week} open={isNow || (currentWeek != null && w.week < open && !complete)} className={cn("bento-bay group", isNow && "border-blue/60")}>
               <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3.5">
                 <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-bold", complete ? "bg-green text-white" : isNow ? "bg-blue text-white" : "bg-fg/10 text-muted")}>{complete ? <Check aria-hidden className="h-5 w-5" /> : w.week}</span>
                 <span className="min-w-0 flex-1">

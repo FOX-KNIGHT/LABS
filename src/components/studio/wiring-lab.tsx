@@ -137,7 +137,7 @@ export function WiringLab({
         </Notice>
       ) : null}
 
-      <ul className="mt-4 divide-y divide-line rounded-2xl border border-line bg-panel px-4 shadow-card">
+      <ul className="bento-bay plate mt-4 divide-y divide-line px-4">
         {pins.map((p) => {
           const ref = conn[p.id] ?? "";
           const status = result.pinStatus[p.id] ?? "unset";
@@ -197,7 +197,7 @@ export function WiringLab({
       ) : null}
 
       {part.wiringOptions.length > 0 ? (
-        <fieldset className="mt-4 space-y-3 rounded-2xl border border-line bg-panel/80 p-4">
+        <fieldset className="bento-bay mt-4 space-y-3 p-4">
           <legend className="px-1 text-sm font-bold text-soft">Extra parts in your circuit</legend>
           {part.wiringOptions.map((o) => (
             <label key={o.id} className="flex cursor-pointer items-start gap-3">
@@ -310,7 +310,7 @@ function PhotoReview({ partId, demo }: { partId: PartId; demo: boolean }) {
   const label = !done ? "" : done.verdict === "looks-right" ? "Looks right in the photo" : done.verdict === "possible-problems" ? "Possible problems in the photo" : "Cannot tell from this photo";
 
   return (
-    <section className="mt-8 rounded-2xl border border-line bg-panel p-4 shadow-card sm:p-5" aria-labelledby="photo-title">
+    <section className="bento-bay plate mt-8 p-4 sm:p-5" aria-labelledby="photo-title">
       <h3 id="photo-title" className="font-sans text-lg font-bold">
         Check a photo of your real wiring
       </h3>

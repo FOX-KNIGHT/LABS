@@ -10,8 +10,18 @@ export default function SavedHome() {
   const cats = Array.from(new Set(PARTS.map((p) => p.category)));
   return (
     <>
-      <PageTitle eyebrow="Offline Lab Cache" title="Saved guides">Every part guide, with its 3D model, pinout, wiring check, starter code and Try it simulation. This page opens with no connection once it is saved on your device.</PageTitle>
+      <PageTitle eyebrow="Offline Lab Cache" title="Saved guides">Every part guide, 3D multi-component bench, resistor calculator, and Try it simulator opens offline once saved on this device.</PageTitle>
       <SaveOffline />
+
+      <div className="bento-bay ticks mt-6 flex flex-wrap items-center justify-between gap-4 border-t-2 border-t-blue p-4 sm:p-5">
+        <div className="min-w-0">
+          <h2 className="font-sans text-base font-bold text-fg">Offline 3D bench &amp; resistor tools</h2>
+          <p className="mt-0.5 max-w-2xl text-sm text-muted">Connect multiple sensors in 3D, test pin conflicts, and verify voltage dividers even with zero internet connection.</p>
+        </div>
+        <a href="/saved/bench" className="plate inline-flex h-10 shrink-0 items-center rounded-lg border border-accent bg-accent px-4 text-sm font-medium text-accent-ink transition-colors hover:bg-accent-hi">
+          Open offline 3D bench
+        </a>
+      </div>
       {cats.map((c) => (
         <section key={c} aria-labelledby={`cat-${c}`} className="mt-10">
           <SectionTitle title={CATEGORY_LABEL[c]} id={`cat-${c}`} />
