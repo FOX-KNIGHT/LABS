@@ -45,8 +45,8 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
             href={`/host/attendance?session=${x.n}`}
             aria-current={x.n === session ? "page" : undefined}
             className={cn(
-              "shrink-0 rounded-xl border px-3.5 py-2 text-left shadow-card transition",
-              x.n === session ? "border-blue/60 bg-blue/14 ring-1 ring-inset ring-blue/25" : "border-line bg-panel hover:border-blue/40 hover:bg-panel2/60",
+              "bento-bay plate shrink-0 px-3.5 py-2 text-left transition",
+              x.n === session ? "border-blue/60 bg-blue/14 ring-1 ring-inset ring-blue/25" : "hover:border-blue/40 hover:bg-paper-3",
             )}
           >
             <span className="block text-sm font-bold">Session {x.n}</span>

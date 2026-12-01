@@ -42,7 +42,7 @@ export function SimCard({ lead, children, code, note }: { lead: string; children
 
 export function Figure({ children, label }: { children: ReactNode; label: string }) {
   return (
-    <figure role="img" aria-label={label} className="stage overflow-hidden rounded-2xl border border-line p-2 sm:p-3">
+    <figure role="img" aria-label={label} className="stage overflow-hidden rounded-[10px] border border-line p-2 sm:p-3">
       {children}
     </figure>
   );
@@ -79,7 +79,7 @@ export function Choice<T extends string>({ label, items, value, onChange }: { la
             role="radio"
             aria-checked={it.id === value}
             onClick={() => onChange(it.id)}
-            className={cn("min-h-10 cursor-pointer rounded-full border px-3.5 text-sm font-bold transition", it.id === value ? "border-blue bg-blue/12 text-blue-t" : "border-line bg-panel text-muted hover:text-fg")}
+            className={cn("chip min-h-10 cursor-pointer px-3.5 text-sm font-bold transition", it.id === value ? "border-blue bg-blue/12 text-blue-t" : "hover:text-fg")}
           >
             {it.label}
           </button>

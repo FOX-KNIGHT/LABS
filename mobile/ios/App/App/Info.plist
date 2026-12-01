@@ -68,5 +68,7 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>AURIX uses the camera so you can point at a lab part and see what it is.</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 </dict>
 </plist>

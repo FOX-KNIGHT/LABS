@@ -15,7 +15,7 @@ export default function GetTheAppPage() {
   const testFlight = !!iphoneAppUrl && /(^|\.)testflight\.apple\.com$/i.test(new URL(iphoneAppUrl).hostname);
   return (
     <PublicShell>
-      <div className="mx-auto max-w-3xl py-10 sm:py-16">
+      <div className="cad-grid mx-auto max-w-3xl rounded-xl border border-line/70 px-4 py-10 sm:px-6 sm:py-16">
         <h1 className="text-4xl sm:text-5xl">Get the app</h1>
         <p className="mt-3 max-w-xl text-lg leading-relaxed text-soft">Open the same AURIX workspace on your phone so your team, scans, and wiring plans stay in sync.</p>
 

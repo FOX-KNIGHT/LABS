@@ -14,6 +14,7 @@ import { TouchOnly } from "@/components/device";
 import { Scanner } from "@/components/scanner";
 import { Collapsible } from "@/components/collapsible";
 import { PartCard } from "@/components/part-thumb";
+import { ResistorTool } from "@/components/studio/resistor-tool";
 import { Empty, PageTitle, SectionTitle, cn } from "@/components/ui";
 
 export const metadata = { title: "Workzone" };
@@ -83,7 +84,7 @@ export default async function WorkzonePage({ searchParams }: { searchParams: Pro
         <Scanner state={scanner} left={left} />
       </TouchOnly>
 
-      <div className="plate ticks mb-8 flex flex-wrap items-center justify-between gap-4 rounded-[10px] border border-line border-t-2 border-t-blue bg-paper-2 p-4 sm:p-5">
+      <div className="cad-grid plate ticks mb-8 flex flex-wrap items-center justify-between gap-4 rounded-[10px] border border-line border-t-2 border-t-blue p-4 sm:p-5">
         <div className="flex min-w-0 items-start gap-3.5">
           <span className="stage flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-line text-blue-t">
             <Cpu aria-hidden className="h-5 w-5" />
@@ -151,6 +152,15 @@ export default async function WorkzonePage({ searchParams }: { searchParams: Pro
             <ul className={GRID}>{library.map((p) => card(p))}</ul>
           )}
         </Collapsible>
+      </section>
+
+      <section id="lab-tools" aria-labelledby="lab-tools-title" className="mt-12 scroll-mt-20">
+        <SectionTitle id="lab-tools-title" title="Hardware lab tools">
+          Verify 4-band resistor color stripes and check 5 V sensor to 3.3 V ESP32 divider ratios offline.
+        </SectionTitle>
+        <div className="bento-bay p-4 sm:p-5">
+          <ResistorTool />
+        </div>
       </section>
 
       <section aria-label="Offline" className="mt-12">

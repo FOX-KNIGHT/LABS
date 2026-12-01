@@ -936,7 +936,7 @@ function HotspotCard({ items, activeId, onSelect, onClose }: { items: readonly H
   const go = (step: number) => onSelect(items[(i + step + items.length) % items.length].id);
   const warn = h.tone === "warn";
   return (
-    <div data-ui role="region" aria-live="polite" aria-label={`About: ${h.label}`} className={cn("absolute inset-x-2 bottom-2 z-10 rounded-xl border bg-paper-2 p-3 shadow-card sm:inset-x-auto sm:bottom-3 sm:left-3 sm:w-[23rem]", warn ? "border-yellow/70" : "border-line")}>
+    <div data-ui role="region" aria-live="polite" aria-label={`About: ${h.label}`} className={cn("plate absolute inset-x-2 bottom-2 z-10 rounded-[10px] border bg-paper-2 p-3 sm:inset-x-auto sm:bottom-3 sm:left-3 sm:w-[23rem]", warn ? "border-yellow/70" : "border-line")}>
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <p className={cn("text-sm font-bold", warn && "text-yellow-t")}>{h.label}</p>
@@ -1177,7 +1177,7 @@ export default function PartViewer({ partId, wiring = null, focusPin = null, aut
     </div>
   );
 
-  const iconBtn = "pointer-events-auto flex h-9 w-9 items-center justify-center rounded-xl border border-line/80 bg-panel/85 text-soft shadow-sm backdrop-blur-md transition hover:border-fg/25 hover:bg-panel hover:text-fg aria-pressed:border-blue/50 aria-pressed:bg-blue/15 aria-pressed:text-blue-t";
+  const iconBtn = "pointer-events-auto flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-paper-2/90 text-soft backdrop-blur-md transition hover:border-line-strong hover:bg-paper-3 hover:text-fg aria-pressed:border-blue/50 aria-pressed:bg-blue/15 aria-pressed:text-blue-t";
 
   return (
     <div
@@ -1188,7 +1188,7 @@ export default function PartViewer({ partId, wiring = null, focusPin = null, aut
       onPointerUp={onUp}
       onPointerMove={onMove}
       onPointerLeave={() => tip.current?.hide()}
-      className={cn("relative w-full touch-pan-y select-none overflow-hidden", !bare && "stage rounded-2xl border border-line", fill ? "h-full min-h-[340px]" : (heightClass ?? "h-[390px] sm:h-[430px]"), className)}
+      className={cn("relative w-full touch-pan-y select-none overflow-hidden", !bare && "stage plate rounded-[10px] border border-line", fill ? "h-full min-h-[340px]" : (heightClass ?? "h-[390px] sm:h-[430px]"), className)}
     >
       {supported === false ? (
         fallback

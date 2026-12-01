@@ -13,7 +13,7 @@
     "open:ios": "cap open ios",
     "doctor": "cap doctor",
     "test": "node --test scripts/lib.test.mjs",
-    "assets": "capacitor-assets generate --ios --android --iconBackgroundColor \"#0a0f1f\" --iconBackgroundColorDark \"#0a0f1f\" --splashBackgroundColor \"#0a0f1f\" --splashBackgroundColorDark \"#0a0f1f\""
+    "assets": "capacitor-assets generate --ios --android --iconBackgroundColor \"#0b0e14\" --iconBackgroundColorDark \"#0b0e14\" --splashBackgroundColor \"#0b0e14\" --splashBackgroundColorDark \"#0b0e14\""
   },
   "dependencies": {
     "@capacitor-firebase/authentication": "^8.6.0",

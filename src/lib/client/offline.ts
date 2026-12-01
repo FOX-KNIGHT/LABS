@@ -110,7 +110,7 @@ export async function saveGuides(trackId: number | null | undefined, onProgress:
   let bytes = 0;
   try {
     // 1. The pages, and the list of every built file (made when the app was built).
-    const pages = [savedPath(), ...PART_IDS.map((id) => savedPath(id))];
+    const pages = [savedPath(), savedPath("bench"), ...PART_IDS.map((id) => savedPath(id))];
     const files = new Set<string>(["/offline.html", "/icons/icon-192.png", "/brand/gdg-dark.png", "/brand/gdg-light.png", "/brand/soa-dark.png", "/brand/soa-light.png", ...PART_IDS.map((id) => `/parts/${id}.webp`), ...loadedFiles(origin)]);
     const listed = await fetch("/offline-files.json", { credentials: "same-origin", cache: "reload" })
       .then((r) => (r.ok ? (r.json() as Promise<{ files?: string[] }>) : { files: [] }))

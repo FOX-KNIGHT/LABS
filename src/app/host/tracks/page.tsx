@@ -191,7 +191,7 @@ export default async function TracksPage() {
             })}
           </div>
         </Panel>
-        <div className="sticky bottom-3 z-10 flex justify-end rounded-2xl border border-line bg-panel/95 p-3 backdrop-blur">
+        <div className="bento-bay plate sticky bottom-3 z-10 flex justify-end p-3 backdrop-blur">
           <SubmitButton size="lg">Save settings</SubmitButton>
         </div>
       </ActionForm>

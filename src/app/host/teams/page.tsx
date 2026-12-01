@@ -63,7 +63,7 @@ function TeamsTab({ teams, members, canManage, max, open }: { teams: Team[]; mem
         const people = t.memberEmails.map((e) => byEmail.get(e)).filter((m): m is Member => !!m);
         return (
           <li key={t.id}>
-            <details open={t.id === open} className="group rounded-2xl border border-line bg-panel/80">
+            <details open={t.id === open} className="bento-bay group">
               <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-2 p-4 [&::-webkit-details-marker]:hidden">
                 <span className="min-w-0 flex-1">
                   <span className="block text-lg font-bold leading-tight">{t.name}</span>
@@ -326,7 +326,7 @@ function RequestsTab({ swaps, open }: { swaps: SwapRequest[]; open: boolean }) {
       {done.length > 0 ? (
         <>
           <SectionTitle title="Recently decided" />
-          <ul className="divide-y divide-line rounded-2xl border border-line bg-panel/80">
+          <ul className="bento-bay divide-y divide-line">
             {done.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 p-4">
                 <p className="min-w-0 text-sm">

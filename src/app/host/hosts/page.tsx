@@ -43,7 +43,7 @@ export default async function HostsPage() {
             <Avatar name={h.name} size={40} />
             <div className="min-w-0 flex-1">
               <p className="flex flex-wrap items-center gap-2 font-bold">{h.name}{h.email === me.host.email ? <Badge tone="blue">You</Badge> : null}{!h.active ? <Badge tone="red">Switched off</Badge> : null}</p>
-              <p className="truncate text-sm text-muted">{h.email} · {VIA[h.via]}</p>
+              <p className="truncate text-sm text-muted">{h.email} - {VIA[h.via]}</p>
             </div>
             <ActionForm action={setHostLevelAction} quiet>
               <input type="hidden" name="email" value={h.email} />

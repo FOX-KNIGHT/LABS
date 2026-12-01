@@ -26,7 +26,7 @@ const config: CapacitorConfig = {
   appName: process.env.AURIX_APP_NAME?.trim() || "AURIX",
   // Only holds a small "cannot reach the server" page. The real app is loaded from server.url.
   webDir: "www",
-  backgroundColor: "#0a0f1f",
+  backgroundColor: "#0b0e14",
   server: {
     url: site.origin,
     cleartext: site.protocol === "http:",
@@ -42,7 +42,7 @@ const config: CapacitorConfig = {
   ios: {
     // The site already keeps clear of the notch and the home bar with its own padding.
     contentInset: "never",
-    backgroundColor: "#0a0f1f",
+    backgroundColor: "#0b0e14",
   },
   plugins: {
     // Google blocks sign-in inside an embedded web view, so the app signs in with the phone's own Google dialog

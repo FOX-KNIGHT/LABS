@@ -3,18 +3,18 @@
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
-  --paper: oklch(11.6% 0.012 258);
-  --paper-2: oklch(15.4% 0.015 258);
-  --paper-3: oklch(20% 0.018 258);
-  --ink: oklch(95% 0.006 256);
-  --ink-2: oklch(83% 0.012 256);
-  --muted-c: oklch(68% 0.016 256);
-  --rule: oklch(25.5% 0.015 258);
+  --paper: oklch(8.8% 0.012 258);
+  --paper-2: oklch(13% 0.014 258);
+  --paper-3: oklch(17.4% 0.017 258);
+  --ink: oklch(95.5% 0.005 256);
+  --ink-2: oklch(83.5% 0.011 256);
+  --muted-c: oklch(67.5% 0.015 256);
+  --rule: oklch(24% 0.014 258);
   --rule-2: oklch(46% 0.02 258);
-  --hairline: oklch(96% 0.008 256 / 0.09);
+  --hairline: oklch(98% 0.005 256 / 0.085);
 
-  --accent: oklch(55% 0.20 258);
-  --accent-hi: oklch(61% 0.195 258);
+  --accent: oklch(56% 0.205 258);
+  --accent-hi: oklch(62% 0.20 258);
   --accent-ink: oklch(98.5% 0.004 256);
   --focus: oklch(68% 0.18 258);
 
@@ -24,26 +24,26 @@
   --green: oklch(66% 0.16 150);
   --purple: oklch(64% 0.19 304);
 
-  --blue-t: oklch(75% 0.14 256);
+  --blue-t: oklch(76% 0.14 256);
   --red-t: oklch(74% 0.15 24);
   --yellow-t: oklch(84% 0.15 86);
-  --green-t: oklch(77% 0.15 150);
+  --green-t: oklch(78% 0.15 150);
   --purple-t: oklch(78% 0.14 304);
 
-  --code-well: oklch(11.5% 0.014 258);
+  --code-well: oklch(7.5% 0.012 258);
   --term-fg: oklch(93% 0.008 256);
   --term-muted: oklch(69% 0.016 256);
-  --dark-ink: oklch(20% 0.02 258);
+  --dark-ink: oklch(18% 0.02 258);
 
-  --stage-a: oklch(21.5% 0.02 258);
-  --stage-b: oklch(12.6% 0.013 258);
-  --bar: var(--paper-2);
-  --notch-bar: oklch(10.5% 0.014 258);
-  --backdrop-scrim: oklch(8% 0.014 258 / 0.78);
+  --stage-a: oklch(19% 0.02 258);
+  --stage-b: oklch(10.2% 0.012 258);
+  --bar: oklch(11.4% 0.014 258 / 0.88);
+  --notch-bar: oklch(8.8% 0.012 258);
+  --backdrop-scrim: oklch(6% 0.014 258 / 0.82);
   --table-hover: oklch(95% 0.006 256 / 0.035);
   --inset-edge: inset 0 1px 0 var(--hairline);
   --card-shadow: none;
-  --pop-shadow: 0 24px 48px -18px oklch(4% 0.015 258 / 0.9);
+  --pop-shadow: 0 28px 56px -18px oklch(3% 0.015 258 / 0.92);
 }
 
 [data-theme="light"] {
@@ -82,7 +82,7 @@
 
   --stage-a: oklch(99% 0.003 256);
   --stage-b: oklch(93.5% 0.01 256);
-  --bar: var(--paper-2);
+  --bar: oklch(96% 0.006 256 / 0.9);
   --notch-bar: oklch(16% 0.018 258);
   --backdrop-scrim: oklch(18% 0.02 258 / 0.48);
   --table-hover: oklch(18% 0.02 260 / 0.03);

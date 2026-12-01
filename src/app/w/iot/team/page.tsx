@@ -80,7 +80,7 @@ async function TeamTab({ team, meEmail, openSwap }: { team: Team; meEmail: strin
       <div className="space-y-6">
         <section>
           <SectionTitle title="Members" actions={<Badge>{team.memberEmails.length} of {settings.maxTeamSize}</Badge>} />
-          <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-panel/80">
+          <ul className="bento-bay divide-y divide-line overflow-hidden">
             {mine.map((m) => (
               <li key={m.email} className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5 sm:px-5">
                 <Avatar name={m.name} />
@@ -269,7 +269,7 @@ async function TrackTab({ team }: { team: Team }) {
         <SectionTitle title="Components required and issued" actions={toCollect > 0 ? <Badge tone="yellow">{toCollect} to collect</Badge> : <Badge tone="green">Kit complete</Badge>}>
           Every team in {fam.name} gets this kit. The lab desk issues it and marks it here.
         </SectionTitle>
-        <div className="overflow-x-auto rounded-2xl border border-line bg-panel/80">
+        <div className="bento-bay overflow-x-auto">
           <table className="tbl min-w-[34rem]">
             <thead>
               <tr>
@@ -310,7 +310,7 @@ async function TrackTab({ team }: { team: Team }) {
         <section>
           <SectionTitle title="Your wiring plan">Each part has its own pins on the ESP32, so nothing in your track clashes. Check each part in the Workzone before you power up.</SectionTitle>
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-            <div className="overflow-x-auto rounded-2xl border border-line bg-panel/80">
+            <div className="bento-bay overflow-x-auto">
               <table className="tbl min-w-[26rem]">
                 <thead>
                   <tr><th>Part</th><th>Part pin</th><th>ESP32 pin</th></tr>
@@ -353,7 +353,7 @@ async function TrackTab({ team }: { team: Team }) {
         {ledger.length === 0 ? (
           <Empty title="Nothing issued yet">When the lab desk gives you parts, each one is listed here with the time.</Empty>
         ) : (
-          <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-panel/80">
+          <ul className="bento-bay divide-y divide-line overflow-hidden">
             {ledger.map((e) => (
               <li key={e.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-sm sm:px-5">
                 <Badge tone={e.type === "issue" ? "blue" : e.type === "return" ? "green" : "red"}>{e.type === "issue" ? "Issued" : e.type === "return" ? "Returned" : e.type === "damaged" ? "Damaged" : "Lost"}</Badge>

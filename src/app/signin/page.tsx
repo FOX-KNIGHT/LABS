@@ -30,7 +30,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
 
   return (
     <PublicShell right={current ? <SignOutButton /> : undefined}>
-      <div className="grid items-center gap-12 py-10 sm:py-16 lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)]">
+      <div className="cad-grid -mx-4 grid items-center gap-12 rounded-xl border border-line/70 px-4 py-10 sm:mx-0 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)] lg:px-8">
         <div>
           <h1 className="text-4xl sm:text-5xl">{current ? "Switch account" : "Sign in"}</h1>
           <p className="mt-3 text-muted">

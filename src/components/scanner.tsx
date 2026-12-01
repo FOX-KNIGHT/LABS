@@ -308,7 +308,7 @@ export function Scanner({ state, base = "/w/iot/workzone", left: leftAtStart = n
 
   if (state === "off") {
     return (
-      <div className="rounded-2xl border border-dashed border-line px-5 py-8 text-center">
+      <div className="bento-bay border-dashed px-5 py-8 text-center">
         <p className="font-bold">The scanner is switched off</p>
         <p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-muted">The organisers have not turned it on yet. Pick a part from the library below and you get the same guide.</p>
       </div>
@@ -322,7 +322,7 @@ export function Scanner({ state, base = "/w/iot/workzone", left: leftAtStart = n
       <div
         ref={frame}
         className={cn(
-          "vf stage ticks plate mx-auto flex w-full max-w-xl scroll-mt-20 items-center justify-center overflow-hidden rounded-[12px] border border-line",
+          "vf stage plate mx-auto flex w-full max-w-xl scroll-mt-32 items-center justify-center overflow-hidden rounded-[14px] border border-line",
           // short while the camera is closed, so the Open camera button is on the first screen; tall like a camera app once it is open
           cam === "off" ? "aspect-[4/3]" : "aspect-[3/4] max-h-[62dvh] sm:aspect-[4/3] sm:max-h-none",
         )}
@@ -397,7 +397,7 @@ export function Scanner({ state, base = "/w/iot/workzone", left: leftAtStart = n
         </p>
       ) : null}
       {spent ? (
-        <div className="mx-auto mt-3 max-w-xl rounded-xl border border-line bg-panel px-4 py-3 text-sm leading-relaxed">
+        <div className="bento-bay mx-auto mt-3 max-w-xl px-4 py-3 text-sm leading-relaxed">
           <p className="font-bold">You have used today&apos;s scans</p>
           <p className="mt-0.5 text-muted">
             Pick a part from the <a href="#library" className="font-bold text-blue-t underline-offset-2 hover:underline">library</a> below: it opens the same guide. Your scans come back at midnight.
@@ -421,7 +421,7 @@ export function Scanner({ state, base = "/w/iot/workzone", left: leftAtStart = n
               </button>
             </div>
             {phase.name === "unsure" || phase.name === "error" ? (
-              <button type="button" onClick={again} className={btn("primary", "lg", "h-[76px] rounded-full px-6")}>
+              <button type="button" onClick={again} className={btn("primary", "lg", "h-[68px] !rounded-full px-6")}>
                 <RefreshCw aria-hidden className="h-5 w-5" />
                 Scan again
               </button>
@@ -486,26 +486,40 @@ export function Scanner({ state, base = "/w/iot/workzone", left: leftAtStart = n
       ) : null}
 
       {phase.name === "unsure" && result ? (
-        <div className="mx-auto mt-5 max-w-xl rounded-2xl border border-yellow/50 bg-yellow/10 p-4" role="status">
-          <p className="font-bold text-yellow-t">{result.partId ? `Maybe ${PART_NAMES[result.partId]}, but I am not sure` : "I could not tell which part this is"}</p>
+        <div className="plate mx-auto mt-5 max-w-xl rounded-[10px] border border-yellow/50 bg-yellow/10 p-4" role="status">
+          <p className="font-bold text-yellow-t">
+            {result.demo ? "Demo mode: tap a part below to test scanning" : result.partId ? `Maybe ${PART_NAMES[result.partId]}, but I am not sure` : "I could not tell which part this is"}
+          </p>
           <p className="mt-1 text-sm leading-relaxed text-soft">{result.reason}</p>
-          {result.partId || result.alternatives.length > 0 ? (
+          {result.demo ? (
             <div className="mt-3 flex flex-wrap gap-2">
-              {[...(result.partId ? [{ partId: result.partId, confidence: result.confidence }] : []), ...result.alternatives].slice(0, 4).map((a) => (
-                <Link key={a.partId} href={`${base}/${a.partId}`} className={btn("soft", "sm")}>
-                  {PART_SHORT[a.partId]}
-                </Link>
+              {PART_IDS.map((p) => (
+                <button key={p} type="button" disabled={busy} className={btn("ghost", "sm")} onClick={() => void ask({ mockPartId: p }, null)}>
+                  {PART_SHORT[p]}
+                </button>
               ))}
             </div>
-          ) : null}
-          <p className="mt-3 text-sm text-muted">Try again with the part alone on a plain surface, or choose it from the library below.</p>
+          ) : (
+            <>
+              {result.partId || result.alternatives.length > 0 ? (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {[...(result.partId ? [{ partId: result.partId, confidence: result.confidence }] : []), ...result.alternatives].slice(0, 4).map((a) => (
+                    <Link key={a.partId} href={`${base}/${a.partId}`} className={btn("soft", "sm")}>
+                      {PART_SHORT[a.partId]}
+                    </Link>
+                  ))}
+                </div>
+              ) : null}
+              <p className="mt-3 text-sm text-muted">Try again with the part alone on a plain surface, or choose it from the library below.</p>
+            </>
+          )}
         </div>
       ) : null}
 
-      {state === "demo" ? (
-        <div className="mx-auto mt-6 max-w-xl rounded-2xl border border-dashed border-line p-4">
-          <p className="text-sm font-bold">Demo scanner</p>
-          <p className="mt-1 text-sm leading-relaxed text-muted">No AI key is set in demo mode, so the camera cannot name a part. Tap a part to pretend you scanned it.</p>
+      {state === "demo" && !(phase.name === "unsure" && result?.demo) ? (
+        <div className="plate mx-auto mt-6 max-w-xl rounded-[10px] border border-dashed border-line-strong bg-paper-2 p-4">
+          <p className="text-sm font-bold text-fg">Demo scanner</p>
+          <p className="mt-1 text-sm leading-relaxed text-muted">No AI vision key is configured in local demo mode. Tap any part to simulate scanning it and open its 3D guide.</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {PART_IDS.map((p) => (
               <button key={p} type="button" disabled={busy} className={cn(btn("ghost", "sm"))} onClick={() => void ask({ mockPartId: p }, null)}>

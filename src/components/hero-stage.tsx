@@ -40,7 +40,7 @@ export function HeroStage() {
 
   return (
     <figure className="m-0">
-      <div ref={box} className="stage ticks plate relative mx-auto aspect-[5/4] min-h-[380px] w-full overflow-hidden rounded-[10px] border border-line sm:min-h-[480px] lg:min-h-[540px]">
+      <div ref={box} className="stage ticks plate relative mx-auto aspect-[5/4] min-h-[380px] w-full overflow-hidden rounded-[10px] border border-line sm:min-h-[480px] lg:min-h-[560px]">
         <div className={`absolute inset-0 p-8 transition-opacity duration-[var(--dur-long)] ease-[var(--ease-out)] motion-reduce:transition-none ${ready ? "opacity-0" : "opacity-100"}`}>
           <PartThumb partId="esp32" priority />
         </div>

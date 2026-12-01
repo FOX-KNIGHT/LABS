@@ -438,6 +438,55 @@ export function analyzeSystem(parts: SystemPartInstance[], env: SystemEnvironmen
   };
 }
 
+export interface HardwareBom {
+  modules: { partId: PartId; label: string; count: number }[];
+  signalWires: number;
+  powerGroundWires: number;
+  totalJumperWires: number;
+  resistorPairs: { partLabel: string; description: string }[];
+  needsBreadboardRails: boolean;
+  needsExternal5vSupply: boolean;
+}
+
+/** Computes exact physical BOM, jumper wire quantities, resistor dividers, and rail needs from the active assembly. */
+export function estimateHardwareBom(parts: SystemPartInstance[], result: SystemResult, env: SystemEnvironment): HardwareBom {
+  const counts = new Map<PartId, { label: string; count: number }>();
+  let signalWires = 0;
+  let powerGroundWires = 0;
+  const resistorPairs: { partLabel: string; description: string }[] = [];
+
+  for (const inst of parts) {
+    const prev = counts.get(inst.partId);
+    counts.set(inst.partId, { label: PART_SHORT[inst.partId], count: (prev?.count ?? 0) + 1 });
+
+    const guide = getPart(inst.partId);
+    for (const pin of guide.pins) {
+      if (pin.role === "none" || pin.role === "contact") continue;
+      const ref = cleanRef(inst.connections[pin.id]);
+      if (!ref) continue;
+      if (SHARED_RAILS.has(ref)) powerGroundWires += 1;
+      else signalWires += 1;
+    }
+
+    if (inst.partId === "hcsr04" && cleanRef(inst.connections.ECHO)) {
+      resistorPairs.push({ partLabel: inst.label, description: "1 kOhm + 2 kOhm (or 10 kOhm + 20 kOhm) divider on Echo (5 V -> 3.3 V)" });
+    }
+    if (inst.partId === "mq2" && (cleanRef(inst.connections.AO) || cleanRef(inst.connections.DO))) {
+      resistorPairs.push({ partLabel: inst.label, description: "1 kOhm + 2 kOhm (or 10 kOhm + 20 kOhm) divider on MQ-2 analog/digital output" });
+    }
+  }
+
+  return {
+    modules: Array.from(counts.entries()).map(([partId, meta]) => ({ partId, label: meta.label, count: meta.count })),
+    signalWires,
+    powerGroundWires,
+    totalJumperWires: signalWires + powerGroundWires,
+    resistorPairs,
+    needsBreadboardRails: parts.length >= 2 && powerGroundWires >= 3,
+    needsExternal5vSupply: env.powerSource === "external-5v" || result.power.usbOverloaded,
+  };
+}
+
 /** Auto-assigns conflict-free, electrically safe ESP32 pins for every component currently on the bench. */
 export function autoRouteSystem(parts: SystemPartInstance[], env: SystemEnvironment): SystemPartInstance[] {
   const claimedNonShared = new Set<Esp32Ref>();

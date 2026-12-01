@@ -24,7 +24,7 @@ export default async function JoinPage() {
 
   return (
     <PublicShell right={<SignOutButton />}>
-      <div className="mx-auto max-w-2xl py-10 sm:py-16">
+      <div className="cad-grid mx-auto max-w-2xl rounded-xl border border-line/70 px-4 py-10 sm:px-6 sm:py-16">
         <h1 className="text-4xl">{need === "event-code" ? `Hi ${person.name.split(" ")[0]}, join the event` : `Hi ${person.name.split(" ")[0]}, find your team`}</h1>
         <p className="mt-3 text-muted">
           Signed in as <span className="font-medium text-fg">{person.email}</span>.

@@ -13,7 +13,7 @@ export function Collapsible({ title, hint, forceOpen = false, children }: { titl
   }, [forceOpen]);
   return (
     <details ref={ref} open className="group">
-      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl border border-line bg-panel px-4 py-3 shadow-card transition hover:border-blue/40 sm:px-5 [&::-webkit-details-marker]:hidden">
+      <summary className="bento-bay plate flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 transition hover:border-blue/40 sm:px-5 [&::-webkit-details-marker]:hidden">
         <span className="min-w-0">
           <span className="block font-display text-xl font-bold leading-tight">{title}</span>
           {hint ? <span className="block text-sm text-muted">{hint}</span> : null}

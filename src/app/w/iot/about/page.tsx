@@ -100,7 +100,7 @@ export default async function AboutPage() {
       <SectionTitle title="How you are assessed">{RUBRIC.total} marks in all. Your team earns {RUBRIC.total - RUBRIC.viva.max} of them together and each member earns {RUBRIC.viva.max} on their own.</SectionTitle>
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {ASSESSMENT_BLURB.map((a) => (
-          <li key={a.label} className="rounded-2xl border border-line bg-panel/80 p-4">
+          <li key={a.label} className="bento-bay p-4">
             <p className="font-display text-3xl font-bold tabular-nums">{a.marks}</p>
             <p className="mt-1 font-bold">{a.label}</p>
             <p className="mt-1 text-sm leading-relaxed text-muted">{a.text}</p>

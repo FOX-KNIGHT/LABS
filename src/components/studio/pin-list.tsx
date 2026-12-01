@@ -34,7 +34,7 @@ export function PinList({ pins, focus, onHover, onPin }: { pins: PinGuide[]; foc
   if (pins.length > 12) {
     // the ESP32 itself: a compact table
     return (
-      <div className="overflow-x-auto rounded-2xl border border-line bg-panel shadow-card">
+      <div className="bento-bay plate overflow-x-auto">
         <table className="tbl min-w-[520px]">
           <thead>
             <tr>
@@ -69,7 +69,7 @@ export function PinList({ pins, focus, onHover, onPin }: { pins: PinGuide[]; foc
             onFocus={() => onHover(p.id)}
             onBlur={() => onHover(null)}
             onClick={() => onPin(p.id)}
-            className={cn("cursor-pointer rounded-xl border bg-panel p-4 shadow-card outline-offset-2 transition", focus === p.id ? "border-blue/70 bg-blue/10 ring-1 ring-inset ring-blue/25" : "border-line hover:border-blue/50")}
+            className={cn("bento-bay plate cursor-pointer p-4 outline-offset-2 transition", focus === p.id ? "border-blue/70 bg-blue/10 ring-1 ring-inset ring-blue/25" : "hover:border-blue/50")}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="font-bold">{p.label}</p>
