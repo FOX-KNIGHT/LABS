@@ -1,5 +1,4 @@
 import { cookies } from "next/headers";
-import { adminAuth } from "@/lib/auth/admin";
 import { authCookieOptions, postSignInPath, SESSION_COOKIE } from "@/lib/auth/session";
 import { isDemo } from "@/lib/env";
 import { clientIp, isSecureRequest, json, readJson, sameOrigin } from "@/lib/http";
@@ -18,7 +17,8 @@ export async function POST(req: Request) {
   const idToken = typeof body?.idToken === "string" ? body.idToken : "";
   if (!idToken) return json({ ok: false, error: "Sign-in failed. Please try again." }, 400);
   try {
-    const auth = adminAuth();
+    const { adminAuth } = await import("@/lib/auth/admin");
+    const auth = await adminAuth();
     const decoded = await auth.verifyIdToken(idToken);
     if (!decoded.email || decoded.email_verified === false) return json({ ok: false, error: "Your Google account has no verified email." }, 403);
     // the ID token must be recent for a session cookie to be created from it

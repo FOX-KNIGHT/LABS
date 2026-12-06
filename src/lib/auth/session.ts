@@ -9,7 +9,6 @@ import { can } from "@/lib/permissions";
 import { normEmail, now } from "@/lib/ids";
 import { Rejected } from "@/lib/result";
 import { demoPersona } from "@/lib/demo/personas";
-import { adminAuth } from "./admin";
 
 export const SESSION_COOKIE = "aurix_session";
 export const DEMO_COOKIE = "aurix_demo";
@@ -57,7 +56,8 @@ async function readSession(): Promise<Session | null> {
   const c = jar.get(SESSION_COOKIE)?.value;
   if (!c) return null;
   try {
-    const d = await adminAuth().verifySessionCookie(c, false);
+    const { adminAuth } = await import("./admin");
+    const d = await (await adminAuth()).verifySessionCookie(c, false);
     if (!d.email || d.email_verified === false) return null;
     return { email: normEmail(d.email), name: (d.name as string | undefined) || d.email.split("@")[0], picture: d.picture };
   } catch {
@@ -85,7 +85,8 @@ export async function forgetSignIn(email: string): Promise<void> {
   jar.set(DEMO_COOKIE, "", authCookieOptions(secure, 0));
   if (isDemo) return;
   try {
-    const auth = adminAuth();
+    const { adminAuth } = await import("./admin");
+    const auth = await adminAuth();
     const user = await auth.getUserByEmail(email);
     await auth.deleteUser(user.uid);
   } catch (e) {
