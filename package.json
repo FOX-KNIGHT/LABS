@@ -4,8 +4,8 @@
   "private": true,
   "description": "AURIX by GDGoC ITER: member app and host console for the IoT workshop",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
     "start": "next start",
     "lint": "tsc --noEmit",
     "test": "vitest run"
