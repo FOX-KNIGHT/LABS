@@ -19,3 +19,4 @@ service-account*.json
 *.jks
 *.keystore
 *.p8
+.env*
