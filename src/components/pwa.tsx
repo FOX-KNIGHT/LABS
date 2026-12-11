@@ -34,10 +34,30 @@ const subscribe = (l: () => void) => {
   return () => void listeners.delete(l);
 };
 
-/** Registers the service worker (production only). It keeps the built files on the phone and shows an offline page. */
+/** Registers the service worker (production only) and clears stale SW caches in development so HMR/chunk URLs never go stale. */
 export function PwaRegister() {
   useEffect(() => {
-    if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
+    if (!("serviceWorker" in navigator)) return;
+    if (process.env.NODE_ENV !== "production") {
+      const hadController = Boolean(navigator.serviceWorker.controller);
+      void (async () => {
+        const regs = await navigator.serviceWorker.getRegistrations().catch(() => []);
+        await Promise.all(regs.map((r) => r.unregister().catch(() => false)));
+        if ("caches" in window) {
+          const keys = await caches.keys().catch(() => []);
+          await Promise.all(
+            keys
+              .filter((k) => k.startsWith("aurix-") && !k.startsWith("aurix-saved-"))
+              .map((k) => caches.delete(k).catch(() => false)),
+          );
+        }
+        if (hadController && regs.length > 0 && !sessionStorage.getItem("aurix-sw-dev-cleaned")) {
+          sessionStorage.setItem("aurix-sw-dev-cleaned", "1");
+          window.location.reload();
+        }
+      })();
+      return;
+    }
     const register = () => void navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" }).catch(() => {});
     if (document.readyState === "complete") register();
     else window.addEventListener("load", register, { once: true });

@@ -33,14 +33,14 @@ export function Wordmark({ href = "/", sub }: { href?: string; sub?: string }) {
         <i className="h-2.5 w-1 bg-yellow" />
         <i className="h-2.5 w-1 bg-green" />
       </span>
-      {sub ? <span className="hidden rounded border border-line bg-paper-3 px-2 py-0.5 text-xs font-medium text-muted sm:inline lg:hidden 2xl:inline">{sub}</span> : null}
+      {sub ? <span className="hidden rounded border border-line bg-paper-3 px-2 py-0.5 text-xs font-medium text-muted sm:inline lg:hidden">{sub}</span> : null}
     </Link>
   );
 }
 
 function Partners() {
   return (
-    <div className="hidden items-center gap-4 sm:flex">
+    <div className="hidden items-center gap-3 md:flex">
       <Logo which="gdg" h={34} />
       <span aria-hidden className="h-6 w-px bg-line" />
       <Logo which="soa" h={34} />
@@ -81,6 +81,9 @@ function Footer({ about = false }: { about?: boolean }) {
                 </Link>
               </>
             ) : null}
+            <Link className={link} href="/sih-27">
+              SIH&apos;27 plan
+            </Link>
             <Link className={link} href="/app">
               Get the app
             </Link>
@@ -117,10 +120,13 @@ export function PublicShell({ children, right }: { children: ReactNode; right?: 
       <DemoRibbon />
       <div className="gbar" />
       <header className="bar sticky top-[env(safe-area-inset-top)] z-20 border-b border-line">
-        <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-8">
+        <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-8">
           <Wordmark />
-          <div className="flex items-center gap-2.5 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
             <Partners />
+            <Link href="/sih-27" className="hidden h-9 shrink-0 items-center whitespace-nowrap rounded-lg border border-line bg-paper-2 px-3 text-sm font-medium text-fg transition-colors hover:border-blue/50 hover:bg-paper-3 hover:text-blue-t sm:inline-flex">
+              SIH&apos;27 plan
+            </Link>
             <CommandPalette scope="public" />
             {right}
             <ThemeToggle />
@@ -142,22 +148,18 @@ export function MemberShell({ children, name, teamName, doubtBadge, laptopScan =
       <DemoRibbon />
       <div className="gbar" />
       <header className="bar sticky top-[env(safe-area-inset-top)] z-20 border-b border-line">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-8">
-          <div className="flex min-w-0 items-center gap-5">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6 xl:px-8">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5 xl:gap-4">
             <Wordmark href="/w/iot" sub="IoT Lab" />
             <MemberTopNav doubtBadge={doubtBadge} />
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 xl:gap-2">
             <CommandPalette scope="member" />
-            <Link href="/w/iot/account" className="hidden items-center gap-2.5 rounded-lg py-1 pl-2.5 pr-1 text-right text-sm leading-tight transition-colors hover:bg-paper-3 2xl:flex" title="Your account">
-              <span>
-                <span className="block font-medium text-fg">{name}</span>
-                <span className="block text-xs text-muted">{teamName ?? "No team yet"}</span>
-              </span>
+            <Link href="/w/iot/account" className="hidden shrink-0 items-center gap-2 rounded-lg p-1 text-right text-sm leading-tight transition-colors hover:bg-paper-3 lg:inline-flex" title={`${name}${teamName ? ` (${teamName})` : ""} — Your account`} aria-label="Your account">
               <Avatar name={name} size={32} />
             </Link>
-            <ThemeToggle className="max-lg:hidden" />
-            <SignOutButton className="max-lg:hidden" collapse="xl" />
+            <ThemeToggle className="max-lg:hidden shrink-0" />
+            <SignOutButton className="max-lg:hidden shrink-0" collapse="2xl" />
             <MoreMenu name={name} teamName={teamName} />
           </div>
         </div>
@@ -187,6 +189,7 @@ const HOST_PAGES: { href: string; label: string; icon: string; group: "Live lab"
   { href: "/host/reports", label: "Reports", icon: "reports", group: "Event & admin", caps: ["reports.view"] },
   { href: "/host/activity", label: "Activity log", icon: "activity", group: "Event & admin", caps: ["activity.view"] },
   { href: "/host/hosts", label: "Hosts and codes", icon: "hosts", group: "Event & admin", caps: ["hosts.manage"] },
+  { href: "/sih-27", label: "SIH'27 plan", icon: "sih27", group: "Event & admin", caps: [] },
 ];
 
 export function hostNavItems(level: HostLevel, badges: Record<string, number> = {}): HostNavItem[] {
@@ -199,14 +202,14 @@ export function HostShell({ children, name, level, badges }: { children: ReactNo
       <DemoRibbon />
       <div className="gbar" />
       <header className="bar sticky top-[env(safe-area-inset-top)] z-20 border-b border-line">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-8">
-          <div className="flex items-center gap-4">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2.5 px-4 sm:px-8">
+          <div className="flex min-w-0 items-center gap-4">
             <Wordmark href="/host" />
-            <Badge tone="yellow" className="hidden sm:inline-flex">
+            <Badge tone="yellow" className="hidden shrink-0 sm:inline-flex">
               Host console
             </Badge>
           </div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
             <CommandPalette scope="host" />
             <span className="hidden sm:inline-flex">
               <Avatar name={name} size={34} />

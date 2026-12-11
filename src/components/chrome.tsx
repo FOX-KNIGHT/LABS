@@ -4,6 +4,7 @@ import {
   Activity,
   Boxes,
   ClipboardList,
+  Compass,
   FileDown,
   House,
   Info,
@@ -74,7 +75,7 @@ async function signOut(): Promise<boolean> {
   }
 }
 
-export function SignOutButton({ className, label = "Sign out", collapse = "sm" }: { className?: string; label?: string; collapse?: "sm" | "xl" }) {
+export function SignOutButton({ className, label = "Sign out", collapse = "sm" }: { className?: string; label?: string; collapse?: "sm" | "xl" | "2xl" }) {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   return (
@@ -99,7 +100,7 @@ export function SignOutButton({ className, label = "Sign out", collapse = "sm" }
       }}
     >
       {busy ? <LoaderCircle aria-hidden className="h-4 w-4 animate-spin" /> : <LogOut aria-hidden className="h-4 w-4" />}
-      <span className={collapse === "xl" ? "max-xl:sr-only" : "max-sm:sr-only"}>{busy ? "Signing out" : failed ? "Retry" : label}</span>
+      <span className={collapse === "2xl" ? "max-2xl:sr-only" : collapse === "xl" ? "max-xl:sr-only" : "max-sm:sr-only"}>{busy ? "Signing out" : failed ? "Retry" : label}</span>
     </button>
   );
 }
@@ -119,12 +120,13 @@ const WORKZONE: NavItem = { href: `${BASE}/workzone`, label: "Workzone", icon: S
 const SUBMIT: NavItem = { href: `${BASE}/submission`, label: "Submit", icon: Send };
 const DOUBTS: NavItem = { href: `${BASE}/doubts`, label: "Doubts", icon: MessageCircleQuestion };
 const PROGRESS: NavItem = { href: `${BASE}/progress`, label: "Progress", icon: Trophy };
+const SIH27: NavItem = { href: "/sih-27", label: "SIH'27 plan", icon: Compass };
 const ABOUT: NavItem = { href: `${BASE}/about`, label: "About", icon: Info };
 const ACCOUNT: NavItem = { href: `${BASE}/account`, label: "Your account", icon: UserRound };
 
-const LAPTOP_ITEMS = [HOME, TEAM, PATH, WORKZONE, SUBMIT, DOUBTS, PROGRESS];
+const LAPTOP_ITEMS = [HOME, TEAM, PATH, WORKZONE, SUBMIT, DOUBTS, PROGRESS, SIH27];
 const PHONE_ITEMS = [HOME, PATH, WORKZONE, SUBMIT, DOUBTS];
-const MENU_ITEMS = [TEAM, PROGRESS, ABOUT, ACCOUNT];
+const MENU_ITEMS = [SIH27, TEAM, PROGRESS, ABOUT, ACCOUNT];
 
 function isActive(path: string, href: string): boolean {
   return href === BASE ? path === BASE : path === href || path.startsWith(`${href}/`);
@@ -136,7 +138,7 @@ const isDoubts = (it: NavItem) => it.href === DOUBTS.href;
 export function MemberTopNav({ doubtBadge }: { doubtBadge?: number }) {
   const path = usePathname();
   return (
-    <nav aria-label="Workshop" className="plate hidden items-center gap-0.5 rounded-[10px] border border-line bg-paper-3 p-1 lg:flex">
+    <nav aria-label="Workshop" className="plate hidden max-w-full min-w-0 items-center gap-0.5 overflow-x-auto rounded-[10px] border border-line bg-paper-3 p-1 lg:flex">
       {LAPTOP_ITEMS.map((it) => {
         const on = isActive(path, it.href);
         return (
@@ -145,12 +147,19 @@ export function MemberTopNav({ doubtBadge }: { doubtBadge?: number }) {
             href={it.href}
             aria-current={on ? "page" : undefined}
             className={cn(
-              "relative flex h-8 items-center gap-2 whitespace-nowrap rounded-md px-3 text-sm font-medium transition-colors",
+              "relative flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-1.5 text-xs font-medium transition-colors xl:gap-1.5 xl:px-2.5 xl:text-sm",
               on ? "plate border border-line-strong bg-paper text-fg" : "border border-transparent text-muted hover:bg-paper-2 hover:text-fg",
             )}
           >
-            {it.href === WORKZONE.href ? <Boxes aria-hidden className={cn("h-4 w-4", on && "text-blue-t")} /> : <it.icon aria-hidden className={cn("h-4 w-4", on && "text-blue-t")} />}
-            {it.label}
+            {it.href === WORKZONE.href ? <Boxes aria-hidden className={cn("h-3.5 w-3.5 xl:h-4 xl:w-4", on && "text-blue-t")} /> : <it.icon aria-hidden className={cn("h-3.5 w-3.5 xl:h-4 xl:w-4", on && "text-blue-t")} />}
+            {it.href === SIH27.href ? (
+              <>
+                <span className="xl:hidden">SIH&apos;27</span>
+                <span className="hidden xl:inline">{it.label}</span>
+              </>
+            ) : (
+              it.label
+            )}
             {isDoubts(it) && doubtBadge ? <span className="rounded bg-yellow px-1.5 text-xs font-bold text-dark-ink tabular-nums">{doubtBadge}</span> : null}
           </Link>
         );
@@ -295,6 +304,7 @@ const HOST_ICONS: Record<string, LucideIcon> = {
   reports: FileDown,
   activity: Activity,
   hosts: ShieldCheck,
+  sih27: Compass,
 };
 
 export function HostNav({ items }: { items: HostNavItem[] }) {

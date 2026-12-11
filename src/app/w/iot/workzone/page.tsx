@@ -161,6 +161,15 @@ export default async function WorkzonePage({ searchParams }: { searchParams: Pro
         <div className="bento-bay p-4 sm:p-5">
           <ResistorTool />
         </div>
+        <div className="bento-bay plate mt-4 flex flex-wrap items-center justify-between gap-3 p-4">
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-blue-t">SIH&apos;27 plan</p>
+            <p className="mt-0.5 text-sm font-medium text-fg">Explore the Tier 0-3 shared platform, ADS1115 bus, battery sleep math, and 8 SIH 2027 hardware projects</p>
+          </div>
+          <Link href="/sih-27?tab=platform" className="chip hover:border-blue/60 hover:text-blue-t">
+            Open SIH&apos;27 plan
+          </Link>
+        </div>
       </section>
 
       <section aria-label="Offline" className="mt-12">

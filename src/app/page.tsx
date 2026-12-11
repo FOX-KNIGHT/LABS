@@ -264,6 +264,23 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* SIH'27 hardware roadmap band */}
+      <section className="mb-12 rounded-xl border border-line bg-paper-2 px-6 py-8 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:px-10">
+        <div className="max-w-xl">
+          <p className="text-xs font-medium text-blue-t">SIH&apos;27 plan</p>
+          <h2 className="mt-1 text-2xl sm:text-3xl">From 4-week workshop kits to SIH 2027 builds</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted">
+            Full 156-problem SIH hardware analysis, 4-tier shared ESP32-S3 / Heltec LoRa / Pi 5 platform specs, 8 ranked project ideas, ITER &amp; GDGoC workshop pair allocations, staged ₹ procurement schedule, and 36-hour hackathon drill.
+          </p>
+        </div>
+        <div className="mt-5 shrink-0 sm:mt-0">
+          <ButtonLink href="/sih-27" variant="soft" size="lg">
+            Open SIH&apos;27 plan
+            <ArrowRight aria-hidden className="h-4 w-4" />
+          </ButtonLink>
+        </div>
+      </section>
+
       {/* Closing band */}
       <section className="bento-bay ticks px-6 py-12 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:px-10">
         <div className="max-w-lg">
