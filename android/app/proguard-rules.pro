@@ -1,0 +1,3 @@
+-keep class org.gdgociter.aurix.model.** { *; }
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
+-dontwarn com.hoho.android.usbserial.**

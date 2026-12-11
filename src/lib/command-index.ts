@@ -4,6 +4,7 @@
 import { describeRef, gpioNumber, GPIO_INFO } from "@/content/esp32";
 import { ESP32_BOARD, PART_IDS, PART_NAMES, PART_SHORT } from "@/content/part-types";
 import { getPart } from "@/content/parts";
+import { SIH27_IDEAS } from "@/content/sih27";
 import { TRACKS } from "@/content/tracks";
 import { partsForBench } from "./wiring/system";
 
@@ -130,7 +131,64 @@ export function buildCommandEntries(scope: "member" | "host" | "public"): Comman
             { id: "pub:app", group: "routes" as const, title: "Get Android & iPhone app", subtitle: "Install mobile app or offline PWA", href: "/app", badge: "Mobile", keywords: "android apk ios iphone app download" },
           ];
 
-  return [...routeList, ...partEntries, ...trackEntries, ...gpioEntries];
+  const sihEntries: CommandEntry[] = [
+    {
+      id: "sih27:overview",
+      group: "workbench",
+      title: "SIH'27 plan",
+      subtitle: "156-problem SIH hardware design plan, shared Tiers 0-3 platform & 8 builds",
+      href: "/sih-27",
+      badge: "SIH'27",
+      keywords: "sih 27 sih27 plan 2027 roadmap siddhant tiers hardware",
+    },
+    {
+      id: "sih27:platform",
+      group: "workbench",
+      title: "SIH'27 Shared Platform (Tiers 0-3)",
+      subtitle: "ESP32-S3 N16R8, ADS1115 16-bit ADC, INA219, Heltec LoRa 865-868 MHz, Pi 5 Edge AI",
+      href: "/sih-27?tab=platform",
+      badge: "Platform",
+      keywords: "esp32-s3 n16r8 ads1115 ina219 heltec lora 865 868 mhz gsr 853e hailo-8l sim7600 battery solar",
+    },
+    {
+      id: "sih27:teams",
+      group: "routes",
+      title: "SIH'27 Teams & Staged Buying",
+      subtitle: "ITER 6-seat split (270h / 165h fallback), 12 GDGoC pair splits, ₹15 Jan-31 Jul buying",
+      href: "/sih-27?tab=teams",
+      badge: "Teams",
+      keywords: "sih27 seats gdgoc pairs borrow shelf procurement buying budget 270h 165h",
+    },
+    {
+      id: "sih27:playbooks",
+      group: "routes",
+      title: "SIH'27 Playbooks & 36h Drill",
+      subtitle: "3-min demo timer, judge Q&A, test-log CSV, scope cuts, and 36-hour drill",
+      href: "/sih-27?tab=playbooks",
+      badge: "Drill",
+      keywords: "sih27 demo timer judge qa 36 hour drill test log csv rubric",
+    },
+    {
+      id: "sih27:risks",
+      group: "routes",
+      title: "SIH'27 Risks & Trust Audit",
+      subtitle: "7 hardware mitigation plans and source price/hours/fit caveats",
+      href: "/sih-27?tab=risks",
+      badge: "Audit",
+      keywords: "sih27 risks lithium lora clone fallback trust audit",
+    },
+    ...SIH27_IDEAS.map((idea) => ({
+      id: `sih27:idea:${idea.id}`,
+      group: "workbench" as const,
+      title: `SIH'27 #${idea.rank}: ${idea.name}`,
+      subtitle: `${idea.tagline} (${idea.answersSummary})`,
+      href: "/sih-27?tab=ideas",
+      badge: idea.platform,
+      keywords: `sih27 ${idea.name} ${idea.answersFull.join(" ")} ${idea.answersPart.join(" ")} ${idea.partsAndCost}`,
+    })),
+  ];
+
+  return [...routeList, ...sihEntries, ...partEntries, ...trackEntries, ...gpioEntries];
 }
 
 /** Filters and ranks command palette items purely by query terms without side effects. */

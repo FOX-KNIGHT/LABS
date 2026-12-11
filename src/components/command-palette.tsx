@@ -63,10 +63,20 @@ export function CommandPalette({ scope }: { scope: "member" | "host" | "public" 
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Quick jump search (Ctrl+K)"
-        className="plate inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-line bg-paper-2 px-3 text-sm font-medium text-muted transition-colors hover:border-line-strong hover:bg-paper-3 hover:text-fg"
+        className="plate inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border border-line bg-paper-2 px-2.5 text-sm font-medium text-muted transition-colors hover:border-line-strong hover:bg-paper-3 hover:text-fg sm:px-3"
       >
-        <Search aria-hidden className="h-4 w-4 text-blue-t" />
-        <span className="hidden sm:inline">Search parts &amp; pins</span>
+        <Search aria-hidden className="h-4 w-4 shrink-0 text-blue-t" />
+        {scope === "public" ? (
+          <>
+            <span className="hidden sm:inline lg:hidden">Search</span>
+            <span className="hidden lg:inline">Search parts &amp; pins</span>
+          </>
+        ) : (
+          <>
+            <span className="hidden sm:inline lg:hidden">Search parts</span>
+            <span className="sr-only">Search parts &amp; pins</span>
+          </>
+        )}
         <kbd className="font-mono hidden rounded border border-line bg-paper px-1.5 py-0.5 text-[11px] text-muted md:inline">
           ⌘K
         </kbd>

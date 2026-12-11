@@ -1,0 +1,10 @@
+.DS_Store
+.build/
+.swiftpm/
+xcuserdata/
+DerivedData/
+GoogleService-Info.plist
+*.ipa
+*.mobileprovision
+*.dSYM
+*.dSYM.zip

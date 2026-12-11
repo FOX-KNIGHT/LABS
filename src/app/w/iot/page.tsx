@@ -166,6 +166,18 @@ export default async function WorkshopHome() {
             </Link>
           </div>
 
+          <Link href="/sih-27" className="bento-bay plate flex flex-wrap items-center justify-between gap-3 border-t-2 border-t-blue p-4 transition-colors hover:border-line-strong hover:bg-paper-3">
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-blue-t">SIH&apos;27 plan</p>
+              <p className="mt-0.5 text-sm font-bold text-fg">See how the six workshop tracks scale into eight SIH 2027 builds</p>
+              <p className="mt-0.5 text-xs text-muted">Shared Tier 0-3 hardware specs, LoRa 865-868 MHz rules, team splits, and staged BOM budget</p>
+            </div>
+            <span className="inline-flex items-center gap-1 text-sm font-medium text-blue-t">
+              Open plan
+              <ArrowRight aria-hidden className="h-4 w-4" />
+            </span>
+          </Link>
+
           {weekCard ? <ThisWeekCard data={weekCard} /> : null}
 
           {lines && lines.length > 0 ? (

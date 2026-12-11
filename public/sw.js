@@ -5,7 +5,7 @@
 // The saved guides (/saved) hold nothing personal: the same pages, 3D models and simulations for everyone. They are written by the page
 // (src/lib/client/offline.ts) into a cache named aurix-saved-<time>; the newest one that has the marker entry is the copy that is used.
 
-const VERSION = "aurix-v2";
+const VERSION = "aurix-v3";
 const STATIC = `${VERSION}-static`;
 const SAVED_PREFIX = "aurix-saved-";
 const MARKER = "/__aurix_saved__";
@@ -56,8 +56,9 @@ async function fromSaved(request) {
   return c ? c.match(request, { ignoreSearch: true }) : undefined;
 }
 
-/** The live guide of a part has a saved twin. */
+/** The live guide of a part or roadmap page has a saved twin. */
 function savedTwin(pathname) {
+  if (pathname === "/sih-27") return "/saved/sih-27";
   const m = pathname.match(/^\/w\/iot\/workzone\/([a-z0-9-]+)$/);
   return m ? `/saved/${m[1]}` : null;
 }
