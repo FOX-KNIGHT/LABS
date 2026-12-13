@@ -13,6 +13,7 @@ public struct BlePeripheralItem: Identifiable, Sendable, Hashable {
 @MainActor
 public final class BleTcpSerialService: NSObject {
     public var mode: String = "loopback" // loopback | tcp | ble
+    public var baudRate: Int = 115200
     public var tcpHost: String = "192.168.4.1"
     public var tcpPort: String = "23"
     public var connectedLabel: String?
@@ -108,21 +109,46 @@ public final class BleTcpSerialService: NSObject {
         let clean = cmd.trimmingCharacters(in: .newlines)
         guard !clean.isEmpty else { return }
         append("> \(clean)")
-        if let conn = tcpConnection, let data = "\(clean)\r\n".data(using: .utf8) {
+        if mode == "tcp", let conn = tcpConnection, let data = "\(clean)\r\n".data(using: .utf8) {
             conn.send(content: data, completion: .contentProcessed { _ in })
             return
         }
-        if let p = activePeripheral, let char = txCharacteristic, let data = "\(clean)\n".data(using: .utf8) {
+        if mode == "ble", let p = activePeripheral, let char = txCharacteristic, let data = "\(clean)\n".data(using: .utf8) {
             p.writeValue(data, for: char, type: .withResponse)
             return
         }
-        let reply: String = switch clean.uppercased() {
-        case "AT": "OK (iOS loopback — connect via Wi-Fi TCP or BLE NUS for live ESP32 UART)"
-        case "PINOUT": "SDA=GPIO21 SCL=GPIO22 SCK=18 MISO=19 MOSI=23 SS=5 ADC1=32..39"
-        case "TEMP": "DS18B20=24.6 C | BME280=1012.4 hPa | VBAT=4.08 V"
-        default: "ECHO: \(clean)"
+        switch clean.uppercased() {
+        case "AT":
+            append("< OK (baud=\(baudRate), mode=\(mode))")
+        case "PINOUT":
+            append("< SDA=GPIO21 SCL=GPIO22 SCK=18 MISO=19 MOSI=23 SS=5 ADC1=32..39")
+        case "TEMP":
+            append("< DS18B20=24.6 C | BME280=1012.4 hPa | VBAT=4.08 V")
+        case "SIMULATE BROWNOUT":
+            append("rst:0xf (BROWNOUT_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)")
+            append("Brownout detector was triggered")
+        case "PANIC":
+            append("Guru Meditation Error: Core  1 panic'ed (LoadProhibited). Exception was unhandled.")
+            append("Backtrace: 0x400d12a4:0x3ffb1f50 0x400d139c:0x3ffb1f70")
+        case "ADC2":
+            append("Wi-Fi started: ADC2 pins (GPIO0/2/4/12-15/25-27) busy; MQ2 AO = 0 on GPIO13")
+        default:
+            append("< ECHO: \(clean)")
         }
-        append("< \(reply)")
+    }
+
+    public func injectSampleCrash(_ kind: String) {
+        if kind == "brownout" {
+            send("SIMULATE BROWNOUT")
+        } else if kind == "panic" {
+            send("PANIC")
+        } else {
+            send("ADC2")
+        }
+    }
+
+    public func exportLogText() -> String {
+        lines.joined(separator: "\n")
     }
 
     public func disconnect() {

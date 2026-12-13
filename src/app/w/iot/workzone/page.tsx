@@ -81,8 +81,13 @@ export default async function WorkzonePage({ searchParams }: { searchParams: Pro
 
       <TouchOnly>
         <InstallApp variant="banner" />
-        <Scanner state={scanner} left={left} />
       </TouchOnly>
+
+      <div className="mb-8">
+        <Collapsible title="Part identification scanner & IC matcher" hint={scanner === "on" ? "Camera + offline IC lookup" : "Offline IC lookup & photo upload"}>
+          <Scanner state={scanner} left={left} />
+        </Collapsible>
+      </div>
 
       <div className="cad-grid plate ticks mb-8 flex flex-wrap items-center justify-between gap-4 rounded-[10px] border border-line border-t-2 border-t-blue p-4 sm:p-5">
         <div className="flex min-w-0 items-start gap-3.5">

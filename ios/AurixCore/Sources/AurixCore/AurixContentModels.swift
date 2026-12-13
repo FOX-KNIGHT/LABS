@@ -70,7 +70,7 @@ public struct AurixContentBundle: Codable, Sendable {
             familyKit: [:], sharedItems: [], labStock: [:], milestones: [], sessions: [], weeks: [],
             pathStepsByTrack: [:], rubric: RubricDef(total: 100, team: [], viva: RubricVivaItem(key: "viva", label: "", note: "", max: 20)),
             roles: [], assessmentBlurb: [], badges: [], pinPlans: [],
-            legal: LegalInfo(updated: "", retention: "", replyWithin: ""),
+            legal: LegalInfo(updated: "", retention: "", replyWithin: "", sections: []),
             sih27: emptySih
         )
     }
@@ -342,10 +342,31 @@ public struct TrackPinPlan: Codable, Sendable, Identifiable, Hashable {
     public let notes: [String]
 }
 
+public struct LegalSectionDoc: Codable, Sendable, Identifiable, Hashable {
+    public var id: String { "\(doc):\(title)" }
+    public let doc: String
+    public let title: String
+    public let body: String
+
+    public init(doc: String, title: String, body: String) {
+        self.doc = doc
+        self.title = title
+        self.body = body
+    }
+}
+
 public struct LegalInfo: Codable, Sendable {
     public let updated: String
     public let retention: String
     public let replyWithin: String
+    public let sections: [LegalSectionDoc]?
+
+    public init(updated: String, retention: String, replyWithin: String, sections: [LegalSectionDoc]? = nil) {
+        self.updated = updated
+        self.retention = retention
+        self.replyWithin = replyWithin
+        self.sections = sections
+    }
 }
 
 public struct Sih27MetaSource: Codable, Sendable, Hashable {

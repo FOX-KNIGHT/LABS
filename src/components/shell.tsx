@@ -189,6 +189,7 @@ const HOST_PAGES: { href: string; label: string; icon: string; group: "Live lab"
   { href: "/host/reports", label: "Reports", icon: "reports", group: "Event & admin", caps: ["reports.view"] },
   { href: "/host/activity", label: "Activity log", icon: "activity", group: "Event & admin", caps: ["activity.view"] },
   { href: "/host/hosts", label: "Hosts and codes", icon: "hosts", group: "Event & admin", caps: ["hosts.manage"] },
+  { href: "/host/account", label: "My profile", icon: "account", group: "Event & admin", caps: [] },
   { href: "/sih-27", label: "SIH'27 plan", icon: "sih27", group: "Event & admin", caps: [] },
 ];
 
@@ -211,13 +212,13 @@ export function HostShell({ children, name, level, badges }: { children: ReactNo
           </div>
           <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
             <CommandPalette scope="host" />
-            <span className="hidden sm:inline-flex">
+            <Link href="/host/account" className="hidden items-center gap-2.5 rounded-lg p-1 transition-colors hover:bg-paper-3 sm:inline-flex" title="Edit host profile">
               <Avatar name={name} size={34} />
-            </span>
-            <p className="hidden text-right text-sm leading-tight sm:block">
-              <span className="block font-medium text-fg">{name}</span>
-              <span className="block text-xs text-muted">{HOST_LEVEL_LABEL[level]}</span>
-            </p>
+              <span className="text-right text-sm leading-tight">
+                <span className="block font-medium text-fg">{name}</span>
+                <span className="block text-xs text-muted">{HOST_LEVEL_LABEL[level]}</span>
+              </span>
+            </Link>
             <ThemeToggle />
             <SignOutButton />
           </div>

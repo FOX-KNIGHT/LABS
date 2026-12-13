@@ -213,7 +213,8 @@ data class PathStep(
 @Serializable data class BadgeDef(val id: String, val name: String, val how: String, val icon: String, val tone: String)
 @Serializable data class PlanPartDef(val partId: String, val label: String, val connections: Map<String, String>, val options: Map<String, Boolean>? = null)
 @Serializable data class TrackPinPlan(val trackId: Int, val parts: List<PlanPartDef>, val notes: List<String>)
-@Serializable data class LegalInfo(val updated: String, val retention: String, val replyWithin: String)
+@Serializable data class LegalSectionDoc(val doc: String, val title: String, val body: String)
+@Serializable data class LegalInfo(val updated: String, val retention: String, val replyWithin: String, val sections: List<LegalSectionDoc> = emptyList())
 
 @Serializable data class Sih27MetaSource(val label: String, val href: String, val note: String)
 @Serializable data class Sih27Meta(val label: String, val title: String, val date: String, val author: String, val sources: List<Sih27MetaSource>)

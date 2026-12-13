@@ -3,6 +3,7 @@ import {
   type ActivityEntry,
   type AttendanceRecord,
   type Doubt,
+  type Host,
   type KitDoc,
   type Member,
   type PathProgress,
@@ -12,9 +13,10 @@ import {
   type Team,
   type TeamScore,
 } from "@/lib/types";
+import { ROLES } from "@/content/rubric";
 import { ok, Rejected, type ActionResult } from "@/lib/result";
 import type { Store } from "@/lib/store";
-import { logTx } from "./common";
+import { cleanName, cleanText, logTx } from "./common";
 
 /** What stays on shared team items (doubts, submissions, the activity log) in place of a person who deleted their account. */
 export const FORMER_NAME = "Former member";
@@ -115,5 +117,50 @@ export async function deleteMyAccount(s: Store, member: Member): Promise<ActionR
     // nothing in this line names the person
     logTx(tx, { email: FORMER_EMAIL, name: FORMER_NAME, role: "member" }, "member.delete.self", "A participant deleted their own account", mine?.id ?? "");
     return ok("Your account was deleted.");
+  });
+}
+
+/** Updates the signed-in participant's editable profile fields (name, regNo, branch) and optional team role. */
+export async function updateMyProfile(
+  s: Store,
+  member: Member,
+  input: { name: string; regNo?: string; branch?: string; role?: string },
+): Promise<ActionResult> {
+  const name = cleanName(input.name, 60);
+  if (name.length < 2) throw new Rejected("Enter your full name (at least 2 characters).");
+  const regNo = cleanText(input.regNo ?? "", 30);
+  const branch = cleanText(input.branch ?? "", 40);
+  const role = input.role !== undefined ? cleanText(input.role, 40) : undefined;
+  if (role && !ROLES.some((r) => r.name === role)) throw new Rejected("Choose one of the listed team roles.");
+
+  return s.transaction(async (tx) => {
+    const cur = await tx.get<Member>(C.members, member.email);
+    if (!cur) throw new Rejected("Participant record not found.");
+    tx.update(C.members, member.email, { name, regNo, branch });
+
+    if (cur.teamId && role !== undefined) {
+      const team = await tx.get<Team>(C.teams, cur.teamId);
+      if (team && team.memberEmails.includes(member.email)) {
+        const roles = { ...team.roles };
+        if (role) roles[member.email] = role;
+        else delete roles[member.email];
+        tx.update(C.teams, team.id, { roles });
+      }
+    }
+    logTx(tx, { email: member.email, name, role: "member" }, "member.profile.update", `${name} updated their profile`, cur.teamId ?? member.email);
+    return ok("Profile saved.");
+  });
+}
+
+/** Updates an organiser's display name on their Host record. */
+export async function updateHostProfile(s: Store, host: Host, input: { name: string }): Promise<ActionResult> {
+  const name = cleanName(input.name, 60);
+  if (name.length < 2) throw new Rejected("Enter a display name of at least 2 characters.");
+  return s.transaction(async (tx) => {
+    const cur = await tx.get<Host>(C.hosts, host.email);
+    if (!cur) throw new Rejected("Host record not found.");
+    tx.update(C.hosts, host.email, { name });
+    logTx(tx, { email: host.email, name, role: host.level }, "host.profile.update", `${name} updated host profile`, host.email);
+    return ok("Host profile updated.");
   });
 }

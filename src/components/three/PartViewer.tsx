@@ -6,7 +6,7 @@
 import type {} from "@react-three/fiber"; // brings in the JSX types for <mesh>, <group> and friends
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer, OrbitControls } from "@react-three/drei";
-import { ChevronLeft, ChevronRight, Pause, Play, Plus, RotateCcw, ScanSearch, Tag, X } from "lucide-react";
+import { Camera, ChevronLeft, ChevronRight, Grid3x3, Maximize2, Minimize2, Pause, Play, Plus, RotateCcw, ScanSearch, Tag, X } from "lucide-react";
 import { Component, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import * as THREE from "three";
 import { describeRef } from "@/content/esp32";
@@ -279,14 +279,26 @@ function Blob({ pos, r }: { pos: V3; r: number }) {
 }
 
 /** The lighting of a product photograph: soft boxes for reflections, one key light that throws a soft shadow, and a catcher for it on the floor. */
-function Studio({ center, radius, floor }: { center: V3; radius: number; floor: number }) {
+function useLightTheme(): boolean {
+  const [light, setLight] = useState(false);
+  useEffect(() => {
+    const check = () => setLight(document.documentElement.dataset.theme === "light");
+    check();
+    const mo = new MutationObserver(check);
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => mo.disconnect();
+  }, []);
+  return light;
+}
+
+function Studio({ center, radius, floor, lightTheme }: { center: V3; radius: number; floor: number; lightTheme: boolean }) {
   const light = useRef<THREE.DirectionalLight>(null);
   useLayoutEffect(() => {
     const l = light.current;
     if (!l) return;
     l.target.position.set(center[0], 0, center[2]);
     l.target.updateMatrixWorld();
-    l.position.set(center[0] - radius * 1.1 - 2, radius * 2.6 + 7, center[2] + radius * 0.9 + 3);
+    l.position.set(center[0] - radius * 0.9 - 2, radius * 2 + 5, center[2] + radius * 0.8 + 2);
     const s = radius * 1.7;
     const cam = l.shadow.camera;
     cam.left = -s;
@@ -300,27 +312,27 @@ function Studio({ center, radius, floor }: { center: V3; radius: number; floor: 
   return (
     <>
       <Environment resolution={256}>
-        <color attach="background" args={["#232b45"]} />
-        <Lightformer form="rect" intensity={2.1} color="#ffffff" position={[0, 7, 1]} rotation-x={Math.PI / 2} scale={[14, 9, 1]} />
+        <color attach="background" args={[lightTheme ? "#d4dff0" : "#232b45"]} />
+        <Lightformer form="rect" intensity={lightTheme ? 2.4 : 2.1} color="#ffffff" position={[0, 7, 1]} rotation-x={Math.PI / 2} scale={[14, 9, 1]} />
         <Lightformer form="rect" intensity={1.6} color="#cfe0ff" position={[-8, 3, 2]} rotation-y={Math.PI / 2} scale={[9, 4, 1]} />
         <Lightformer form="rect" intensity={1.3} color="#ffe6cc" position={[8, 3, -3]} rotation-y={-Math.PI / 2} scale={[9, 3, 1]} />
         <Lightformer form="rect" intensity={0.8} color="#ffffff" position={[0, 2.5, 9]} scale={[12, 3, 1]} />
         <Lightformer form="ring" intensity={0.9} color="#9fc0ff" position={[0, 1, -9]} scale={6} />
         {/* a pale floor, so the sides of metal cans and glossy plastic pick up a clean light instead of the dark background */}
-        <Lightformer form="rect" intensity={1.1} color="#dfe6f5" position={[0, -2.5, 0]} rotation-x={-Math.PI / 2} scale={[34, 34, 1]} />
+        <Lightformer form="rect" intensity={lightTheme ? 1.45 : 1.1} color="#dfe6f5" position={[0, -2.5, 0]} rotation-x={-Math.PI / 2} scale={[34, 34, 1]} />
       </Environment>
-      <ambientLight intensity={0.18} />
+      <ambientLight intensity={lightTheme ? 0.34 : 0.18} />
       <directionalLight ref={light} castShadow intensity={1.5} color="#fff4e6" shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.03} shadow-radius={5} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[center[0], 0.004, center[2]]} receiveShadow renderOrder={-2}>
         <planeGeometry args={[floor, floor]} />
-        <shadowMaterial transparent opacity={0.42} />
+        <shadowMaterial transparent opacity={lightTheme ? 0.26 : 0.42} />
       </mesh>
     </>
   );
 }
 
-function Floor({ size }: { size: number }) {
-  const map = useMemo(() => gridFloor(size), [size]);
+function Floor({ size, lightTheme }: { size: number; lightTheme: boolean }) {
+  const map = useMemo(() => gridFloor(size, lightTheme), [size, lightTheme]);
   return (
     <mesh position={[0, -0.04, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={-3}>
       <planeGeometry args={[size, size]} />
@@ -692,14 +704,14 @@ function Ready({ onReady }: { onReady?: () => void }) {
   return null;
 }
 
-function Scene({ bare, partId, plan, frameKey, focusPin, selectedPin, spin, reduced, sidePx, resetKey, command, reveal, probes, pinPoints, onTouch, onProject, onRevealed, bridge }: { bare: boolean; partId: PartId; plan: Plan; frameKey: string; focusPin: string | null; selectedPin: string | null; spin: boolean; reduced: boolean; sidePx: number; resetKey: number; command: Command | null; reveal: boolean; probes: Probe[]; pinPoints: V3[]; onTouch: () => void; onProject: (pts: Map<string, Pt>, w: number, h: number) => void; onRevealed: () => void; bridge: { current: (() => void) | null } }) {
+function Scene({ bare, gridOn, lightTheme, partId, plan, frameKey, focusPin, selectedPin, spin, reduced, sidePx, resetKey, command, reveal, probes, pinPoints, onTouch, onProject, onRevealed, bridge }: { bare: boolean; gridOn: boolean; lightTheme: boolean; partId: PartId; plan: Plan; frameKey: string; focusPin: string | null; selectedPin: string | null; spin: boolean; reduced: boolean; sidePx: number; resetKey: number; command: Command | null; reveal: boolean; probes: Probe[]; pinPoints: V3[]; onTouch: () => void; onProject: (pts: Map<string, Pt>, w: number, h: number) => void; onRevealed: () => void; bridge: { current: (() => void) | null } }) {
   const { Model } = MODELS[partId];
   const modelsRef = useRef<THREE.Group>(null);
   const floor = Math.ceil((plan.frame.radius * 4.4) / 10) * 10;
   return (
     <>
-      <Studio center={plan.frame.target} radius={plan.frame.radius} floor={floor} />
-      {bare ? null : <Floor size={floor} />}
+      <Studio center={plan.frame.target} radius={plan.frame.radius} floor={floor} lightTheme={lightTheme} />
+      {bare || !gridOn ? null : <Floor size={floor} lightTheme={lightTheme} />}
       {plan.blobs.map((b, i) => (
         <Blob key={i} pos={b.pos} r={b.r} />
       ))}
@@ -1014,6 +1026,7 @@ const PRESETS: { kind: "top" | "side" | "pins"; label: string }[] = [
 
 export default function PartViewer({ partId, wiring = null, focusPin = null, autoRotate, className, hotspots, activeHotspot, onHotspot, selectedPin = null, onPinClick, pickBoard = false, reveal = false, fill = false, heightClass, pinNames, bare = false, onReady }: PartViewerProps) {
   const reduced = useReducedMotion();
+  const lightTheme = useLightTheme();
   // Only the ESP32 itself draws a pin that depends on the pointer, so the plan of every other part stays put while the mouse moves over the pin table.
   const espFocus = partId === "esp32" ? focusPin : null;
   const plan = useMemo(() => buildPlan(partId, wiring, espFocus), [partId, wiring, espFocus]);
@@ -1021,6 +1034,7 @@ export default function PartViewer({ partId, wiring = null, focusPin = null, aut
   const [supported, setSupported] = useState<boolean | null>(null);
   const [labelsOn, setLabelsOn] = useState(pinNames ?? true);
   const [dotsOn, setDotsOn] = useState(true);
+  const [gridOn, setGridOn] = useState(true);
   const [spinWanted, setSpinWanted] = useState(true);
   const [touched, setTouched] = useState(false);
   const [resetKey, setResetKey] = useState(0);
@@ -1030,8 +1044,10 @@ export default function PartViewer({ partId, wiring = null, focusPin = null, aut
   const [command, setCommand] = useState<Command | null>(null);
   const [revealing, setRevealing] = useState(reveal);
   const [engaged, setEngaged] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const [innerActive, setInnerActive] = useState<string | null>(null);
   const boxRef = useRef<HTMLDivElement>(null);
+  const canvasDomRef = useRef<HTMLCanvasElement | null>(null);
   const appliers = useRef(new Set<Applier>());
   const lastPts = useRef(new Map<string, Pt>());
   const lastSize = useRef<[number, number]>([0, 0]);
@@ -1091,13 +1107,16 @@ export default function PartViewer({ partId, wiring = null, focusPin = null, aut
     [onHotspot],
   );
   useEffect(() => {
-    if (!activeSpot) return;
+    if (!activeSpot && !expanded) return;
     const on = (e: KeyboardEvent) => {
-      if (e.key === "Escape") pickSpot(null);
+      if (e.key === "Escape") {
+        if (activeSpot) pickSpot(null);
+        else if (expanded) setExpanded(false);
+      }
     };
     window.addEventListener("keydown", on);
     return () => window.removeEventListener("keydown", on);
-  }, [activeSpot, pickSpot]);
+  }, [activeSpot, expanded, pickSpot]);
 
   const wantSpin = (autoRotate ?? !wiring) && spinWanted && !touched && !reduced && !activeSpot;
   const animate = wantSpin || (plan.hasError && !reduced) || revealing;
@@ -1188,15 +1207,21 @@ export default function PartViewer({ partId, wiring = null, focusPin = null, aut
       onPointerUp={onUp}
       onPointerMove={onMove}
       onPointerLeave={() => tip.current?.hide()}
-      className={cn("relative w-full touch-pan-y select-none overflow-hidden", !bare && "stage plate rounded-[10px] border border-line", fill ? "h-full min-h-[340px]" : (heightClass ?? "h-[390px] sm:h-[430px]"), className)}
+      className={cn(
+        "touch-pan-y select-none overflow-hidden",
+        !bare && "stage plate border border-line",
+        expanded
+          ? "fixed inset-3 z-50 rounded-xl shadow-2xl sm:inset-5"
+          : cn("relative w-full rounded-[10px]", fill ? "h-full min-h-[340px]" : (heightClass ?? "h-[390px] sm:h-[430px]"), className),
+      )}
     >
       {supported === false ? (
         fallback
       ) : supported ? (
         <Boundary fallback={fallback}>
-          <Canvas shadows frameloop={animate ? "always" : "demand"} dpr={[1, 2]} gl={{ antialias: true, alpha: true }} onCreated={({ gl }) => { gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1; }} camera={{ fov: FOV, near: 0.1, far: 400, position: [0, 12, 16] }} style={{ position: "absolute", inset: 0 }}>
+          <Canvas shadows frameloop={animate ? "always" : "demand"} dpr={[1, 2]} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }} onCreated={({ gl }) => { canvasDomRef.current = gl.domElement; gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = 1; }} camera={{ fov: FOV, near: 0.1, far: 400, position: [0, 12, 16] }} style={{ position: "absolute", inset: 0 }}>
             <Ready onReady={onReady} />
-            <Scene bare={bare} partId={partId} plan={plan} frameKey={frameKey} focusPin={focusPin} selectedPin={selectedPin} spin={wantSpin} reduced={reduced} sidePx={sidePx} resetKey={resetKey} command={command} reveal={revealing} probes={probes} pinPoints={pinPoints} onTouch={() => (setTouched(true), setPreset(null))} onProject={onProject} onRevealed={() => setRevealing(false)} bridge={bridge} />
+            <Scene bare={bare} gridOn={gridOn} lightTheme={lightTheme} partId={partId} plan={plan} frameKey={frameKey} focusPin={focusPin} selectedPin={selectedPin} spin={wantSpin} reduced={reduced} sidePx={sidePx} resetKey={resetKey} command={command} reveal={revealing} probes={probes} pinPoints={pinPoints} onTouch={() => (setTouched(true), setPreset(null))} onProject={onProject} onRevealed={() => setRevealing(false)} bridge={bridge} />
           </Canvas>
           {labelsOn && !bare && hasPins ? <Callouts pins={plan.pins} focusPin={focusPin} selectedPin={selectedPin} compact={compact} onPick={onPinClick} register={register} bridge={bridge} /> : null}
           {showDots && hotspots ? <HotspotDots items={hotspots} activeId={activeSpot?.id ?? null} engaged={engaged} onPick={(id) => pickSpot(id === active ? null : id)} register={register} bridge={bridge} /> : null}
@@ -1229,6 +1254,20 @@ export default function PartViewer({ partId, wiring = null, focusPin = null, aut
               { label: wantSpin ? "Stop turning" : "Turn slowly", icon: wantSpin ? <Pause aria-hidden className="h-4 w-4" /> : <Play aria-hidden className="h-4 w-4" />, on: () => (setSpinWanted(!wantSpin), setTouched(false)) },
               ...(hasPins ? [{ label: labelsOn ? "Hide pin names" : "Show pin names", icon: <Tag aria-hidden className="h-4 w-4" />, on: () => setLabelsOn(!labelsOn), pressed: labelsOn }] : []),
               ...(hotspots?.length && !wiring ? [{ label: dotsOn ? "Hide feature dots" : "Show feature dots", icon: <ScanSearch aria-hidden className="h-4 w-4" />, on: () => (setDotsOn(!dotsOn), dotsOn && pickSpot(null)), pressed: dotsOn }] : []),
+              { label: gridOn ? "Hide CAD grid" : "Show CAD grid", icon: <Grid3x3 aria-hidden className="h-4 w-4" />, on: () => setGridOn((g) => !g), pressed: gridOn },
+              {
+                label: "Capture 3D snapshot PNG",
+                icon: <Camera aria-hidden className="h-4 w-4" />,
+                on: () => {
+                  const c = canvasDomRef.current;
+                  if (!c) return;
+                  const a = document.createElement("a");
+                  a.href = c.toDataURL("image/png");
+                  a.download = `aurix-${partId}-3d.png`;
+                  a.click();
+                },
+              },
+              { label: expanded ? "Exit fullscreen" : "Expand 3D view", icon: expanded ? <Minimize2 aria-hidden className="h-4 w-4" /> : <Maximize2 aria-hidden className="h-4 w-4" />, on: () => setExpanded((v) => !v), pressed: expanded },
             ].map((b) => (
               <button key={b.label} type="button" data-ui title={b.label} aria-label={b.label} aria-pressed={"pressed" in b ? b.pressed : undefined} onClick={b.on} className={iconBtn}>
                 {b.icon}

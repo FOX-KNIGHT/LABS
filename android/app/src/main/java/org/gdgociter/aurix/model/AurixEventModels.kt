@@ -63,7 +63,16 @@ object DemoPersonas {
     )
 }
 
-@Serializable data class HostRecord(val email: String, val name: String, val level: HostLevel, val active: Boolean)
+@Serializable
+data class HostRecord(
+    val email: String,
+    val name: String,
+    val level: HostLevel,
+    val active: Boolean,
+    val via: String = "list",
+    val addedBy: String = "",
+    val addedAtIso: String = "",
+)
 
 @Serializable
 data class MemberRecord(
@@ -88,6 +97,8 @@ data class TeamRecord(
     val trackId: Int? = null,
     val heldParts: Map<String, Int> = emptyMap(),
     val pathDone: Map<String, Boolean> = emptyMap(),
+    val trackPickedAtIso: String? = null,
+    val source: String = "seed",
 )
 
 @Serializable
@@ -99,6 +110,16 @@ data class LedgerEntry(
     val delta: Int,
     val note: String,
     val actorName: String,
+    val atIso: String,
+)
+
+@Serializable
+data class DoubtReply(
+    val id: String,
+    val by: String,
+    val byName: String,
+    val side: String, // member | host
+    val text: String,
     val atIso: String,
 )
 
@@ -116,6 +137,12 @@ data class DoubtRecord(
     val reply: String? = null,
     val replyBy: String? = null,
     val createdAtIso: String,
+    val trackId: Int? = null,
+    val category: String = "wiring",
+    val status: String = if (resolved) "resolved" else if (reply != null) "answered" else "open",
+    val isPublic: Boolean = false,
+    val replies: List<DoubtReply> = if (!reply.isNullOrBlank()) listOf(DoubtReply("$id-r1", "mentor@aurix", replyBy ?: "Mentor", "host", reply, createdAtIso)) else emptyList(),
+    val updatedAtIso: String = createdAtIso,
 )
 
 @Serializable
@@ -128,6 +155,11 @@ data class SubmissionRecord(
     val status: String = "pending",
     val reviewerNote: String? = null,
     val updatedAtIso: String,
+    val note: String = "",
+    val version: Int = 1,
+    val submittedBy: String? = null,
+    val reviewedBy: String? = null,
+    val reviewedAtIso: String? = null,
 )
 
 @Serializable
@@ -137,7 +169,14 @@ data class ScoreRecord(
     val teamMarks: Map<String, Int> = emptyMap(),
     val vivaMarks: Map<String, Int> = emptyMap(),
     val comment: String = "",
-)
+) {
+    fun teamTotal(rubric: RubricDef): Int = rubric.team.sumOf { teamMarks[it.key] ?: 0 }
+    fun vivaAverage(): Double? = if (vivaMarks.isEmpty()) null else vivaMarks.values.sum().toDouble() / vivaMarks.size
+    fun overallTotal(rubric: RubricDef): Double {
+        val raw = teamTotal(rubric) + (vivaAverage() ?: 0.0)
+        return kotlin.math.round(raw * 10.0) / 10.0
+    }
+}
 
 @Serializable
 data class AnnouncementRecord(
@@ -146,6 +185,63 @@ data class AnnouncementRecord(
     val body: String,
     val author: String,
     val pinned: Boolean = false,
+    val createdAtIso: String,
+    val trackId: Int? = null,
+)
+
+@Serializable
+enum class AttendanceStatus(val label: String) {
+    PRESENT("Present"),
+    LATE("Late"),
+    ABSENT("Absent"),
+    EXCUSED("Excused"),
+}
+
+@Serializable
+data class AttendanceRecord(
+    val id: String,
+    val session: Int,
+    val email: String,
+    val name: String,
+    val teamId: String? = null,
+    val status: AttendanceStatus,
+    val note: String = "",
+    val markedBy: String,
+    val markedByName: String,
+    val markedAtIso: String,
+)
+
+@Serializable
+data class SwapRequestRecord(
+    val id: String,
+    val requester: String,
+    val requesterName: String,
+    val teamId: String,
+    val teamName: String,
+    val kind: String,
+    val withEmail: String? = null,
+    val withName: String? = null,
+    val toTeamId: String? = null,
+    val toTeamName: String? = null,
+    val reason: String,
+    val status: String = "pending",
+    val createdAtIso: String,
+    val decidedBy: String? = null,
+    val decidedAtIso: String? = null,
+    val decisionNote: String = "",
+)
+
+@Serializable
+data class HostCodeRecord(
+    val code: String,
+    val level: HostLevel,
+    val maxUses: Int,
+    val uses: Int = 0,
+    val usedBy: List<String> = emptyList(),
+    val expiresAtIso: String,
+    val revoked: Boolean = false,
+    val note: String,
+    val createdBy: String,
     val createdAtIso: String,
 )
 
@@ -164,6 +260,26 @@ data class EventState(
     val scores: List<ScoreRecord>,
     val announcements: List<AnnouncementRecord>,
     val activity: List<String>,
+    val joinMode: String = "code",
+    val allowedDomains: List<String> = listOf("soa.ac.in", "iter.soa.ac.in"),
+    val seatsPerTrack: Int = 2,
+    val maxTeamSize: Int = 5,
+    val scanLimit: Int = 8,
+    val scannerOn: Boolean = true,
+    val scannerLaptop: Boolean = false,
+    val selfFormation: Boolean = true,
+    val swapRequestsEnabled: Boolean = true,
+    val showLeaderboard: Boolean = true,
+    val liveRefresh: Boolean = true,
+    val eventPaused: Boolean = false,
+    val startDateIso: String = "2026-12-01",
+    val milestoneOpen: Map<String, Boolean> = mapOf("m1" to true, "m2" to true, "m3" to false),
+    val milestoneDue: Map<String, String> = mapOf("m1" to "2026-12-18", "m2" to "2027-01-08", "m3" to "2027-01-22"),
+    val pickOrder: List<String> = emptyList(),
+    val hostCodes: List<HostCodeRecord> = emptyList(),
+    val swaps: List<SwapRequestRecord> = emptyList(),
+    val attendance: List<AttendanceRecord> = emptyList(),
+    val stockWrittenOff: Map<String, Int> = emptyMap(),
 )
 
 object DemoSeeder {
@@ -250,20 +366,33 @@ object DemoSeeder {
             LedgerEntry("l-3", "t-pulse", "Team Pulse", "esp32", 1, "Partial kit desk handout", "Demo Volunteer", now),
         )
         val doubts = listOf(
-            DoubtRecord("d-1", "t-pulse", "Team Pulse", "diya@demo.aurix.test", "Diya Mishra", "HC-SR04 ECHO pin into ESP32", "Do we really need two resistors on ECHO?", "hcsr04", true, "Always wire the 1 kOhm + 2 kOhm divider on ECHO so GPIO26 stays at ~3.3 V.", "Demo Mentor", now),
-            DoubtRecord("d-2", "t-quanta", "Team Quanta", "mentor@demo.aurix.test", "Demo Mentor", "MQ-2 AO reading returns zeros with Wi-Fi", "We wired MQ-2 AO to GPIO13 and Wi-Fi broke analogRead.", "mq2", false, null, null, now),
+            DoubtRecord("d-1", "t-pulse", "Team Pulse", "diya@demo.aurix.test", "Diya Mishra", "HC-SR04 ECHO pin into ESP32", "Do we really need two resistors on ECHO?", "hcsr04", true, "Always wire the 1 kOhm + 2 kOhm divider on ECHO so GPIO26 stays at ~3.3 V.", "Demo Mentor", now, trackId = 1, category = "wiring", status = "resolved", isPublic = true),
+            DoubtRecord("d-2", "t-quanta", "Team Quanta", "mentor@demo.aurix.test", "Demo Mentor", "MQ-2 AO reading returns zeros with Wi-Fi", "We wired MQ-2 AO to GPIO13 and Wi-Fi broke analogRead.", "mq2", false, null, null, now, trackId = 5, category = "wiring", status = "open", isPublic = false),
         )
         val submissions = listOf(
-            SubmissionRecord("sub-nova-m1", "t-nova", "Team Nova", "m1", mapOf("kit-photo" to "https://drive.google.com/example-kit", "bench-log" to "https://docs.google.com/example-log"), "approved", "Clean 30/100/200 cm ultrasonic log.", now),
-            SubmissionRecord("sub-quanta-m1", "t-quanta", "Team Quanta", "m1", mapOf("kit-photo" to "https://drive.google.com/example-quanta"), "pending", null, now),
+            SubmissionRecord("sub-nova-m1", "t-nova", "Team Nova", "m1", mapOf("kit-photo" to "https://drive.google.com/example-kit", "bench-log" to "https://docs.google.com/example-log"), "approved", "Clean 30/100/200 cm ultrasonic log.", now, note = "Measured with 1k+2k divider on GPIO26.", version = 1, submittedBy = "aarav@demo.aurix.test", reviewedBy = "mentor@demo.aurix.test", reviewedAtIso = now),
+            SubmissionRecord("sub-quanta-m1", "t-quanta", "Team Quanta", "m1", mapOf("kit-photo" to "https://drive.google.com/example-quanta"), "pending", null, now, note = "Baseline MQ-2 + OLED bench wiring.", version = 1, submittedBy = "mentor@demo.aurix.test"),
         )
         val scores = listOf(
-            ScoreRecord("t-nova", "Team Nova", mapOf("m1" to 6, "m2" to 5, "prototype" to 31, "documentation" to 16), mapOf("aarav@demo.aurix.test" to 17), "Consistent 3D bench documentation and calibrated drop logs."),
+            ScoreRecord("t-nova", "Team Nova", mapOf("m1" to 6, "m2" to 5, "m3" to 7, "prototype" to 31, "documentation" to 16), mapOf("aarav@demo.aurix.test" to 17), "Consistent 3D bench documentation and calibrated drop logs."),
             ScoreRecord("t-quanta", "Team Quanta", mapOf("m1" to 5, "prototype" to 28, "documentation" to 14), emptyMap(), "Good OLED readout; move MQ-2 AO to ADC1 GPIO34."),
         )
         val announcements = listOf(
             AnnouncementRecord("a-1", "M1 Checkpoint Open & Divider Rule", "All HC-SR04 ECHO and MQ-2 AO lines must pass through a 3.3 V divider before connecting to ESP32 GPIOs.", "Demo Lead", true, now),
             AnnouncementRecord("a-2", "SIH'27 Hardware Platform Preview", "Check the SIH'27 plan tab for the ESP32-S3 shared node architecture, power calculator, and 8 project specs.", "Demo Mentor", false, now),
+        )
+        val attendance = buildList {
+            for (m in members) {
+                for (s in 1..minOf(3, maxOf(1, m.presentCount))) {
+                    add(AttendanceRecord("${s}__${m.email}", s, m.email, m.name, m.teamId, AttendanceStatus.PRESENT, "", "lead@demo.aurix.test", "Demo Lead", now))
+                }
+            }
+        }
+        val hostCodes = listOf(
+            HostCodeRecord("AURIXMNT2026", HostLevel.MENTOR, 5, 1, listOf("mentor@demo.aurix.test"), "2027-08-01T00:00:00Z", false, "Batch 2026 mentor onboarding", "lead@demo.aurix.test", now),
+        )
+        val swaps = listOf(
+            SwapRequestRecord("sw-1", "kabir@demo.aurix.test", "Kabir Das", "t-vector", "Team Vector", "move", toTeamId = "t-orbit", toTeamName = "Team Orbit", reason = "Schedule aligns better with Section A morning bench.", status = "pending", createdAtIso = now),
         )
 
         return EventState(
@@ -280,6 +409,10 @@ object DemoSeeder {
             scores = scores,
             announcements = announcements,
             activity = listOf("Seeded offline Week-2 workshop snapshot (${teams.size} teams, ${members.size} members)"),
+            pickOrder = teams.map { it.id },
+            hostCodes = hostCodes,
+            swaps = swaps,
+            attendance = attendance,
         )
     }
 }

@@ -1,15 +1,15 @@
 import Papa from "papaparse";
-import { ATTENDANCE_LABEL, C, type ActivityEntry, type AttendanceRecord, type Doubt, type KitDoc, type LedgerEntry, type Member, type Submission, type Team, type TeamScore } from "@/lib/types";
+import { ATTENDANCE_LABEL, C, type ActivityEntry, type Announcement, type AttendanceRecord, type Doubt, type KitDoc, type LedgerEntry, type Member, type Submission, type SwapRequest, type Team, type TeamScore } from "@/lib/types";
 import { PART_NAMES } from "@/content/part-types";
 import { getTrack } from "@/content/tracks";
 import { MILESTONES, SESSIONS } from "@/content/schedule";
 import { RUBRIC } from "@/content/rubric";
-import type { Store } from "@/lib/store";
+import { getSettings, type Store } from "@/lib/store";
 import { leaderboard } from "./work";
 import { attendanceSummary } from "./attendance";
 import { PART_ORDER } from "@/content/kits";
 
-export const EXPORT_KINDS = ["roster", "teams", "kits", "ledger", "submissions", "doubts", "scores", "activity", "attendance", "attendance-summary"] as const;
+export const EXPORT_KINDS = ["roster", "teams", "kits", "ledger", "submissions", "doubts", "scores", "activity", "attendance", "attendance-summary", "json"] as const;
 export type ExportKind = (typeof EXPORT_KINDS)[number];
 
 export const EXPORT_LABEL: Record<ExportKind, string> = {
@@ -23,6 +23,7 @@ export const EXPORT_LABEL: Record<ExportKind, string> = {
   activity: "Activity log",
   attendance: "Attendance (one row per person per session)",
   "attendance-summary": "Attendance summary (one row per person)",
+  json: "Full JSON workshop backup",
 };
 
 export const EXPORT_HELP: Record<ExportKind, string> = {
@@ -36,6 +37,7 @@ export const EXPORT_HELP: Record<ExportKind, string> = {
   activity: "The activity log, newest first (up to 2000 entries).",
   attendance: "Who was present, late, absent or excused at each session, and who marked it.",
   "attendance-summary": "For each person: sessions attended, late, absent, excused and the attendance percentage.",
+  json: "Complete structured JSON export of settings, teams, members, kits, submissions, doubts, scores, announcements, attendance, and ledger.",
 };
 
 /** Stop spreadsheet programs from running a cell as a formula. */
@@ -118,5 +120,44 @@ export async function buildCsv(s: Store, kind: ExportKind): Promise<string> {
       const a = await s.list<ActivityEntry>(C.activity, { orderBy: "at", dir: "desc", limit: 2000 });
       return rows(a.map((e) => ({ Time: e.at, Who: e.actorName, Role: e.actorRole, Action: e.action, What: e.summary })));
     }
+    case "json":
+      return buildJsonReport(s);
   }
+}
+
+export async function buildJsonReport(s: Store): Promise<string> {
+  const [settings, teams, members, kits, ledger, submissions, doubts, scores, announcements, attendance, swaps, activity] = await Promise.all([
+    getSettings(s),
+    s.list<Team>(C.teams, { orderBy: "name" }),
+    s.list<Member>(C.members, { orderBy: "name" }),
+    s.list<KitDoc>(C.kits),
+    s.list<LedgerEntry>(C.ledger, { orderBy: "at", dir: "desc" }),
+    s.list<Submission>(C.submissions, { orderBy: "updatedAt", dir: "desc" }),
+    s.list<Doubt>(C.doubts, { orderBy: "createdAt", dir: "desc" }),
+    s.list<TeamScore>(C.scores),
+    s.list<Announcement>(C.announcements, { orderBy: "createdAt", dir: "desc" }),
+    s.list<AttendanceRecord>(C.attendance),
+    s.list<SwapRequest>(C.swaps, { orderBy: "createdAt", dir: "desc" }),
+    s.list<ActivityEntry>(C.activity, { orderBy: "at", dir: "desc", limit: 1000 }),
+  ]);
+  return JSON.stringify(
+    {
+      exportedAt: new Date().toISOString(),
+      settings,
+      teams,
+      members,
+      kits,
+      ledger,
+      submissions,
+      doubts,
+      scores,
+      leaderboard: leaderboard(teams, scores),
+      announcements,
+      attendance,
+      swaps,
+      activity,
+    },
+    null,
+    2,
+  );
 }

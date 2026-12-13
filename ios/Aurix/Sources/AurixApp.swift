@@ -71,7 +71,13 @@ struct AurixApp: App {
                     .padding(.horizontal, 14)
                     .padding(.vertical, 8)
                     .background(palette.paper2)
-                    Sih27View(store: store)
+                    Sih27View(store: store, onOpenPart: {
+                        showPublicSih27 = false
+                        handleDestination("part:\($0)")
+                    }, onOpenBench: {
+                        showPublicSih27 = false
+                        handleDestination("bench")
+                    })
                 }
             } else {
                 switch identity {
@@ -116,6 +122,22 @@ struct AurixApp: App {
                     .foregroundStyle(palette.yellowText)
                     .clipShape(Circle())
             }
+            if let profileName = signedInName(for: identity) {
+                Button {
+                    hapticTap()
+                    showPublicSih27 = false
+                    handleDestination("account")
+                } label: {
+                    Text(profileInitials(profileName))
+                        .font(.caption.bold())
+                        .frame(width: 32, height: 32)
+                        .background(palette.green.opacity(0.16))
+                        .foregroundStyle(palette.greenText)
+                        .clipShape(Circle())
+                        .overlay(Circle().stroke(palette.green, lineWidth: 1))
+                }
+                .accessibilityLabel("Open profile & settings")
+            }
             if case .signedOut = identity {
                 EmptyView()
             } else {
@@ -141,11 +163,11 @@ struct AurixApp: App {
     @ViewBuilder
     private func memberShell(member: MemberRecord, team: TeamRecord?) -> some View {
         TabView(selection: $memberTab) {
-            MemberHomeView(store: store, member: member, team: team, onNavigate: handleDestination)
+            MemberHomeView(store: store, member: member, team: team, onNavigate: handleDestination, onOpenPart: { handleDestination("part:\($0)") })
                 .tabItem { Label("Home", systemImage: "house.fill") }
                 .tag(MemberTab.home)
 
-            PathView(store: store, team: team)
+            PathView(store: store, team: team, onOpenPart: { handleDestination("part:\($0)") }, onOpenBench: { handleDestination("bench") })
                 .tabItem { Label("Path", systemImage: "checklist") }
                 .tag(MemberTab.path)
 
@@ -153,7 +175,7 @@ struct AurixApp: App {
                 .tabItem { Label("Workzone", systemImage: "cube.transparent") }
                 .tag(MemberTab.workzone)
 
-            Sih27View(store: store)
+            Sih27View(store: store, onOpenPart: { handleDestination("part:\($0)") }, onOpenBench: { handleDestination("bench") })
                 .tabItem { Label("SIH'27", systemImage: "cpu") }
                 .tag(MemberTab.sih27)
 
@@ -163,7 +185,7 @@ struct AurixApp: App {
                     NavigationLink("Milestone Submissions", value: "submit")
                     NavigationLink("Mentor Help & Doubts", value: "doubts")
                     NavigationLink("Leaderboard & Badges", value: "progress")
-                    NavigationLink("Account & Offline Settings", value: "account")
+                    NavigationLink("Profile & App Settings", value: "account")
                 }
                 .scrollContentBackground(.hidden)
                 .background(palette.paper)
@@ -174,6 +196,7 @@ struct AurixApp: App {
                     case "submit": SubmissionView(store: store, team: team)
                     case "doubts": DoubtsView(store: store, member: member, team: team)
                     case "progress": ProgressAndBadgesView(store: store, team: team)
+                    case "account": AccountAndAboutView(store: store, email: member.email, name: member.name, roleLabel: "Participant")
                     default: AccountAndAboutView(store: store, email: member.email, name: member.name, roleLabel: "Participant")
                     }
                 }
@@ -195,7 +218,7 @@ struct AurixApp: App {
                 .tabItem { Label("Workzone", systemImage: "cube.transparent") }
                 .tag(HostTab.workzone)
 
-            Sih27View(store: store)
+            Sih27View(store: store, onOpenPart: { handleDestination("part:\($0)") }, onOpenBench: { handleDestination("bench") })
                 .tabItem { Label("SIH'27", systemImage: "cpu") }
                 .tag(HostTab.sih27)
 
@@ -236,6 +259,11 @@ struct AurixApp: App {
             workzoneMode = .scanner
             memberTab = .workzone
             hostTab = .workzone
+        case "gpio":
+            selectedPartId = nil
+            workzoneMode = .gpio
+            memberTab = .workzone
+            hostTab = .workzone
         case "workzone":
             selectedPartId = nil
             workzoneMode = .gpio
@@ -256,10 +284,39 @@ struct AurixApp: App {
         case "doubts":
             memberTab = .more
             morePath = NavigationPath(["doubts"])
+        case "submit":
+            memberTab = .more
+            morePath = NavigationPath(["submit"])
+        case "progress":
+            memberTab = .more
+            morePath = NavigationPath(["progress"])
+        case "about", "account":
+            memberTab = .more
+            morePath = NavigationPath(["account"])
+            hostTab = .account
+            hostTab = .account
         case "host":
             hostTab = .console
         default:
             break
         }
+    }
+
+    private func signedInName(for identity: ActiveIdentity) -> String? {
+        switch identity {
+        case .member(let member, _): member.name
+        case .host(let host): host.name
+        case .signedOut, .unregistered: nil
+        }
+    }
+
+    private func profileInitials(_ rawName: String) -> String {
+        let letters = rawName
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .split(whereSeparator: \.isWhitespace)
+            .prefix(2)
+            .compactMap { $0.first.map { String($0).uppercased() } }
+            .joined()
+        return letters.isEmpty ? "AX" : letters
     }
 }

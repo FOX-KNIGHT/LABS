@@ -26,10 +26,19 @@ async function download(req: Request) {
   const kind = new URL(req.url).searchParams.get("kind") as ExportKind | null;
   if (!kind || !(EXPORT_KINDS as readonly string[]).includes(kind)) return new Response("Unknown export.", { status: 400 });
   const s = await db();
-  const csv = await buildCsv(s, kind);
+  const payload = await buildCsv(s, kind);
   await logNow(s, actorOf(id), "export.download", `Downloaded ${kind} export`, kind);
   const stamp = new Date().toISOString().slice(0, 10);
-  return new Response("﻿" + csv, {
+  if (kind === "json") {
+    return new Response(payload, {
+      headers: {
+        "content-type": "application/json; charset=utf-8",
+        "content-disposition": `attachment; filename="aurix-workshop-${stamp}.json"`,
+        "cache-control": "no-store",
+      },
+    });
+  }
+  return new Response("\uFEFF" + payload, {
     headers: {
       "content-type": "text/csv; charset=utf-8",
       "content-disposition": `attachment; filename="aurix-${kind}-${stamp}.csv"`,

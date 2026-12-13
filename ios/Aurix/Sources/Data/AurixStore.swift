@@ -21,6 +21,8 @@ private struct PersistedBlob: Codable {
     var state: EventState
     var snapshots: [SavedBenchSnapshot]
     var sihBought: [String: Bool]
+    var sihScores: [String: Int]?
+    var sihProblemTitle: String?
 }
 
 @Observable
@@ -36,6 +38,8 @@ public final class AurixStore {
     public var state: EventState
     public var snapshots: [SavedBenchSnapshot]
     public var sihBought: [String: Bool]
+    public var sihScores: [String: Int]
+    public var sihProblemTitle: String
     public var geminiApiKey: String {
         didSet { UserDefaults.standard.set(geminiApiKey, forKey: "aurix-gemini-key") }
     }
@@ -72,10 +76,14 @@ public final class AurixStore {
             self.state = blob.state
             self.snapshots = blob.snapshots
             self.sihBought = blob.sihBought
+            self.sihScores = blob.sihScores ?? [:]
+            self.sihProblemTitle = blob.sihProblemTitle ?? ""
         } else {
             self.state = DemoSeeder.createDefaultState(content: loaded)
             self.snapshots = []
             self.sihBought = [:]
+            self.sihScores = [:]
+            self.sihProblemTitle = ""
             persist()
         }
     }
@@ -168,6 +176,57 @@ public final class AurixStore {
     public func assignMemberRole(teamId: String, email: String, role: String) {
         guard let idx = state.teams.firstIndex(where: { $0.id == teamId }) else { return }
         state.teams[idx].roles[email] = role
+        persist()
+    }
+
+    public func updateMemberProfile(
+        email: String,
+        name: String,
+        regNo: String,
+        branch: String,
+        teamRole: String?,
+        teamName: String?
+    ) {
+        let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleanName.isEmpty else { return }
+        let cleanReg = regNo.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanBranch = branch.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let mIdx = state.members.firstIndex(where: { $0.email.lowercased() == email.lowercased() }) else { return }
+        let existing = state.members[mIdx]
+        state.members[mIdx] = MemberRecord(
+            email: existing.email,
+            name: cleanName,
+            regNo: cleanReg.isEmpty ? existing.regNo : cleanReg,
+            branch: cleanBranch.isEmpty ? existing.branch : cleanBranch,
+            teamId: existing.teamId,
+            status: existing.status,
+            presentCount: existing.presentCount,
+            streak: existing.streak
+        )
+        if let tid = existing.teamId, let tIdx = state.teams.firstIndex(where: { $0.id == tid }) {
+            if let teamName, !teamName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                state.teams[tIdx].name = teamName.trimmingCharacters(in: .whitespacesAndNewlines)
+            }
+            if let teamRole, !teamRole.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                state.teams[tIdx].roles[existing.email] = teamRole.trimmingCharacters(in: .whitespacesAndNewlines)
+            }
+        }
+        state.activity.insert("\(cleanName) updated profile", at: 0)
+        persist()
+    }
+
+    public func updateHostProfile(email: String, name: String) {
+        let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleanName.isEmpty else { return }
+        guard let hIdx = state.hosts.firstIndex(where: { $0.email.lowercased() == email.lowercased() }) else { return }
+        let existing = state.hosts[hIdx]
+        state.hosts[hIdx] = HostRecord(
+            email: existing.email,
+            name: cleanName,
+            level: existing.level,
+            active: existing.active
+        )
+        state.activity.insert("\(cleanName) updated host profile", at: 0)
         persist()
     }
 
@@ -319,7 +378,12 @@ public final class AurixStore {
             CommandSearchItem(id: "nav:sih27", group: "SIH'27", title: "SIH 2027 Hardware Design Plan", subtitle: "156 problems, 4 tiers, 8 ideas, battery & demo tools", destination: "sih27"),
             CommandSearchItem(id: "nav:path", group: "Navigation", title: "Build Path (Weeks 1-4)", subtitle: "Track step-by-step hardware milestones", destination: "path"),
             CommandSearchItem(id: "nav:team", group: "Navigation", title: "Team & Track Roster", subtitle: "Roles, join code, and track kit list", destination: "team"),
-            CommandSearchItem(id: "nav:doubts", group: "Navigation", title: "Doubts Q&A", subtitle: "Ask mentors or inspect resolved fixes", destination: "doubts"),
+            CommandSearchItem(id: "nav:submit", group: "Navigation", title: "Milestone Submissions", subtitle: "Submit M1-M3 URLs, notes & inspect mentor feedback", destination: "submit"),
+            CommandSearchItem(id: "nav:doubts", group: "Navigation", title: "Doubts Q&A", subtitle: "Ask mentors or inspect public Q&A threads", destination: "doubts"),
+            CommandSearchItem(id: "nav:progress", group: "Navigation", title: "Progress, Badges & Leaderboard", subtitle: "Attendance ring, earned badges & team rankings", destination: "progress"),
+            CommandSearchItem(id: "nav:gpio", group: "3D Studio & Tools", title: "ESP32 30-Pin Reference Matrix", subtitle: "Check ADC1 vs ADC2, Flash, Boot & I2C safety pins", destination: "gpio"),
+            CommandSearchItem(id: "nav:about", group: "Profile", title: "Programme Guide & Assessment", subtitle: "Rubric /100 breakdown, roles & workshop schedule", destination: "about"),
+            CommandSearchItem(id: "nav:account", group: "Profile", title: "Profile, Privacy & Settings", subtitle: "Edit profile, Gemini key, privacy/terms & delete account", destination: "account"),
         ]
         if isHost {
             items.append(CommandSearchItem(id: "host:home", group: "Host Console", title: "Organiser Console", subtitle: "Parts desk, attendance, submissions & scoring", destination: "host"))
@@ -335,13 +399,19 @@ public final class AurixStore {
             if let v = g.vspi { bits.append("VSPI \(v.uppercased())") }
             if g.inputOnly { bits.append("Input-only") }
             if g.strapping { bits.append("Boot strapping") }
-            items.append(CommandSearchItem(id: "gpio:\(g.gpio)", group: "ESP32 Pin Reference", title: "GPIO \(g.gpio)", subtitle: bits.isEmpty ? "General purpose GPIO" : bits.joined(separator: " • "), destination: "workzone"))
+            items.append(CommandSearchItem(id: "gpio:\(g.gpio)", group: "ESP32 Pin Reference", title: "GPIO \(g.gpio)", subtitle: bits.isEmpty ? "General purpose GPIO" : bits.joined(separator: " • "), destination: "gpio"))
         }
         return items
     }
 
-    private func persist() {
-        let blob = PersistedBlob(state: state, snapshots: snapshots, sihBought: sihBought)
+    func persist() {
+        let blob = PersistedBlob(
+            state: state,
+            snapshots: snapshots,
+            sihBought: sihBought,
+            sihScores: sihScores,
+            sihProblemTitle: sihProblemTitle
+        )
         if let data = try? JSONEncoder().encode(blob) {
             try? data.write(to: storeFileUrl, options: [.atomic])
         }

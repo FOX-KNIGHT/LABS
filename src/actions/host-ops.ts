@@ -11,6 +11,7 @@ import { parseRosterCsv } from "@/lib/domain/roster-csv";
 import { assignTrack, drawPickOrder, setPickMode } from "@/lib/domain/tracks";
 import { issueFullKit, moveParts, returnAll, type Move } from "@/lib/domain/kits";
 import { addHost, createHostCode, revokeHostCode, setHostActive, setHostLevel } from "@/lib/domain/hosts";
+import { updateHostProfile } from "@/lib/domain/account";
 import { updateSettings } from "@/lib/domain/settings";
 import { makeEventCode, setJoinMode } from "@/lib/domain/join";
 import { testConnection } from "@/lib/ai/recognize";
@@ -254,5 +255,12 @@ export async function revokeHostCodeAction(_prev: FormState, fd: FormData): Prom
   return run(async () => {
     const id = await actionHost("hosts.manage");
     return revokeHostCode(await db(), actorOf(id), str(fd, "code", 20));
+  });
+}
+
+export async function updateMyHostProfileAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  return run(async () => {
+    const id = await actionHost();
+    return updateHostProfile(await db(), id.host, { name: str(fd, "name", 60) });
   });
 }

@@ -78,12 +78,21 @@ export interface SystemWire3D {
   status: PinStatus;
 }
 
+export interface SystemResistor3D {
+  key: string;
+  pos: V3;
+  rotY: number;
+  bands: [string, string, string];
+  label: string;
+}
+
 export interface SystemLayoutPlan {
   placed: PlacedPart3D[];
   breadboardPos: V3 | null;
   partPins: SystemPin3D[];
   espPins: SystemPin3D[];
   wires: SystemWire3D[];
+  resistors: SystemResistor3D[];
   blobs: { pos: V3; r: number }[];
   usbOverloaded: boolean;
   wifiOn: boolean;
@@ -280,16 +289,23 @@ export function solveSystemLayout(
 
   const partPins: SystemPin3D[] = [];
   const wires: SystemWire3D[] = [];
+  const resistors: SystemResistor3D[] = [];
   const espStatus = new Map<string, PinStatus>();
   const espFanCount = new Map<string, number>();
   let hasError = false;
   let wireIdx = 0;
+  let usedVinRail = false;
+  let used3v3Rail = false;
+  let usedGndRailL = false;
+  let usedGndRailR = false;
 
-  for (const mod of placed) {
+  for (let mIdx = 0; mIdx < placed.length; mIdx++) {
+    const mod = placed[mIdx];
     const inst = parts.find((p) => p.instanceId === mod.instanceId)!;
     const geom = PART_GEOMETRY[inst.partId];
     const guide = getPart(inst.partId);
     const pinDefs = new Map(guide.pins.map((p) => [p.id, p]));
+    const railX = Math.max(-6.8, Math.min(6.8, -5.6 + mIdx * 1.45));
 
     for (const [pinId, localAnchor] of Object.entries(geom.anchors)) {
       const info = pinDefs.get(pinId);
@@ -318,6 +334,58 @@ export function solveSystemLayout(
       });
 
       if (!ref || role === "contact") continue;
+
+      if ((inst.partId === "hcsr04" && pinId === "ECHO" && inst.options?.echoDivider !== false) ||
+          (inst.partId === "mq2" && (pinId === "AO" || pinId === "DO") && inst.options?.aoDivider !== false)) {
+        const isMq = inst.partId === "mq2";
+        resistors.push({
+          key: `res:${inst.instanceId}:${pinId}`,
+          pos: [world[0] + (world[0] < 0 ? 0.55 : -0.55), world[1] + 0.16, world[2]],
+          rotY: mod.turn,
+          bands: isMq ? ["#8b5a2b", "#181a1f", "#f08a24"] : ["#8b5a2b", "#181a1f", "#ea4335"],
+          label: isMq ? "10k+20k divider" : "1k+2k divider",
+        });
+      }
+
+      const isBusPower = showBreadboard && (ref === "VIN" || ref === "3V3" || ref === "GND");
+      if (isBusPower) {
+        let railEnd: V3;
+        if (ref === "VIN") {
+          usedVinRail = true;
+          railEnd = [railX, 0.92, BREADBOARD_CENTER_Z - 2.38];
+        } else if (ref === "3V3") {
+          used3v3Rail = true;
+          railEnd = [railX, 0.92, BREADBOARD_CENTER_Z + 2.13];
+        } else {
+          const closerR = Math.hypot(ESP32_PIN_TIPS.GND_R[0] - world[0], ESP32_PIN_TIPS.GND_R[2] - world[2]) <=
+            Math.hypot(ESP32_PIN_TIPS.GND_L[0] - world[0], ESP32_PIN_TIPS.GND_L[2] - world[2]);
+          if (closerR) {
+            usedGndRailR = true;
+            railEnd = [railX, 0.92, BREADBOARD_CENTER_Z + 2.38];
+          } else {
+            usedGndRailL = true;
+            railEnd = [railX, 0.92, BREADBOARD_CENTER_Z - 2.13];
+          }
+        }
+        const wIdx = wireIdx++;
+        const dist = Math.hypot(world[0] - railEnd[0], world[2] - railEnd[2]);
+        const apex = Math.max(world[1], railEnd[1]) + 0.95 + dist * 0.06 + (wIdx % 4) * 0.18;
+        const mid: V3 = [(world[0] + railEnd[0]) / 2, apex, (world[2] + railEnd[2]) / 2];
+        wires.push({
+          key: `w:${inst.instanceId}:${pinId}`,
+          instanceId: inst.instanceId,
+          pinId,
+          espRef: ref,
+          espAnchorId: null,
+          points: [world, [world[0], world[1] + 0.44, world[2]], mid, [railEnd[0], railEnd[1] + 0.34, railEnd[2]], railEnd],
+          color: wireColor(role, ref, status),
+          status,
+        });
+        const gndAnchor = ref === "GND" ? (usedGndRailR && !usedGndRailL ? "GND_R" : "GND_L") : ref;
+        const prev = espStatus.get(gndAnchor);
+        espStatus.set(gndAnchor, prev ? worstStatus(prev, status) : status);
+        continue;
+      }
 
       const anchorId =
         ref === "GND"
@@ -362,6 +430,29 @@ export function solveSystemLayout(
         });
         hasError = true;
       }
+    }
+  }
+
+  if (showBreadboard) {
+    const feeders: { key: string; anchor: string; rail: V3; col: string }[] = [];
+    if (usedVinRail && ESP32_PIN_TIPS.VIN) feeders.push({ key: "bb:vin", anchor: "VIN", rail: [-6.4, 0.92, BREADBOARD_CENTER_Z - 2.38], col: SIGNAL_HEX.power5 });
+    if (used3v3Rail && ESP32_PIN_TIPS["3V3"]) feeders.push({ key: "bb:3v3", anchor: "3V3", rail: [6.4, 0.92, BREADBOARD_CENTER_Z + 2.13], col: SIGNAL_HEX.power33 });
+    if ((usedGndRailL || usedVinRail) && ESP32_PIN_TIPS.GND_L) feeders.push({ key: "bb:gndl", anchor: "GND_L", rail: [-6.0, 0.92, BREADBOARD_CENTER_Z - 2.13], col: SIGNAL_HEX.ground });
+    if ((usedGndRailR || used3v3Rail) && ESP32_PIN_TIPS.GND_R) feeders.push({ key: "bb:gndr", anchor: "GND_R", rail: [6.0, 0.92, BREADBOARD_CENTER_Z + 2.38], col: SIGNAL_HEX.ground });
+
+    for (const f of feeders) {
+      const start = ESP32_PIN_TIPS[f.anchor];
+      const apex = Math.max(start[1], f.rail[1]) + 1.15;
+      wires.push({
+        key: f.key,
+        instanceId: "esp32",
+        pinId: f.anchor,
+        espRef: f.anchor.startsWith("GND") ? "GND" : f.anchor,
+        espAnchorId: f.anchor,
+        points: [start, [start[0], start[1] + 0.45, start[2]], [(start[0] + f.rail[0]) / 2, apex, (start[2] + f.rail[2]) / 2], [f.rail[0], f.rail[1] + 0.35, f.rail[2]], f.rail],
+        color: f.col,
+        status: "ok",
+      });
     }
   }
 
@@ -423,6 +514,7 @@ export function solveSystemLayout(
     partPins,
     espPins,
     wires,
+    resistors,
     blobs,
     usbOverloaded: result.power.usbOverloaded,
     wifiOn: env.wifiOn,

@@ -1,64 +1,100 @@
 import AurixCore
-import Combine
 import SwiftUI
 
-public enum SihSectionTab: String, CaseIterable, Identifiable {
+private enum SihSectionTab: String, CaseIterable, Identifiable {
     case landscape = "Landscape"
     case platform = "Platform"
     case ideas = "8 Ideas"
     case teams = "Teams"
     case playbooks = "Playbooks"
     case buying = "Buying & Risk"
-    public var id: String { rawValue }
+    var id: String { rawValue }
 }
 
 public struct Sih27View: View {
     @Environment(\.aurix) private var c
     public let store: AurixStore
+    public var onOpenPart: ((String) -> Void)?
+    public var onOpenBench: (() -> Void)?
     @State private var tab: SihSectionTab = .landscape
 
-    public init(store: AurixStore) { self.store = store }
+    public init(store: AurixStore, onOpenPart: ((String) -> Void)? = nil, onOpenBench: (() -> Void)? = nil) {
+        self.store = store
+        self.onOpenPart = onOpenPart
+        self.onOpenBench = onOpenBench
+    }
 
     public var body: some View {
         let data = store.content.sih27
-        VStack(spacing: 0) {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 6) {
-                    ForEach(SihSectionTab.allCases) { t in
-                        Button(t.rawValue) {
-                            hapticTap()
-                            tab = t
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                AurixCard {
+                    HStack(alignment: .top) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            AurixPill(text: data.meta.label, tint: c.accent)
+                            Text(data.meta.title)
+                                .font(.title2.weight(.bold))
+                            Text("\(data.meta.date) • \(data.meta.author)")
+                                .font(.caption)
+                                .foregroundStyle(c.muted)
                         }
-                        .font(.caption.bold())
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 7)
-                        .background(tab == t ? c.accent : c.paper2)
-                        .foregroundStyle(tab == t ? .white : c.soft)
-                        .clipShape(Capsule())
-                        .overlay(Capsule().stroke(c.line, lineWidth: 1))
+                        Spacer()
+                        if let onOpenBench {
+                            Button {
+                                onOpenBench()
+                            } label: {
+                                Label("3D Bench", systemImage: "cube.transparent")
+                                    .font(.caption.weight(.bold))
+                            }
+                            .buttonStyle(.borderedProminent)
+                        }
+                    }
+                    HStack(spacing: 8) {
+                        ForEach(data.meta.sources, id: \.label) { src in
+                            if let url = URL(string: src.href) {
+                                Link(destination: url) {
+                                    Label(src.label, systemImage: "arrow.up.right.square")
+                                        .font(.caption.weight(.semibold))
+                                        .padding(.horizontal, 10)
+                                        .padding(.vertical, 5)
+                                        .background(c.blue.opacity(0.14), in: Capsule())
+                                }
+                            }
+                        }
                     }
                 }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 10)
-            }
-            Divider().background(c.line)
 
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    SectionHeading(data.meta.title, subtitle: "\(data.meta.date) • \(data.meta.author)")
-                    switch tab {
-                    case .landscape: SihLandscapeSection(data: data)
-                    case .platform: SihPlatformSection(data: data)
-                    case .ideas: SihIdeasSection(data: data)
-                    case .teams: SihTeamsSection(data: data)
-                    case .playbooks: SihPlaybooksSection(data: data)
-                    case .buying: SihBuyingRiskSection(store: store, data: data)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(SihSectionTab.allCases) { s in
+                            Button {
+                                tab = s
+                            } label: {
+                                Text(s.rawValue)
+                                    .font(.caption.weight(.bold))
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 8)
+                                    .foregroundStyle(tab == s ? .white : c.soft)
+                                    .background(tab == s ? c.blue : c.surfaceElevated, in: Capsule())
+                            }
+                            .buttonStyle(.plain)
+                        }
                     }
                 }
-                .padding(16)
+
+                switch tab {
+                case .landscape: SihLandscapeSection(data: data)
+                case .platform: SihPlatformSection(data: data)
+                case .ideas: SihIdeasSection(store: store, data: data, onOpenPart: onOpenPart)
+                case .teams: SihTeamsSection(data: data)
+                case .playbooks: SihPlaybooksSection(store: store, data: data)
+                case .buying: SihBuyingRiskSection(store: store, data: data)
+                }
             }
+            .padding(16)
         }
-        .background(c.paper.ignoresSafeArea())
+        .background(c.bg)
+        .navigationTitle("SIH'27 Plan")
     }
 }
 
@@ -68,91 +104,102 @@ private struct SihLandscapeSection: View {
 
     var body: some View {
         let land = data.problemLandscape
-        let maxCount = max(1, land.categoryShifts.compactMap(\.toCount).max() ?? 10)
-
-        AurixCard(accentBar: c.accent) {
-            Text(land.intro).font(.subheadline).foregroundStyle(c.fg)
-            Text(land.corpusNote).font(.caption).foregroundStyle(c.muted)
-            HStack(spacing: 8) {
-                AurixBadge("\(land.totals.totalReviewed) Total", tone: .blue)
-                AurixBadge("\(land.totals.devicePoolTotal) Device Pool", tone: .neutral)
-                AurixBadge("\(land.totals.deviceProblems2026) in 2026", tone: .yellow)
-                AurixBadge("\(land.totals.answered2026FullOrPart)/38 Covered", tone: .green)
-            }
-            .padding(.top, 4)
-        }
-
-        SectionHeading("2023 -> 2026 Problem Category Shifts")
-        ForEach(land.categoryShifts) { m in
+        let maxCount = max(1, land.categoryShifts.compactMap { max($0.fromCount ?? 0, $0.toCount ?? 0) }.max() ?? 10)
+        VStack(alignment: .leading, spacing: 12) {
             AurixCard {
-                HStack {
-                    Text(m.label).font(.headline).foregroundStyle(c.fg)
-                    Spacer()
-                    AurixBadge(m.summary, tone: toneFromString(m.tone))
+                Text(land.intro).font(.subheadline).foregroundStyle(c.soft)
+                Text(land.corpusNote).font(.caption).foregroundStyle(c.muted)
+                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
+                    statBox("Reviewed", "\(land.totals.totalReviewed)")
+                    statBox("2026 Devices", "\(land.totals.deviceProblems2026)")
+                    statBox("Answered", "\(land.totals.answered2026FullOrPart)")
                 }
-                if let to = m.toCount {
-                    GeometryReader { geo in
-                        ZStack(alignment: .leading) {
-                            RoundedRectangle(cornerRadius: 4).fill(c.paper3).frame(height: 8)
-                            RoundedRectangle(cornerRadius: 4)
-                                .fill(barColor(m.tone))
-                                .frame(width: geo.size.width * CGFloat(max(0.06, Double(to) / Double(maxCount))), height: 8)
+            }
+
+            AurixCard {
+                Text("Hardware Category Shifts (2023 -> 2026)").font(.headline)
+                ForEach(land.categoryShifts) { m in
+                    VStack(alignment: .leading, spacing: 5) {
+                        HStack {
+                            Text(m.label).font(.subheadline.weight(.semibold))
+                            Spacer()
+                            if let from = m.fromCount, let to = m.toCount {
+                                Text("\(m.fromYear ?? "2023"): \(from) -> \(m.toYear ?? "2026"): \(to)")
+                                    .font(.caption.weight(.bold))
+                                    .foregroundStyle(toneColor(m.tone))
+                            }
+                        }
+                        if let from = m.fromCount, let to = m.toCount {
+                            VStack(spacing: 3) {
+                                GeometryReader { geo in
+                                    Capsule().fill(c.muted.opacity(0.45))
+                                        .frame(width: max(6, geo.size.width * CGFloat(from) / CGFloat(maxCount)), height: 5)
+                                }
+                                .frame(height: 5)
+                                GeometryReader { geo in
+                                    Capsule().fill(toneColor(m.tone))
+                                        .frame(width: max(6, geo.size.width * CGFloat(to) / CGFloat(maxCount)), height: 7)
+                                }
+                                .frame(height: 7)
+                            }
+                        }
+                        Text(m.detail).font(.caption).foregroundStyle(c.muted)
+                    }
+                    .padding(.vertical, 4)
+                }
+            }
+
+            AurixCard {
+                Text("2026 Device Design Reality").font(.headline)
+                ForEach(land.shareMetrics2026) { sh in
+                    HStack {
+                        Text(sh.label).font(.subheadline)
+                        Spacer()
+                        Text("\(sh.ratio) (\(sh.pct)%)").font(.caption.weight(.bold)).foregroundStyle(c.accent)
+                    }
+                    ProgressView(value: Double(sh.pct) / 100.0).tint(c.accent)
+                }
+                Text(land.buildOrder).font(.caption.weight(.semibold)).foregroundStyle(c.soft).padding(.top, 4)
+            }
+
+            ForEach(land.crucialDetails) { d in
+                AurixCard {
+                    HStack {
+                        Text(d.title).font(.headline)
+                        Spacer()
+                        AurixPill(text: d.headlineStat, tint: c.blue)
+                    }
+                    Text(d.summary).font(.caption).foregroundStyle(c.soft)
+                    if let boards = d.boards {
+                        ForEach(boards) { b in
+                            Text("• \(b.name) (\(b.count)): \(b.problems.joined(separator: ", "))")
+                                .font(.caption2).foregroundStyle(c.muted)
                         }
                     }
-                    .frame(height: 8)
-                }
-                Text(m.detail).font(.caption).foregroundStyle(c.soft)
-            }
-        }
-
-        SectionHeading("2026 Requirements & Crucial Details")
-        AurixCard {
-            ForEach(land.shareMetrics2026) { s in
-                HStack {
-                    Text(s.label).font(.caption.bold()).foregroundStyle(c.fg)
-                    Spacer()
-                    Text("\(s.ratio) (\(s.pct)%)").font(.system(size: 12, weight: .bold, design: .monospaced)).foregroundStyle(c.blueText)
-                }
-            }
-        }
-
-        ForEach(land.crucialDetails) { d in
-            AurixCard {
-                HStack {
-                    Text(d.title).font(.headline).foregroundStyle(c.fg)
-                    Spacer()
-                    AurixBadge(d.headlineStat, tone: .blue)
-                }
-                Text(d.summary).font(.caption).foregroundStyle(c.soft)
-                if let boards = d.boards {
-                    ForEach(boards) { b in
-                        Text("• \(b.name): \(b.count)x (\(b.problems.joined(separator: ", ")))").font(.caption2).foregroundStyle(c.muted)
+                    if let note = d.note {
+                        Text(note).font(.caption2).foregroundStyle(c.yellow)
                     }
                 }
             }
-        }
-
-        AurixCard(accentBar: c.green) {
-            Text("Build Order").font(.headline).foregroundStyle(c.greenText)
-            Text(land.buildOrder).font(.subheadline).foregroundStyle(c.fg)
         }
     }
 
-    private func barColor(_ tone: String) -> Color {
+    private func statBox(_ title: String, _ val: String) -> some View {
+        VStack(spacing: 2) {
+            Text(val).font(.headline.monospacedDigit())
+            Text(title).font(.caption2).foregroundStyle(c.muted)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(8)
+        .background(c.surfaceElevated, in: RoundedRectangle(cornerRadius: 8))
+    }
+
+    private func toneColor(_ tone: String) -> Color {
         switch tone {
         case "green": c.green
         case "red": c.red
         case "yellow": c.yellow
-        default: c.accent
-        }
-    }
-
-    private func toneFromString(_ tone: String) -> BadgeTone {
-        switch tone {
-        case "green": .green
-        case "red": .red
-        case "yellow": .yellow
-        default: .blue
+        default: c.blue
         }
     }
 }
@@ -164,145 +211,256 @@ private struct SihPlatformSection: View {
 
     var body: some View {
         let batRes = Sih27Engine.estimateBatteryDays(bat)
-
-        SectionHeading("Five Rules Every Node Follows")
-        ForEach(data.platformRules) { r in
-            AurixCard(accentBar: c.accent) {
-                Text("\(r.number). \(r.title)").font(.headline).foregroundStyle(c.fg)
-                Text(r.body).font(.caption).foregroundStyle(c.soft)
+        VStack(alignment: .leading, spacing: 12) {
+            AurixCard {
+                Text(data.platformSummary).font(.subheadline.weight(.semibold))
+                Text(data.platformPriceCaveat).font(.caption).foregroundStyle(c.yellow)
+                Divider()
+                Text("5 Non-Negotiable Rules").font(.headline)
+                ForEach(data.platformRules) { r in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("\(r.number). \(r.title)").font(.subheadline.weight(.bold))
+                        Text(r.body).font(.caption).foregroundStyle(c.muted)
+                    }
+                }
             }
-        }
 
-        SectionHeading("Shared Hardware Tiers (0 to 3)")
-        ForEach(data.platformTiers) { t in
+            AurixCard {
+                Text("Hardware Platform Tiers").font(.headline)
+                ForEach(data.platformTiers) { t in
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Text("Tier \(t.tier): \(t.name)").font(.subheadline.weight(.bold))
+                            Spacer()
+                            AurixPill(text: t.costLabel, tint: c.accent)
+                        }
+                        Text(t.whatItAdds).font(.caption)
+                        Text("Parts: \(t.parts)").font(.caption2).foregroundStyle(c.muted)
+                        if let note = t.optionalNote {
+                            Text(note).font(.caption2).foregroundStyle(c.yellow)
+                        }
+                    }
+                    .padding(10)
+                    .background(c.surfaceElevated, in: RoundedRectangle(cornerRadius: 10))
+                }
+            }
+
+            AurixCard {
+                Text("Edge AI 3-Level Tier").font(.headline)
+                Text(data.edgeAiTier.intro).font(.caption).foregroundStyle(c.soft)
+                ForEach(data.edgeAiTier.levels) { lvl in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Level \(lvl.level): \(lvl.target)").font(.caption.weight(.bold)).foregroundStyle(c.blue)
+                        Text(lvl.useCases).font(.caption2).foregroundStyle(c.muted)
+                    }
+                }
+                Text("UNO Q note: \(data.edgeAiTier.unoQNote)").font(.caption2).foregroundStyle(c.muted)
+                Text(data.edgeAiTier.confidenceRule).font(.caption.weight(.bold)).foregroundStyle(c.yellow)
+            }
+
             AurixCard {
                 HStack {
-                    Text("Tier \(t.tier): \(t.name)").font(.headline).foregroundStyle(c.fg)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Interactive Battery Budget Calculator").font(.headline)
+                        Text("Size ESP32-S3 sleep vs awake current budget").font(.caption).foregroundStyle(c.muted)
+                    }
                     Spacer()
-                    AurixBadge(t.costLabel, tone: .green)
+                    Button("Reset") { bat = BatteryBudgetInput() }
+                        .font(.caption.bold())
                 }
-                Text(t.whatItAdds).font(.caption).foregroundStyle(c.soft)
-                Text("Parts: \(t.parts)").font(.caption2).foregroundStyle(c.muted)
-            }
-        }
-
-        SectionHeading("18650 Battery Duty-Cycle Calculator")
-        AurixCard(accentBar: c.yellow) {
-            Text("Average: \(String(format: "%.2f", batRes.averageMa)) mA  •  Paper: \(String(format: "%.1f", batRes.paperDays)) days  •  Field (0.5x): \(String(format: "%.1f", batRes.fieldDays)) days")
-                .font(.system(size: 13, weight: .bold, design: .monospaced))
-                .foregroundStyle(c.yellowText)
-
-            Text("Awake: \(String(format: "%.1f", bat.awakeSec)) s @ \(Int(bat.awakeMa)) mA").font(.caption2).foregroundStyle(c.muted)
-            Slider(value: $bat.awakeSec, in: 0.5...20.0, step: 0.5)
-            Text("Interval: \(Int(bat.intervalMin)) min • Sleep: \(String(format: "%.1f", bat.sleepMa)) mA").font(.caption2).foregroundStyle(c.muted)
-            Slider(value: $bat.intervalMin, in: 1...30, step: 1)
-            Text("Cell Capacity: \(Int(bat.capacityMah)) mAh").font(.caption2).foregroundStyle(c.muted)
-            Slider(value: $bat.capacityMah, in: 1000...6000, step: 200)
-        }
-
-        SectionHeading("Core Node Subsystems & Edge AI Ladder")
-        ForEach(data.coreSubsystems) { s in
-            AurixCard {
-                HStack {
-                    Text(s.title).font(.headline).foregroundStyle(c.fg)
-                    Spacer()
-                    AurixBadge(s.keyBadge, tone: .blue)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Awake duration: \(Int(bat.awakeSec)) s @ \(Int(bat.awakeMa)) mA")
+                        .font(.caption.weight(.semibold))
+                    Slider(value: $bat.awakeSec, in: 1...30, step: 1)
+                    Slider(value: $bat.awakeMa, in: 40...350, step: 5)
+                    Text("Sleep current: \(String(format: "%.1f", bat.sleepMa)) mA • Interval: \(Int(bat.intervalMin)) min")
+                        .font(.caption.weight(.semibold))
+                    Slider(value: $bat.sleepMa, in: 0.1...5.0, step: 0.1)
+                    Slider(value: $bat.intervalMin, in: 1...30, step: 1)
+                    Text("18650 Capacity: \(Int(bat.capacityMah)) mAh")
+                        .font(.caption.weight(.semibold))
+                    Slider(value: $bat.capacityMah, in: 1200...6000, step: 100)
                 }
-                Text(s.summary).font(.caption).foregroundStyle(c.soft)
-                ForEach(s.specs, id: \.self) { sp in
-                    Text("• \(sp)").font(.caption2).foregroundStyle(c.muted)
-                }
-                if let w = s.watchout {
-                    Text("Watchout: \(w)").font(.caption2.bold()).foregroundStyle(c.yellowText)
+                HStack(spacing: 10) {
+                    metricBox("Avg draw", "\(String(format: "%.2f", batRes.averageMa)) mA")
+                    metricBox("Paper life", "\(String(format: "%.1f", batRes.paperDays)) d")
+                    metricBox("Field (~50%)", "\(String(format: "%.1f", batRes.fieldDays)) d")
                 }
             }
-        }
 
-        AurixCard(accentBar: c.purple) {
-            Text("Edge AI 3-Level Ladder").font(.headline).foregroundStyle(c.fg)
-            Text(data.edgeAiTier.intro).font(.caption).foregroundStyle(c.soft)
-            ForEach(data.edgeAiTier.levels) { l in
-                Text("L\(l.level) \(l.target): \(l.useCases)").font(.caption2).foregroundStyle(c.muted)
+            ForEach(data.coreSubsystems) { s in
+                AurixCard {
+                    HStack {
+                        Text(s.title).font(.headline)
+                        Spacer()
+                        AurixPill(text: s.keyBadge, tint: c.blue)
+                    }
+                    Text(s.summary).font(.caption).foregroundStyle(c.soft)
+                    ForEach(s.specs, id: \.self) { sp in
+                        Text("• \(sp)").font(.caption2).foregroundStyle(c.muted)
+                    }
+                    if let w = s.watchout {
+                        Text("Watchout: \(w)").font(.caption2.weight(.semibold)).foregroundStyle(c.yellow)
+                    }
+                }
             }
-            Text(data.edgeAiTier.confidenceRule).font(.caption2.bold()).foregroundStyle(c.greenText)
         }
+    }
+
+    private func metricBox(_ title: String, _ val: String) -> some View {
+        VStack(spacing: 2) {
+            Text(val).font(.headline.monospacedDigit()).foregroundStyle(c.green)
+            Text(title).font(.caption2).foregroundStyle(c.muted)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(8)
+        .background(c.surfaceElevated, in: RoundedRectangle(cornerRadius: 8))
     }
 }
 
 private struct SihIdeasSection: View {
     @Environment(\.aurix) private var c
+    let store: AurixStore
     let data: Sih27Data
+    let onOpenPart: ((String) -> Void)?
     @State private var filter = SihIdeaFilter()
-    @State private var expandedId: String?
+    @State private var expandedIds: Set<String> = []
+    @State private var showComparisonTable = true
 
     var body: some View {
         let filtered = Sih27Engine.filterIdeas(data.ideas, filter: filter)
+        VStack(alignment: .leading, spacing: 12) {
+            AurixCard {
+                Text(data.ideasNotes.coverageSummary).font(.caption).foregroundStyle(c.soft)
+                TextField("Search idea, problem ID (e.g. 26178), or part", text: $filter.query)
+                    .textFieldStyle(.roundedBorder)
 
-        AurixCard {
-            Text(data.ideasNotes.coverageSummary).font(.caption).foregroundStyle(c.soft)
-            TextField("Filter by idea, 26005, LoRa, pH, wearable...", text: $filter.query).textFieldStyle(.roundedBorder)
-            HStack {
                 Picker("Tier", selection: $filter.tier) {
                     Text("All Tiers").tag("all")
-                    Text("Tier 1").tag("t1")
-                    Text("Tiers 1+2").tag("t2")
-                    Text("Tier 3").tag("t3")
+                    Text("Tier 1").tag("tier-1")
+                    Text("Tier 1+2").tag("tier-1-2")
+                    Text("Tier 3").tag("tier-3")
                     Text("Code").tag("code")
                 }
-                .pickerStyle(.menu)
-                Picker("Owner", selection: $filter.owner) {
-                    Text("All Owners").tag("all")
-                    Text("ITER Team").tag("iter")
-                    Text("GDGoC Labs").tag("gdgoc")
-                }
-                .pickerStyle(.menu)
-            }
-        }
+                .pickerStyle(.segmented)
 
-        ForEach(filtered) { idea in
-            let expanded = expandedId == idea.id
-            AurixCard(accentBar: idea.iterBuilds ? c.accent : c.paper3) {
-                Button {
-                    hapticTap()
-                    expandedId = expanded ? nil : idea.id
-                } label: {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("#\(idea.rank) \(idea.name)").font(.headline).foregroundStyle(c.fg)
-                            Text(idea.tagline).font(.caption).foregroundStyle(c.muted)
+                Picker("Odds", selection: $filter.odds) {
+                    Text("All Odds").tag("all")
+                    Text("Very likely").tag("Very likely")
+                    Text("Likely").tag("Likely")
+                    Text("Possible").tag("Possible")
+                }
+                .pickerStyle(.segmented)
+
+                Picker("Team", selection: $filter.owner) {
+                    Text("All Owners").tag("all")
+                    Text("ITER").tag("iter")
+                    Text("GDGoC").tag("gdgoc")
+                }
+                .pickerStyle(.segmented)
+
+                HStack {
+                    Button(expandedIds.count == filtered.count ? "Collapse all" : "Expand all") {
+                        if expandedIds.count == filtered.count { expandedIds.removeAll() }
+                        else { expandedIds = Set(filtered.map(\.id)) }
+                    }
+                    .font(.caption.bold())
+                    Spacer()
+                    Toggle("Ranked table", isOn: $showComparisonTable)
+                        .labelsHidden()
+                    Text("Ranked table").font(.caption2).foregroundStyle(c.muted)
+                }
+            }
+
+            if showComparisonTable {
+                AurixCard {
+                    Text("Ranked 8 Ideas Comparison").font(.headline)
+                    ForEach(filtered) { idea in
+                        HStack {
+                            Text("#\(idea.rank)").font(.caption.bold()).foregroundStyle(c.muted).frame(width: 24, alignment: .leading)
+                            Text(idea.name).font(.caption.weight(.bold))
+                            Spacer()
+                            Text(idea.bestOdds).font(.caption2).foregroundStyle(c.green)
+                            Text(idea.costLabel).font(.caption2.monospacedDigit()).foregroundStyle(c.accent)
+                            Text("\(idea.buildHours)h").font(.caption2.monospacedDigit()).foregroundStyle(c.muted)
                         }
-                        Spacer()
-                        AurixBadge(idea.costLabel, tone: .green)
+                        .padding(.vertical, 3)
                     }
                 }
-                .buttonStyle(.plain)
+            }
 
-                HStack(spacing: 6) {
-                    AurixBadge(idea.bestOdds, tone: idea.bestOdds == "Very likely" ? .green : .blue)
-                    AurixBadge("\(idea.buildHours)h", tone: .neutral)
-                    if idea.iterBuilds { AurixBadge("ITER Build", tone: .blue) }
-                    if idea.gdgocBuilds { AurixBadge("GDGoC Pair", tone: .purple) }
+            ForEach(filtered) { idea in
+                let expanded = expandedIds.contains(idea.id)
+                AurixCard {
+                    Button {
+                        if expanded { expandedIds.remove(idea.id) }
+                        else { expandedIds.insert(idea.id) }
+                    } label: {
+                        HStack(alignment: .top) {
+                            VStack(alignment: .leading, spacing: 3) {
+                                HStack {
+                                    Text("#\(idea.rank) \(idea.name)").font(.headline).foregroundStyle(c.text)
+                                    AurixPill(text: idea.platform, tint: c.blue)
+                                }
+                                Text(idea.tagline).font(.caption).foregroundStyle(c.soft)
+                                Text("Answers: \(idea.answersSummary) • \(idea.costLabel) • \(idea.buildHours) h")
+                                    .font(.caption2).foregroundStyle(c.muted)
+                            }
+                            Spacer()
+                            Image(systemName: expanded ? "chevron.up" : "chevron.down")
+                                .foregroundStyle(c.muted)
+                        }
+                    }
+                    .buttonStyle(.plain)
+
+                    if expanded {
+                        Divider()
+                        VStack(alignment: .leading, spacing: 6) {
+                            if !idea.aurixParts.isEmpty {
+                                ScrollView(.horizontal, showsIndicators: false) {
+                                    HStack(spacing: 6) {
+                                        ForEach(idea.aurixParts, id: \.self) { pid in
+                                            Button {
+                                                onOpenPart?(pid)
+                                            } label: {
+                                                Label(store.content.partShort[pid] ?? pid, systemImage: "cube.transparent")
+                                                    .font(.caption2.weight(.bold))
+                                                    .padding(.horizontal, 8)
+                                                    .padding(.vertical, 4)
+                                                    .background(c.blue.opacity(0.16), in: Capsule())
+                                            }
+                                            .buttonStyle(.plain)
+                                        }
+                                    }
+                                }
+                            }
+                            detailRow("Summary", idea.summary)
+                            detailRow("Fits", idea.fits)
+                            detailRow("Parts & cost", idea.partsAndCost)
+                            detailRow("Demo script", idea.demo)
+                            detailRow("Limits & risks", idea.limits)
+                        }
+                        .font(.caption)
+                    }
                 }
+            }
 
-                Text(idea.summary).font(.caption).foregroundStyle(c.soft)
-
-                if expanded {
-                    Divider().background(c.line)
-                    Text("2026 Problems: \(idea.answersSummary)").font(.caption2.bold()).foregroundStyle(c.blueText)
-                    Text("Fits: \(idea.fits)").font(.caption2).foregroundStyle(c.soft)
-                    Text("Parts: \(idea.partsAndCost)").font(.caption2).foregroundStyle(c.soft)
-                    Text("Demo: \(idea.demo)").font(.caption2).foregroundStyle(c.greenText)
-                    Text("Limits: \(idea.limits)").font(.caption2).foregroundStyle(c.yellowText)
+            AurixCard {
+                Text("What the 8 Ideas Do NOT Cover (\(data.ideasNotes.outside22.count) of \(data.ideasNotes.outside22.total2026))")
+                    .font(.headline)
+                Text(data.ideasNotes.outside22.summary).font(.caption).foregroundStyle(c.soft)
+                ForEach(data.ideasNotes.outside22.examples) { ex in
+                    Text("• \(ex.category): \(ex.problems.joined(separator: ", "))")
+                        .font(.caption2).foregroundStyle(c.muted)
                 }
             }
         }
+    }
 
-        AurixCard(accentBar: c.red) {
-            Text("Outside the 8 Ideas (\(data.ideasNotes.outside22.count) of \(data.ideasNotes.outside22.total2026))").font(.headline).foregroundStyle(c.redText)
-            Text(data.ideasNotes.outside22.summary).font(.caption).foregroundStyle(c.soft)
-            ForEach(data.ideasNotes.outside22.examples) { ex in
-                Text("• \(ex.category): \(ex.problems.joined(separator: ", "))").font(.caption2).foregroundStyle(c.muted)
-            }
+    private func detailRow(_ label: String, _ text: String) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(label).font(.caption2.weight(.bold)).foregroundStyle(c.accent)
+            Text(text).foregroundStyle(c.soft)
         }
     }
 }
@@ -314,49 +472,56 @@ private struct SihTeamsSection: View {
 
     var body: some View {
         let path = useFallback ? data.iterTeam.fallbackPath : data.iterTeam.fullPath
-
-        SectionHeading("ITER Team Allocation & Hours")
-        AurixCard(accentBar: c.accent) {
-            Toggle("165h Fallback Path (Busy Weeks / Exams)", isOn: $useFallback).font(.caption.bold())
-            Text("\(path.totalHours) hours total • \(path.weeklyRate)").font(.headline).foregroundStyle(c.blueText)
-            ForEach(path.breakdown) { item in
-                HStack {
-                    Text(item.item).font(.caption).foregroundStyle(c.soft)
-                    Spacer()
-                    Text("\(item.hours) h").font(.system(size: 12, weight: .bold, design: .monospaced)).foregroundStyle(c.fg)
+        VStack(alignment: .leading, spacing: 12) {
+            AurixCard {
+                Text("ITER Core Team Ownership").font(.headline)
+                Text(data.iterTeam.summary).font(.caption).foregroundStyle(c.soft)
+                Toggle("Show 165-hr fallback path (exams / tight runway)", isOn: $useFallback)
+                Text("\(path.totalHours) hours total • \(path.weeklyRate)").font(.subheadline.weight(.bold)).foregroundStyle(c.accent)
+                ForEach(path.breakdown) { b in
+                    HStack {
+                        Text(b.item).font(.caption)
+                        Spacer()
+                        Text("\(b.hours) h").font(.caption.monospacedDigit()).foregroundStyle(c.muted)
+                    }
+                }
+                Divider()
+                ForEach(data.iterTeam.seats) { s in
+                    HStack {
+                        Text(s.seat).font(.caption.weight(.bold))
+                        Spacer()
+                        Text(s.builds).font(.caption).foregroundStyle(c.soft)
+                        if let h = s.hours { Text("\(h) h").font(.caption.bold()).foregroundStyle(c.accent) }
+                    }
                 }
             }
-        }
 
-        ForEach(data.iterTeam.seats) { seat in
             AurixCard {
-                HStack {
-                    Text(seat.seat).font(.headline).foregroundStyle(c.fg)
-                    Spacer()
-                    if let h = seat.hours { AurixBadge("\(h) h", tone: .blue) }
+                Text("12 GDGoC Workshop Teams (6 Theme Pairs)").font(.headline)
+                ForEach(data.gdgocWorkshopPairs) { p in
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack {
+                            Text(p.theme).font(.caption.weight(.bold))
+                            Spacer()
+                            AurixPill(text: p.idea, tint: c.blue)
+                        }
+                        Text(p.split).font(.caption2).foregroundStyle(c.soft)
+                        Text("Top-up: \(p.topUp)").font(.caption2).foregroundStyle(c.yellow)
+                    }
+                    .padding(8)
+                    .background(c.surfaceElevated, in: RoundedRectangle(cornerRadius: 8))
                 }
-                Text(seat.builds).font(.caption).foregroundStyle(c.soft)
             }
-        }
 
-        SectionHeading("12 GDGoC Workshop Teams")
-        ForEach(data.gdgocWorkshopPairs) { p in
             AurixCard {
-                HStack {
-                    Text(p.idea).font(.headline).foregroundStyle(c.fg)
-                    Spacer()
-                    AurixBadge("+\(p.topUp)", tone: .yellow)
+                Text("Chapter Operations & Gates").font(.headline)
+                ForEach(data.chapterOperations) { op in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(op.title).font(.caption.weight(.bold)).foregroundStyle(c.accent)
+                        Text(op.body).font(.caption2).foregroundStyle(c.soft)
+                    }
+                    .padding(.vertical, 2)
                 }
-                Text(p.theme).font(.caption.bold()).foregroundStyle(c.blueText)
-                Text(p.split).font(.caption2).foregroundStyle(c.soft)
-            }
-        }
-
-        SectionHeading("Borrow Shelf, Gates & Branch Discipline")
-        ForEach(data.chapterOperations) { op in
-            AurixCard {
-                Text(op.title).font(.headline).foregroundStyle(c.fg)
-                Text(op.body).font(.caption).foregroundStyle(c.soft)
             }
         }
     }
@@ -364,107 +529,132 @@ private struct SihTeamsSection: View {
 
 private struct SihPlaybooksSection: View {
     @Environment(\.aurix) private var c
+    let store: AurixStore
     let data: Sih27Data
-
-    @State private var checks: [Bool] = Array(repeating: true, count: 7)
     @State private var timerRunning = false
-    @State private var elapsedSeconds = 0
-    private let ticker = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+    @State private var elapsedSec = 0
+    @State private var copiedTemplate = false
 
-    private let augustLabels = [
-        "Fits an existing platform idea (or 1 sensor delta)",
-        "Sponsor sensor or stand-in arrives within 2 weeks",
-        "Bench-measurable pass criteria can be fixed upfront",
-        "Fits safe battery / voltage limits",
-        "Works offline + SD log first",
-        "Alert carries reading + rule + threshold (Why view)",
-        "Fits remaining build hours & spare budget",
+    private let criteria = [
+        ("s1", "Real field sensing/actuation fits platform"),
+        ("s2", "Sponsor sensor/stand-in sourceable in 2 weeks"),
+        ("s3", "Written numeric bench pass criterion before wiring"),
+        ("s4", "Offline alarm + SD logging natural fit"),
+        ("s5", "Measurable against a reference instrument"),
+        ("s6", "Demo works without live cloud connectivity"),
+        ("s7", "Fits ESP32-S3 + LoRa / Pi 5 without 2+ new radios"),
     ]
 
     var body: some View {
-        let passedCount = checks.filter { $0 }.count
-        let score = Sih27Engine.augustProblemScore(checksPassed: passedCount, totalChecks: 7)
-
-        SectionHeading("August Problem Decision Scorer")
-        AurixCard(accentBar: score.pct >= 70 ? c.green : c.yellow) {
-            Text("\(passedCount)/7 Checks (\(score.pct)%) — \(score.recommendation)")
-                .font(.caption.bold())
-                .foregroundStyle(score.pct >= 70 ? c.greenText : c.yellowText)
-            ForEach(Array(augustLabels.enumerated()), id: \.offset) { idx, lbl in
-                Toggle(lbl, isOn: $checks[idx]).font(.caption2)
-            }
-        }
-
-        let demoWindows: [(step: SihDemoStep, start: Int, end: Int)] = {
-            var acc = 0
-            return data.playbooks.threeMinuteDemo.map { s in
-                let st = acc
-                acc += s.seconds
-                return (s, st, acc)
-            }
-        }()
-
-        SectionHeading("3-Minute Demo Rehearsal Timer")
-        AurixCard(accentBar: c.accent) {
-            let mins = elapsedSeconds / 60
-            let secs = elapsedSeconds % 60
-            HStack {
-                Text(String(format: "%02d:%02d / 03:00", mins, secs))
-                    .font(.system(size: 24, weight: .bold, design: .monospaced))
-                    .foregroundStyle(elapsedSeconds >= 180 ? c.redText : c.fg)
-                Spacer()
-                Button(timerRunning ? "Pause" : "Start") {
-                    hapticTap()
-                    timerRunning.toggle()
+        let pb = data.playbooks
+        let passedCount = store.sihScores.values.filter { $0 >= 2 }.count
+        let score = Sih27Engine.augustProblemScore(checksPassed: passedCount)
+        VStack(alignment: .leading, spacing: 12) {
+            AurixCard {
+                Text("Problem-to-Demo Method (Map in 3 Days)").font(.headline)
+                ForEach(Array(pb.mapInThreeDays.enumerated()), id: \.offset) { idx, line in
+                    Text("\(idx + 1). \(line)").font(.caption).foregroundStyle(c.soft)
                 }
-                .buttonStyle(.borderedProminent)
-                Button("Reset") {
-                    timerRunning = false
-                    elapsedSeconds = 0
+                Text("Pass criteria rule: \(pb.passCriteriaFirst)").font(.caption.weight(.bold)).foregroundStyle(c.yellow)
+                Divider()
+                HStack {
+                    Text("Cut in Order").font(.caption.bold()).foregroundStyle(c.muted)
+                    Spacer()
                 }
-                .buttonStyle(.bordered)
+                ForEach(pb.cutInOrder, id: \.self) { item in Text("− \(item)").font(.caption2).foregroundStyle(c.muted) }
+                Text("Never Cut").font(.caption.bold()).foregroundStyle(c.red).padding(.top, 4)
+                ForEach(pb.neverCut, id: \.self) { item in Text("✓ \(item)").font(.caption2.bold()).foregroundStyle(c.green) }
             }
 
-            ForEach(demoWindows, id: \.step.id) { row in
-                let isActive = timerRunning && elapsedSeconds >= row.start && elapsedSeconds < row.end
-                HStack(alignment: .top) {
-                    Text("\(row.step.seconds)s").font(.system(size: 11, weight: .bold, design: .monospaced)).foregroundStyle(isActive ? c.blueText : c.muted)
-                    VStack(alignment: .leading) {
-                        Text(row.step.label).font(.caption.bold()).foregroundStyle(isActive ? c.fg : c.soft)
-                        Text(row.step.action).font(.caption2).foregroundStyle(c.muted)
+            AurixCard {
+                HStack {
+                    Text("3-Minute Demo Timer").font(.headline)
+                    Spacer()
+                    Text("\(elapsedSec) / 180 s").font(.title3.monospacedDigit().bold()).foregroundStyle(c.accent)
+                }
+                ProgressView(value: min(180.0, Double(elapsedSec)) / 180.0).tint(c.accent)
+                HStack(spacing: 8) {
+                    Button(timerRunning ? "Pause" : "Start Timer") { timerRunning.toggle() }
+                        .buttonStyle(.borderedProminent)
+                    Button("Next beat") {
+                        var cum = 0
+                        for step in pb.threeMinuteDemo {
+                            cum += step.seconds
+                            if cum > elapsedSec { elapsedSec = cum; break }
+                        }
+                    }
+                    .buttonStyle(.bordered)
+                    Button("Reset") { timerRunning = false; elapsedSec = 0 }
+                        .buttonStyle(.bordered)
+                }
+                Text(pb.demoBackupRule).font(.caption2).foregroundStyle(c.yellow)
+                ForEach(pb.threeMinuteDemo) { step in
+                    HStack {
+                        Text("\(step.step). \(step.label) (\(step.seconds)s)").font(.caption.weight(.bold))
+                        Spacer()
+                        Text(step.action).font(.caption2).foregroundStyle(c.muted).multilineTextAlignment(.trailing)
                     }
                 }
-                .padding(.vertical, 2)
             }
-        }
-        .onReceive(ticker) { _ in
-            if timerRunning && elapsedSeconds < 180 { elapsedSeconds += 1 }
-        }
-
-        AurixCard {
-            HStack {
-                Text("Test-Log CSV Template").font(.headline).foregroundStyle(c.fg)
-                Spacer()
-                ShareLink(item: Sih27Engine.testLogCsvTemplate()) {
-                    Label("Export CSV", systemImage: "square.and.arrow.up")
-                        .font(.caption.bold())
+            .task(id: timerRunning) {
+                while timerRunning && elapsedSec < 180 {
+                    try? await Task.sleep(nanoseconds: 1_000_000_000)
+                    if timerRunning { elapsedSec += 1 }
                 }
             }
-            Text("Cut order: \(data.playbooks.cutInOrder.joined(separator: " -> "))").font(.caption2).foregroundStyle(c.muted)
-            Text("Never cut: \(data.playbooks.neverCut.joined(separator: ", "))").font(.caption2.bold()).foregroundStyle(c.greenText)
-        }
 
-        SectionHeading("36-Hour Finale Drill & Judge Q&A")
-        ForEach(data.playbooks.drill36h) { step in
             AurixCard {
-                Text(step.window).font(.caption.bold()).foregroundStyle(c.blueText)
-                Text(step.task).font(.caption).foregroundStyle(c.soft)
+                Text("Judge Q&A Cheat-Sheet").font(.headline)
+                ForEach(pb.judgeQuestions) { q in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Q: \(q.question)").font(.caption.weight(.bold))
+                        Text("Answer in: \(q.answerLocation)").font(.caption2).foregroundStyle(c.accent)
+                    }
+                }
             }
-        }
-        ForEach(data.playbooks.judgeQuestions) { q in
+
             AurixCard {
-                Text(q.question).font(.caption.bold()).foregroundStyle(c.fg)
-                Text("Answer lives: \(q.answerLocation)").font(.caption2).foregroundStyle(c.greenText)
+                Text("36-Hour Finale Drill").font(.headline)
+                Text(pb.drill36hNote).font(.caption2).foregroundStyle(c.soft)
+                ForEach(pb.drill36h) { step in
+                    HStack(alignment: .top) {
+                        Text(step.window).font(.caption2.bold()).foregroundStyle(c.blue).frame(width: 72, alignment: .leading)
+                        Text(step.task).font(.caption2).foregroundStyle(c.soft)
+                    }
+                }
+            }
+
+            AurixCard {
+                HStack {
+                    Text("August Problem Statement Scorer").font(.headline)
+                    Spacer()
+                    Button("Reset") { store.resetSihScorer() }.font(.caption.bold())
+                }
+                TextField("Problem Statement Title / PS ID", text: Binding(
+                    get: { store.sihProblemTitle },
+                    set: { store.setSihProblemTitle($0) }
+                ))
+                .textFieldStyle(.roundedBorder)
+
+                ForEach(criteria, id: \.0) { cid, label in
+                    let val = store.sihScores[cid] ?? 0
+                    Toggle(label, isOn: Binding(
+                        get: { val >= 2 },
+                        set: { store.setSihCriterionScore(id: cid, value: $0 ? 2 : 0) }
+                    ))
+                    .font(.caption)
+                }
+                Text("Score: \(passedCount) / 7 (\(score.pct)%) — \(score.recommendation)")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(score.pct >= 70 ? c.green : c.yellow)
+
+                Button {
+                    UIPasteboard.general.string = Sih27Engine.testLogCsvTemplate()
+                    copiedTemplate = true
+                } label: {
+                    Label(copiedTemplate ? "Copied Test Log CSV Template" : "Copy Reference Test Log CSV Template", systemImage: "doc.on.doc")
+                }
+                .buttonStyle(.bordered)
             }
         }
     }
@@ -472,51 +662,67 @@ private struct SihPlaybooksSection: View {
 
 private struct SihBuyingRiskSection: View {
     @Environment(\.aurix) private var c
-    public let store: AurixStore
+    let store: AurixStore
     let data: Sih27Data
 
     var body: some View {
-        let boughtCount = data.stagedPurchasing.filter { store.sihBought[$0.id] == true }.count
-
-        SectionHeading("Staged Procurement Checklist", subtitle: "\(boughtCount)/\(data.stagedPurchasing.count) stages marked bought locally")
-        ForEach(data.stagedPurchasing) { st in
-            let isBought = store.sihBought[st.id] == true
-            AurixCard(accentBar: isBought ? c.green : c.yellow) {
-                Toggle(isOn: Binding(
-                    get: { isBought },
-                    set: { _ in store.toggleSihStageBought(st.id) }
-                )) {
+        let boughtStages = data.stagedPurchasing.filter { store.sihBought[$0.id] == true }
+        let boughtMin = boughtStages.reduce(0) { $0 + $1.minInr }
+        let boughtMax = boughtStages.reduce(0) { $0 + $1.maxInr }
+        VStack(alignment: .leading, spacing: 12) {
+            AurixCard {
+                HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        HStack {
-                            Text("\(st.by): \(st.buy)").font(.subheadline.bold()).foregroundStyle(c.fg)
-                            Spacer()
-                            AurixBadge(st.costLabel, tone: isBought ? .green : .neutral)
-                        }
-                        Text(st.whyThen).font(.caption2).foregroundStyle(c.muted)
+                        Text("Staged Purchasing Checklist").font(.headline)
+                        Text(data.buyingNotes.teamTotals).font(.caption2).foregroundStyle(c.muted)
                     }
+                    Spacer()
+                    AurixPill(text: "INR \(boughtMin)-\(boughtMax)", tint: c.green)
+                }
+                ForEach(data.stagedPurchasing) { st in
+                    let checked = store.sihBought[st.id] ?? false
+                    Button {
+                        store.toggleSihStageBought(st.id)
+                    } label: {
+                        HStack(alignment: .top, spacing: 10) {
+                            Image(systemName: checked ? "checkmark.circle.fill" : "circle")
+                                .foregroundStyle(checked ? c.green : c.muted)
+                            VStack(alignment: .leading, spacing: 2) {
+                                HStack {
+                                    Text("By \(st.by): \(st.buy)").font(.caption.weight(.bold)).foregroundStyle(c.text)
+                                    if st.isChapterShelf == true {
+                                        AurixPill(text: "Chapter budget", tint: c.yellow)
+                                    }
+                                }
+                                Text("\(st.costLabel) • \(st.whyThen)").font(.caption2).foregroundStyle(c.muted)
+                            }
+                            Spacer()
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+                Divider()
+                Text("Hold Before Buying").font(.caption.bold()).foregroundStyle(c.yellow)
+                ForEach(data.buyingNotes.waitBeforeBuying) { w in
+                    Text("• \(w.item) (\(w.cost)) — \(w.trigger)").font(.caption2).foregroundStyle(c.muted)
                 }
             }
-        }
 
-        AurixCard {
-            Text(data.buyingNotes.teamTotals).font(.caption.bold()).foregroundStyle(c.soft)
-            ForEach(data.buyingNotes.waitBeforeBuying) { w in
-                Text("Wait (\(w.item) • \(w.cost)): \(w.trigger)").font(.caption2).foregroundStyle(c.muted)
-            }
-        }
-
-        SectionHeading("Risk Register & Caveats")
-        ForEach(data.riskRegister) { r in
-            AurixCard(accentBar: c.red) {
-                Text(r.risk).font(.headline).foregroundStyle(c.redText)
-                Text("Impact: \(r.impact)").font(.caption2).foregroundStyle(c.soft)
-                Text("Fallback: \(r.fallback)").font(.caption2.bold()).foregroundStyle(c.greenText)
-            }
-        }
-        ForEach(data.trustCaveats) { cv in
             AurixCard {
-                Text(cv.topic).font(.caption.bold()).foregroundStyle(c.fg)
-                Text(cv.note).font(.caption2).foregroundStyle(c.muted)
+                Text("Risk Register & Mitigations").font(.headline)
+                ForEach(data.riskRegister) { r in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(r.risk).font(.caption.weight(.bold)).foregroundStyle(c.red)
+                        Text("Impact: \(r.impact)").font(.caption2).foregroundStyle(c.soft)
+                        Text("Fallback: \(r.fallback)").font(.caption2).foregroundStyle(c.green)
+                    }
+                    .padding(.vertical, 3)
+                }
+                Divider()
+                Text("Trust Caveats").font(.caption.bold())
+                ForEach(data.trustCaveats) { tc in
+                    Text("• \(tc.topic): \(tc.note)").font(.caption2).foregroundStyle(c.muted)
+                }
             }
         }
     }

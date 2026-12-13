@@ -11,7 +11,7 @@ import { ASSESSMENT_BLURB, ROLES, RUBRIC } from "../src/content/rubric";
 import { BADGES } from "../src/content/badges";
 import { PIN_PLANS } from "../src/content/pinplans";
 import { HOTSPOTS } from "../src/components/three/hotspots";
-import { LEGAL_UPDATED, REPLY_WITHIN, RETENTION } from "../src/content/legal";
+import { LEGAL_SECTIONS, LEGAL_UPDATED, REPLY_WITHIN, RETENTION } from "../src/content/legal";
 import {
   BUYING_NOTES,
   CHAPTER_OPERATIONS,
@@ -66,6 +66,7 @@ const bundle = {
     updated: LEGAL_UPDATED,
     retention: RETENTION,
     replyWithin: REPLY_WITHIN,
+    sections: LEGAL_SECTIONS,
   },
   sih27: {
     meta: SIH27_META,

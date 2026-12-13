@@ -83,3 +83,65 @@ private func loadRepoContent() throws -> AurixContentBundle {
     #expect(PermissionEngine.can(.lead, .hostsManage))
     #expect(!PermissionEngine.can(.volunteer, .scoringManage))
 }
+
+@Test func parityEnginesSimulatorsCodePinsSerialBlueprintReportsBadges() throws {
+    let c = try loadRepoContent()
+    #expect((c.legal.sections?.count ?? 0) >= 4)
+
+    // Simulators
+    #expect(SimEngine.servoPulseUs(angle: 90) == 1500)
+    #expect(SimEngine.servoDutyPercent(pulseUs: 1500) == 7.5)
+    let frame = SimEngine.dht11Frame(temp: 27, hum: 60)
+    #expect(SimEngine.dht11Valid(bytes: frame))
+    #expect(!SimEngine.dht11Valid(bytes: [frame[0] ^ 1, frame[1], frame[2], frame[3], frame[4]]))
+    #expect(SimEngine.adc12(volts: 3.3) == 4095)
+    #expect(SimEngine.oledLines(text: "AURIX\nLine2", size: 2).count == 2)
+    #expect(SimEngine.resistorBands(ohms: 220) == ["red", "red", "brown", "gold"])
+    #expect(SimEngine.ledVerdict(SimEngine.ledCurrentMa(supplyV: 3.3, forwardV: 2.0, ohms: 220)) == .good)
+    #expect(SimEngine.breadboardNet(col: 8, row: "c") == SimEngine.breadboardNet(col: 8, row: "e"))
+    #expect(SimEngine.breadboardNet(col: 8, row: "c") != SimEngine.breadboardNet(col: 8, row: "f"))
+
+    // Code pins + mistake demos + auto-fix
+    let hc = c.parts.first { $0.id == "hcsr04" }!
+    if let ex = hc.wiring.first, let sample = hc.code.first {
+        let remapped = CodePinEngine.codeForWiring(
+            code: sample.code,
+            example: ex.connections,
+            mine: ["VCC": "VIN", "GND": "GND", "TRIG": "GPIO32", "ECHO": "GPIO33"]
+        )
+        #expect(!remapped.changed.isEmpty)
+        #expect(remapped.code.contains("32"))
+    }
+    let mistakes = WiringAssistEngine.mistakeDemos(part: hc, content: c)
+    #expect(!mistakes.isEmpty)
+    let badRes = WiringChecker.check(part: hc, connections: ["VCC": "VIN", "GND": "GND", "TRIG": "GPIO34", "ECHO": "GPIO26"], content: c)
+    if let errFinding = badRes.findings.first(where: { $0.severity == .error }) {
+        let fix = WiringAssistEngine.suggestFix(part: hc, connections: ["VCC": "VIN", "GND": "GND", "TRIG": "GPIO34", "ECHO": "GPIO26"], options: [:], finding: errFinding, content: c)
+        #expect(fix != nil)
+    }
+
+    // Serial decoder & Blueprint codec & Dividers
+    let issues = SerialAnalyzer.detectIssues(lines: ["Brownout detector was triggered", "Guru Meditation Error: Core 1 panic'ed"])
+    #expect(issues.count == 2)
+    let preset = SystemBenchEngine.createTrackPreset(trackId: 1, content: c)
+    let token = BlueprintCodec.encodeToken(parts: preset, env: SystemEnvironment(wifiOn: true, powerSource: .usb5v))
+    let decoded = BlueprintCodec.decode(token)
+    #expect(decoded?.parts.count == preset.count)
+    let jsonDecoded = BlueprintCodec.decode(BlueprintCodec.exportPrettyJson(parts: preset, env: SystemEnvironment()))
+    #expect(jsonDecoded?.parts.count == preset.count)
+    #expect(!DividerSpecEngine.activeDividers(for: preset).isEmpty)
+
+    // Badges, Attendance, Reports, Roster CSV
+    let demo = DemoSeeder.createDefaultState(content: c)
+    let aarav = demo.members.first { $0.email == "aarav@demo.aurix.test" }!
+    let nova = demo.teams.first { $0.id == "t-nova" }!
+    let badges = BadgesEngine.evaluate(member: aarav, team: nova, state: demo, content: c)
+    #expect(badges.contains { $0.def.id == "m1-cleared" && $0.earned })
+    #expect(ReportsEngine.allDefs.count == 11)
+    for def in ReportsEngine.allDefs {
+        #expect(!ReportsEngine.buildReport(id: def.id, state: demo, content: c).isEmpty)
+    }
+    let parsed = ReportsEngine.parseRosterCsv("Name,Email,Team\nRiya,riya@soa.ac.in,Team Orion")
+    #expect(parsed.error == nil)
+    #expect(parsed.rows.first?.email == "riya@soa.ac.in")
+}

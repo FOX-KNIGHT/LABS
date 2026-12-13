@@ -1,6 +1,12 @@
 package org.gdgociter.aurix.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,21 +19,23 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.CompassCalibration
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.PauseCircle
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Usb
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -65,6 +73,7 @@ import org.gdgociter.aurix.ui.screens.JoinEventScreen
 import org.gdgociter.aurix.ui.screens.MemberHomeScreen
 import org.gdgociter.aurix.ui.screens.PartStudioScreen
 import org.gdgociter.aurix.ui.screens.PathScreen
+import org.gdgociter.aurix.ui.screens.ProgrammeGuideScreen
 import org.gdgociter.aurix.ui.screens.ProgressAndLeaderboardScreen
 import org.gdgociter.aurix.ui.screens.ResistorAndDividerScreen
 import org.gdgociter.aurix.ui.screens.SignInScreen
@@ -138,6 +147,31 @@ fun AurixRootApp(
                             IconButton(onClick = { repo.toggleTheme() }) {
                                 Icon(if (darkTheme) Icons.Default.LightMode else Icons.Default.DarkMode, contentDescription = "Toggle theme", tint = c.soft)
                             }
+                            if (!showPublicSih27 && (identity is ActiveIdentity.Member || identity is ActiveIdentity.Host)) {
+                                val displayName = when (identity) {
+                                    is ActiveIdentity.Member -> identity.member.name
+                                    is ActiveIdentity.Host -> identity.host.name
+                                    else -> "AU"
+                                }
+                                val initials = displayName.trim()
+                                    .split(Regex("\\s+"))
+                                    .take(2)
+                                    .mapNotNull { it.firstOrNull()?.uppercaseChar() }
+                                    .joinToString("")
+                                    .ifEmpty { "AU" }
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier
+                                        .padding(end = 4.dp)
+                                        .size(32.dp)
+                                        .clip(CircleShape)
+                                        .background(c.green.copy(alpha = 0.18f))
+                                        .border(1.dp, c.greenText.copy(alpha = 0.55f), CircleShape)
+                                        .clickable { navigateTo("account") },
+                                ) {
+                                    Text(initials, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = c.greenText)
+                                }
+                            }
                             if (showPublicSih27) {
                                 IconButton(onClick = { showPublicSih27 = false }) {
                                     Icon(Icons.Default.Person, contentDescription = "Sign in", tint = c.fg)
@@ -157,8 +191,8 @@ fun AurixRootApp(
                                 Triple("home", "Home", Icons.Default.Home),
                                 Triple("path", "Path", Icons.Default.Route),
                                 Triple("workzone", "Workzone", Icons.Default.Build),
-                                Triple("submission", "Submit", Icons.Default.Send),
-                                Triple("doubts", "Doubts", Icons.Default.HelpOutline),
+                                Triple("submission", "Submit", Icons.AutoMirrored.Filled.Send),
+                                Triple("doubts", "Doubts", Icons.AutoMirrored.Filled.HelpOutline),
                             ).forEach { (id, label, icon) ->
                                 NavigationBarItem(
                                     selected = route == id || (id == "workzone" && (route.startsWith("part/") || route == "bench" || route == "resistor" || route == "gpio" || route == "serial" || route == "scanner")),
@@ -188,16 +222,37 @@ fun AurixRootApp(
                     }
                 },
             ) { innerPadding ->
-                Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-                    if (showPublicSih27) {
-                        Sih27Screen(repo = repo)
-                    } else {
+                Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+                    if (!showPublicSih27 && eventState.eventPaused) {
+                        androidx.compose.material3.Surface(
+                            color = c.yellow.copy(alpha = 0.16f),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Icon(Icons.Default.PauseCircle, contentDescription = null, tint = c.yellowText, modifier = Modifier.size(18.dp))
+                                Text(
+                                    "Workshop resting (paused by organisers) — 3D Studio, Bench & Guides stay open.",
+                                    color = c.yellowText,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Medium,
+                                )
+                            }
+                        }
+                    }
+                    Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                        if (showPublicSih27) {
+                            Sih27Screen(repo = repo)
+                        } else {
                         when {
                             route == "host" && identity is ActiveIdentity.Host -> HostConsoleScreen(repo, identity.host, eventState, ::navigateTo)
                             route == "home" && identity is ActiveIdentity.Member -> MemberHomeScreen(repo, identity.member, identity.team, eventState, ::navigateTo)
-                            route == "path" && identity is ActiveIdentity.Member -> PathScreen(repo, identity.team)
+                            route == "path" && identity is ActiveIdentity.Member -> PathScreen(repo, identity.team, ::navigateTo)
                             route == "team" && identity is ActiveIdentity.Member -> TeamScreen(repo, identity.team, eventState)
-                            route == "submission" && identity is ActiveIdentity.Member -> SubmissionScreen(repo, identity.team, eventState)
+                            (route == "submission" || route == "submit") && identity is ActiveIdentity.Member -> SubmissionScreen(repo, identity.team, eventState)
                             route == "doubts" && identity is ActiveIdentity.Member -> DoubtsScreen(repo, identity.member, identity.team, eventState)
                             route == "progress" -> ProgressAndLeaderboardScreen(repo, (identity as? ActiveIdentity.Member)?.team, eventState)
                             route == "workzone" -> WorkzoneScreen(repo, (identity as? ActiveIdentity.Member)?.team, onOpenPart = { navigateTo("part/$it") }, onNavigate = ::navigateTo)
@@ -207,17 +262,19 @@ fun AurixRootApp(
                             route == "gpio" -> GpioAtlasScreen(repo)
                             route == "serial" -> UsbSerialMonitorScreen(usbBridge)
                             route == "scanner" -> CameraScannerScreen(repo, onOpenPart = { navigateTo("part/$it") })
-                            route == "sih27" -> Sih27Screen(repo)
+                            route == "sih27" -> Sih27Screen(repo, onOpenPart = { navigateTo("part/$it") }, onOpenBench = { navigateTo("bench") })
+                            route == "about" -> ProgrammeGuideScreen(repo, ::navigateTo)
                             route == "account" -> {
-                                val (em, nm, roleLbl) = when (identity) {
-                                    is ActiveIdentity.Member -> Triple(identity.member.email, identity.member.name, identity.team?.name ?: "Participant")
-                                    is ActiveIdentity.Host -> Triple(identity.host.email, identity.host.name, identity.host.level.label)
-                                    else -> Triple("", "", "")
-                                }
-                                AccountAndAboutScreen(repo, em, nm, roleLbl, darkTheme)
+                                AccountAndAboutScreen(
+                                    repo = repo,
+                                    identity = identity,
+                                    darkTheme = darkTheme,
+                                    onNavigate = ::navigateTo,
+                                )
                             }
                             else -> WorkzoneScreen(repo, null, onOpenPart = { navigateTo("part/$it") }, onNavigate = ::navigateTo)
                         }
+                    }
                     }
                 }
             }
@@ -253,7 +310,8 @@ fun AurixRootApp(
                                 add(Triple("team", "Team & Track Roster", Icons.Default.Person))
                             }
                             add(Triple("progress", "Leaderboard & Badges", Icons.Default.EmojiEvents))
-                            add(Triple("account", "Account & About", Icons.Default.Info))
+                            add(Triple("about", "Programme Guide & Rubric", Icons.Default.MenuBook))
+                            add(Triple("account", "Profile & Settings", Icons.Default.Info))
                         }
                         rows.forEach { (dest, label, icon) ->
                             Row(

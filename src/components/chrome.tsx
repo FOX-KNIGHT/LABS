@@ -304,6 +304,7 @@ const HOST_ICONS: Record<string, LucideIcon> = {
   reports: FileDown,
   activity: Activity,
   hosts: ShieldCheck,
+  account: UserRound,
   sih27: Compass,
 };
 

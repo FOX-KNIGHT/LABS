@@ -179,9 +179,9 @@ export async function actionMember() {
   return id;
 }
 
-export async function actionHost(cap: Capability) {
+export async function actionHost(cap?: Capability) {
   const id = await loadIdentity();
-  if (id.kind !== "host" || !can(id.host.level, cap)) throw new Rejected("You do not have access to do that.");
+  if (id.kind !== "host" || (cap && !can(id.host.level, cap))) throw new Rejected("You do not have access to do that.");
   return id;
 }
 

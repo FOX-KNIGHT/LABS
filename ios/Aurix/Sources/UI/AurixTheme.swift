@@ -180,3 +180,30 @@ public func hapticTap() {
     UIImpactFeedbackGenerator(style: .light).impactOccurred()
 }
 
+public extension AurixPalette {
+    var bg: Color { paper }
+    var surfaceElevated: Color { paper2 }
+    var text: Color { fg }
+    var blue: Color { accent }
+    var border: Color { line }
+}
+
+public struct AurixPill: View {
+    public let text: String
+    public let tint: Color
+
+    public init(text: String, tint: Color) {
+        self.text = text
+        self.tint = tint
+    }
+
+    public var body: some View {
+        Text(text)
+            .font(.caption2.weight(.bold))
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .foregroundStyle(tint)
+            .background(tint.opacity(0.14), in: Capsule())
+    }
+}
+

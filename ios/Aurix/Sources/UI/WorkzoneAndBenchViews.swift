@@ -1,13 +1,14 @@
 import AurixCore
-import Combine
+import PhotosUI
 import SwiftUI
+import UIKit
 
 public enum WorkzoneMode: String, CaseIterable, Identifiable {
-    case library = "Parts (19)"
+    case library = "19 Parts"
     case bench = "3D Bench"
-    case resistor = "Resistor"
-    case gpio = "GPIO"
-    case serial = "Serial"
+    case resistor = "Resistors"
+    case gpio = "GPIO Pins"
+    case serial = "BLE/TCP Serial"
     case scanner = "Scanner"
     public var id: String { rawValue }
 }
@@ -17,532 +18,691 @@ public struct WorkzoneRootView: View {
     public let store: AurixStore
     @Binding public var mode: WorkzoneMode
     @Binding public var selectedPartId: String?
-
     @State private var categoryFilter = "all"
     @State private var query = ""
 
     public init(store: AurixStore, mode: Binding<WorkzoneMode>, selectedPartId: Binding<String?>) {
         self.store = store
-        _mode = mode
-        _selectedPartId = selectedPartId
+        self._mode = mode
+        self._selectedPartId = selectedPartId
     }
 
     public var body: some View {
-        VStack(spacing: 0) {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(WorkzoneMode.allCases) { item in
-                        Button {
-                            hapticTap()
-                            selectedPartId = nil
-                            mode = item
-                        } label: {
-                            Text(item.rawValue)
-                                .font(.caption.bold())
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 7)
-                                .background(mode == item && selectedPartId == nil ? c.accent : c.paper2)
-                                .foregroundStyle(mode == item && selectedPartId == nil ? Color.white : c.soft)
-                                .clipShape(Capsule())
-                                .overlay(Capsule().stroke(c.line, lineWidth: 1))
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    if selectedPartId == nil {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 8) {
+                                ForEach(WorkzoneMode.allCases) { m in
+                                    Button {
+                                        mode = m
+                                    } label: {
+                                        Text(m.rawValue)
+                                            .font(.caption.weight(.bold))
+                                            .padding(.horizontal, 12)
+                                            .padding(.vertical, 8)
+                                            .foregroundStyle(mode == m ? .white : c.soft)
+                                            .background(mode == m ? c.blue : c.surfaceElevated, in: Capsule())
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                        }
+                    }
+
+                    if let pid = selectedPartId,
+                       let part = store.content.parts.first(where: { $0.id == pid }) {
+                        PartStudioView(store: store, part: part, onBack: { selectedPartId = nil })
+                    } else {
+                        switch mode {
+                        case .library:
+                            PartLibraryView(store: store, categoryFilter: $categoryFilter, query: $query) { pid in
+                                selectedPartId = pid
+                            }
+                        case .bench:
+                            SystemBenchView(store: store)
+                        case .resistor:
+                            ResistorAndDividerView()
+                        case .gpio:
+                            GpioAtlasView(store: store)
+                        case .serial:
+                            BleTcpSerialView()
+                        case .scanner:
+                            CameraScannerView(store: store) { pid in
+                                selectedPartId = pid
+                                mode = .library
+                            }
                         }
                     }
                 }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 10)
+                .padding(16)
             }
-            .background(c.paper)
-
-            Divider().background(c.line)
-
-            if let pid = selectedPartId, let part = store.content.parts.first(where: { $0.id == pid }) {
-                PartStudioView(store: store, part: part, onBack: { selectedPartId = nil })
-            } else {
-                switch mode {
-                case .library:
-                    PartLibraryListView(
-                        store: store,
-                        categoryFilter: $categoryFilter,
-                        query: $query,
-                        onOpenPart: { selectedPartId = $0 }
-                    )
-                case .bench:
-                    SystemBenchView(store: store)
-                case .resistor:
-                    ResistorAndDividerView()
-                case .gpio:
-                    GpioAtlasView(store: store)
-                case .serial:
-                    BleTcpSerialView()
-                case .scanner:
-                    CameraScannerView(store: store, onOpenPart: { selectedPartId = $0 })
+            .background(c.bg)
+            .navigationTitle(selectedPartId == nil ? "Workzone" : (store.content.partShort[selectedPartId ?? ""] ?? "Part Studio"))
+            .toolbar {
+                if selectedPartId != nil {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button("All Parts") { selectedPartId = nil }
+                    }
                 }
             }
         }
-        .background(c.paper.ignoresSafeArea())
     }
 }
 
-private struct PartLibraryListView: View {
+private struct PartLibraryView: View {
     @Environment(\.aurix) private var c
     let store: AurixStore
     @Binding var categoryFilter: String
     @Binding var query: String
-    let onOpenPart: (String) -> Void
+    let onSelect: (String) -> Void
 
     var body: some View {
-        let categories = ["all"] + Array(store.content.categoryLabels.keys.sorted())
-        let q = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         let filtered = store.content.parts.filter { p in
             let catOk = categoryFilter == "all" || p.category == categoryFilter
-            let qOk = q.isEmpty || p.name.lowercased().contains(q) || p.tagline.lowercased().contains(q) || p.short.lowercased().contains(q)
+            let qOk = query.isEmpty || "\(p.name) \(p.short) \(p.tagline) \(p.aliases.joined(separator: " "))".localizedCaseInsensitiveContains(query)
             return catOk && qOk
         }
-
-        ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                SectionHeading("Hardware Studio (\(store.content.parts.count) parts)", subtitle: "Inspect every module in SceneKit 3D, check wiring, and read verified code.")
-
-                TextField("Search ESP32, OLED, HC-SR04, I2C...", text: $query)
-                    .textFieldStyle(.roundedBorder)
-
+        VStack(alignment: .leading, spacing: 10) {
+            AurixCard {
+                TextField("Search 19 workshop parts...", text: $query).textFieldStyle(.roundedBorder)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
-                        ForEach(categories, id: \.self) { cat in
-                            Button {
-                                hapticTap()
-                                categoryFilter = cat
-                            } label: {
-                                let label = cat == "all" ? "All" : (store.content.categoryLabels[cat] ?? cat)
-                                Text(label)
-                                    .font(.caption.bold())
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 6)
-                                    .background(categoryFilter == cat ? c.accent : c.paper2)
-                                    .foregroundStyle(categoryFilter == cat ? .white : c.soft)
-                                    .clipShape(Capsule())
-                            }
+                        categoryChip("all", "All")
+                        ForEach(store.content.categoryLabels.sorted(by: { $0.key < $1.key }), id: \.key) { k, lbl in
+                            categoryChip(k, lbl)
                         }
                     }
-                }
-
-                ForEach(filtered) { p in
-                    Button {
-                        hapticTap()
-                        onOpenPart(p.id)
-                    } label: {
-                        AurixCard(accentBar: p.id == "esp32" ? c.accent : nil) {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 3) {
-                                    Text(p.name).font(.headline).foregroundStyle(c.fg)
-                                    Text(p.tagline).font(.caption).foregroundStyle(c.muted).multilineTextAlignment(.leading)
-                                }
-                                Spacer()
-                                AurixBadge(store.content.categoryLabels[p.category] ?? p.category, tone: .blue)
-                            }
-                            HStack(spacing: 8) {
-                                Text("\(p.pins.count) pins").font(.caption2).foregroundStyle(c.soft)
-                                Text("•").foregroundStyle(c.muted)
-                                Text("\(p.code.count) sample sketches").font(.caption2).foregroundStyle(c.soft)
-                                Spacer()
-                                Image(systemName: "cube.transparent")
-                                    .foregroundStyle(c.blueText)
-                            }
-                        }
-                    }
-                    .buttonStyle(.plain)
                 }
             }
-            .padding(16)
+            ForEach(filtered) { p in
+                Button {
+                    onSelect(p.id)
+                } label: {
+                    AurixCard {
+                        HStack(alignment: .top) {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(p.name).font(.headline).foregroundStyle(c.text)
+                                Text(p.tagline).font(.caption).foregroundStyle(c.soft)
+                                HStack(spacing: 6) {
+                                    AurixPill(text: store.content.categoryLabels[p.category] ?? p.category, tint: c.blue)
+                                    if SimEngine.hasSim(p.id) {
+                                        AurixPill(text: "Interactive Sim", tint: c.green)
+                                    }
+                                    if !p.pins.isEmpty {
+                                        AurixPill(text: "\(p.pins.count) pins", tint: c.accent)
+                                    }
+                                }
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right").foregroundStyle(c.muted)
+                        }
+                    }
+                }
+                .buttonStyle(.plain)
+            }
         }
+    }
+
+    private func categoryChip(_ id: String, _ title: String) -> some View {
+        Button(title) { categoryFilter = id }
+            .font(.caption2.weight(.bold))
+            .padding(.horizontal, 10).padding(.vertical, 6)
+            .background(categoryFilter == id ? c.blue : c.surfaceElevated, in: Capsule())
+            .foregroundStyle(categoryFilter == id ? .white : c.soft)
     }
 }
 
+// MARK: - 6-Tab Part Studio (with Simulators, Dual-ESP32 3D, 2D Vector PNG, Dynamic Code Pins, Auto-Fix, AI Photo Review)
 public struct PartStudioView: View {
     @Environment(\.aurix) private var c
     public let store: AurixStore
     public let part: PartGuide
     public let onBack: () -> Void
 
-    @State private var selectedHotspotId: String?
-    @State private var testConnections: [String: String] = [:]
-    @State private var testOptions: [String: Bool] = [:]
+    @State private var studioTab = "wire"
+    @State private var dualEsp32 = false
+    @State private var showBreadboard = false
+    @State private var selectedMarker: String?
+    @State private var pendingTapSource: String?
+    @State private var connections: [String: String] = [:]
+    @State private var options: [String: Bool] = [:]
     @State private var selectedCodeIdx = 0
+    @State private var copied = false
+
+    @State private var wiringPhotoItem: PhotosPickerItem?
+    @State private var wiringReview: GeminiWiringReview?
+    @State private var wiringReviewError: String?
+    @State private var reviewingPhoto = false
 
     public init(store: AurixStore, part: PartGuide, onBack: @escaping () -> Void) {
         self.store = store
         self.part = part
         self.onBack = onBack
-        if let firstEx = part.wiring.first {
-            _testConnections = State(initialValue: firstEx.connections)
-            _testOptions = State(initialValue: firstEx.options ?? [:])
-        }
+    }
+
+    private func initDefaultsIfNeeded() {
+        guard connections.isEmpty, let first = part.wiring.first else { return }
+        connections = first.connections
+        options = first.options ?? [:]
+        selectedMarker = store.content.hotspots[part.id]?.first?.id
     }
 
     public var body: some View {
         let hotspots = store.content.hotspots[part.id] ?? []
-        let wiringResult = WiringChecker.check(part: part, connections: testConnections, options: testOptions, content: store.content)
-        let activeHotspot = hotspots.first(where: { $0.id == selectedHotspotId }) ?? hotspots.first
+        let checkResult = WiringChecker.check(part: part, connections: connections, options: options, content: store.content)
+        let errPins = Set(checkResult.findings.filter { $0.severity == .error }.compactMap { $0.pinId ?? $0.esp32Pin })
+        let warnPins = Set(checkResult.findings.filter { $0.severity == .warning }.compactMap { $0.pinId ?? $0.esp32Pin })
+        let guideMap = Dictionary(uniqueKeysWithValues: store.content.parts.map { ($0.id, $0) })
+        let mistakes = WiringAssistEngine.mistakeDemos(part: part, content: store.content)
 
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                Button {
-                    onBack()
-                } label: {
-                    Label("All Parts", systemImage: "chevron.left")
-                        .font(.subheadline.bold())
+        VStack(alignment: .leading, spacing: 12) {
+            AurixSceneKitView(
+                darkTheme: store.darkTheme,
+                singlePartId: part.id,
+                singleHotspots: hotspots,
+                singlePartPins: part.pins,
+                singlePartConnections: connections,
+                singlePartOptions: options,
+                singlePartWarnings: warnPins,
+                singlePartErrors: errPins,
+                benchPartGuides: guideMap,
+                selectedMarkerId: selectedMarker,
+                showBreadboard: showBreadboard,
+                showDualEsp32: dualEsp32,
+                pendingTapSource: pendingTapSource,
+                onSelectMarker: { selectedMarker = $0 },
+                onTapEsp32Pin: { ref in
+                    if dualEsp32 { pendingTapSource = (pendingTapSource == ref ? nil : ref) }
+                },
+                onTapPartPin: { _, pinId in
+                    if let src = pendingTapSource {
+                        connections[pinId] = src
+                        pendingTapSource = nil
+                    }
+                },
+                onEmptyTap: { pendingTapSource = nil; selectedMarker = nil }
+            )
+
+            if let hs = hotspots.first(where: { $0.id == selectedMarker }), !dualEsp32 {
+                AurixCard {
+                    Text(hs.label).font(.subheadline.weight(.bold)).foregroundStyle(c.accent)
+                    Text(hs.text).font(.caption).foregroundStyle(c.soft)
                 }
-                .buttonStyle(.bordered)
+            }
 
-                SectionHeading(part.name, subtitle: part.tagline)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    tabChip("about", "About")
+                    tabChip("wire", "Wire & Pins")
+                    if SimEngine.hasSim(part.id) { tabChip("sim", "Try It") }
+                    tabChip("code", "Code")
+                    tabChip("mistakes", "Mistakes")
+                    tabChip("tracks", "Tracks")
+                }
+            }
 
-                AurixSceneKitView(
-                    darkTheme: store.darkTheme,
-                    singlePartId: part.id,
-                    singleHotspots: hotspots,
-                    selectedMarkerId: selectedHotspotId,
-                    onSelectMarker: { id in selectedHotspotId = id }
-                )
-                .frame(height: 290)
-
-                if !hotspots.isEmpty {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 6) {
-                            ForEach(hotspots) { h in
-                                Button(h.label) {
-                                    hapticTap()
-                                    selectedHotspotId = h.id
-                                }
-                                .font(.caption.bold())
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 6)
-                                .background((selectedHotspotId ?? hotspots.first?.id) == h.id ? c.accent : c.paper2)
-                                .foregroundStyle((selectedHotspotId ?? hotspots.first?.id) == h.id ? .white : c.soft)
-                                .clipShape(Capsule())
+            switch studioTab {
+            case "about":
+                AurixCard {
+                    Text(part.what).font(.subheadline).foregroundStyle(c.soft)
+                    Text("Why use it: \(part.why)").font(.caption).foregroundStyle(c.muted)
+                    if !part.how.isEmpty {
+                        Divider()
+                        Text("Bench Setup Steps").font(.subheadline.weight(.bold))
+                        ForEach(Array(part.how.enumerated()), id: \.offset) { idx, step in
+                            Text("\(idx + 1). \(step)").font(.caption).foregroundStyle(c.soft)
+                        }
+                    }
+                    if !part.specs.isEmpty {
+                        Divider()
+                        ForEach(part.specs, id: \.label) { sp in
+                            HStack {
+                                Text(sp.label).font(.caption).foregroundStyle(c.muted)
+                                Spacer()
+                                Text(sp.value).font(.caption.weight(.bold))
                             }
                         }
                     }
-                    if let h = activeHotspot {
-                        AurixCard(accentBar: c.accent) {
-                            Text(h.label).font(.headline).foregroundStyle(c.fg)
-                            Text(h.text).font(.caption).foregroundStyle(c.soft)
+                    if !part.tryThis.isEmpty {
+                        Divider()
+                        Text("Try This Checklist").font(.subheadline.weight(.bold))
+                        ForEach(part.tryThis, id: \.title) { t in
+                            Text("• \(t.title): \(t.task)").font(.caption2).foregroundStyle(c.soft)
                         }
+                    }
+                }
+
+            case "wire":
+                AurixCard {
+                    HStack {
+                        Toggle("Dual 3D ESP32 Wiring", isOn: $dualEsp32).font(.caption.bold())
+                        if dualEsp32 {
+                            Toggle("Breadboard", isOn: $showBreadboard).font(.caption.bold())
+                        }
+                    }
+                    HStack {
+                        Text("Verdict").font(.subheadline.weight(.bold))
+                        Spacer()
+                        AurixPill(
+                            text: checkResult.verdict.rawValue.uppercased(),
+                            tint: checkResult.verdict == .errors ? c.red : (checkResult.verdict == .warnings ? c.yellow : c.green)
+                        )
+                    }
+                    ForEach(part.pins) { pin in
+                        HStack {
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(pin.label).font(.caption.weight(.bold))
+                                Text(pin.connectTo).font(.caption2).foregroundStyle(c.muted)
+                            }
+                            Spacer()
+                            Picker(pin.label, selection: Binding(
+                                get: { connections[pin.id] ?? "" },
+                                set: { connections[pin.id] = $0 }
+                            )) {
+                                Text("Unwired").tag("")
+                                ForEach(store.content.pinOptions) { opt in
+                                    Text(opt.label).tag(opt.ref)
+                                }
+                            }
+                            .pickerStyle(.menu)
+                        }
+                    }
+                    ForEach(part.wiringOptions) { opt in
+                        Toggle(opt.label, isOn: Binding(
+                            get: { options[opt.id] ?? (opt.default ?? false) },
+                            set: { options[opt.id] = $0 }
+                        ))
+                        .font(.caption)
+                    }
+                    ForEach(checkResult.findings) { f in
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(f.title).font(.caption.weight(.bold))
+                                .foregroundStyle(f.severity == .error ? c.red : (f.severity == .warning ? c.yellow : c.blue))
+                            Text(f.detail).font(.caption2).foregroundStyle(c.soft)
+                            if let fix = WiringAssistEngine.suggestFix(part: part, connections: connections, options: options, finding: f, content: store.content) {
+                                Button(fix.label) {
+                                    connections = fix.connections
+                                    options = fix.options
+                                }
+                                .font(.caption2.bold())
+                                .buttonStyle(.borderedProminent)
+                            }
+                        }
+                        .padding(8)
+                        .background(c.surfaceElevated, in: RoundedRectangle(cornerRadius: 8))
                     }
                 }
 
                 AurixCard {
-                    Text("What & Why").font(.headline).foregroundStyle(c.fg)
-                    Text(part.what).font(.caption).foregroundStyle(c.soft)
-                    Text(part.why).font(.caption).foregroundStyle(c.muted)
+                    PartWiringDiagram2DView(part: part, connections: connections, pinStatus: checkResult.pinStatus, options: options)
                 }
 
-                if !part.specs.isEmpty {
-                    AurixCard {
-                        Text("Electrical Specs").font(.headline).foregroundStyle(c.fg)
-                        ForEach(Array(part.specs.enumerated()), id: \.offset) { _, s in
-                            HStack {
-                                Text(s.label).font(.caption).foregroundStyle(c.muted)
-                                Spacer()
-                                Text(s.value).font(.system(size: 12, weight: .semibold, design: .monospaced)).foregroundStyle(c.fg)
-                            }
+                AurixCard {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("AI Photo Wiring Review").font(.subheadline.weight(.bold))
+                            Text("Upload your breadboard photo to verify 5V vs 3.3V & GND").font(.caption2).foregroundStyle(c.muted)
                         }
+                        Spacer()
+                        PhotosPicker(selection: $wiringPhotoItem, matching: .images) {
+                            Label(reviewingPhoto ? "Checking..." : "Check Photo", systemImage: "photo.badge.checkmark")
+                                .font(.caption.weight(.bold))
+                        }
+                        .buttonStyle(.bordered)
+                    }
+                    if let wr = wiringReview {
+                        Text("Verdict: \(wr.verdict) — \(wr.summary)").font(.caption.bold()).foregroundStyle(c.accent)
+                        ForEach(wr.issues, id: \.self) { iss in Text("• \(iss)").font(.caption2).foregroundStyle(c.red) }
+                        ForEach(wr.okPoints, id: \.self) { ok in Text("✓ \(ok)").font(.caption2).foregroundStyle(c.green) }
+                    }
+                    if let wiringReviewError {
+                        Text(wiringReviewError).font(.caption2).foregroundStyle(c.yellow)
                     }
                 }
 
-                if !part.pins.isEmpty {
-                    AurixCard(accentBar: verdictColor(wiringResult.verdict)) {
-                        HStack {
-                            Text("Interactive Pinout & Safety Check").font(.headline).foregroundStyle(c.fg)
-                            Spacer()
-                            AurixBadge(wiringResult.verdict.rawValue.uppercased(), tone: verdictTone(wiringResult.verdict))
-                        }
+            case "sim":
+                PartSimulatorView(partId: part.id)
 
-                        if let firstEx = part.wiring.first {
-                            Button("Load Recommended Wiring") {
-                                testConnections = firstEx.connections
-                                testOptions = firstEx.options ?? [:]
-                            }
-                            .buttonStyle(.bordered)
-                        }
-
-                        ForEach(part.pins) { pin in
-                            VStack(alignment: .leading, spacing: 4) {
-                                HStack {
-                                    Text("\(pin.label) (\(pin.role))").font(.caption.bold()).foregroundStyle(c.fg)
-                                    Spacer()
-                                    if pin.role != "none" && pin.role != "contact" {
-                                        Picker(pin.label, selection: Binding(
-                                            get: { testConnections[pin.id] ?? "" },
-                                            set: { newVal in
-                                                if newVal.isEmpty { testConnections.removeValue(forKey: pin.id) }
-                                                else { testConnections[pin.id] = newVal }
-                                            }
-                                        )) {
-                                            Text("Unwired").tag("")
-                                            ForEach(store.content.pinOptions) { opt in
-                                                Text(opt.label).tag(opt.ref)
-                                            }
-                                        }
-                                        .pickerStyle(.menu)
-                                    }
-                                }
-                                Text(pin.does).font(.caption2).foregroundStyle(c.muted)
-                            }
-                            .padding(.vertical, 2)
-                        }
-
-                        ForEach(part.wiringOptions) { opt in
-                            Toggle(opt.label, isOn: Binding(
-                                get: { testOptions[opt.id] ?? (opt.default ?? false) },
-                                set: { testOptions[opt.id] = $0 }
-                            ))
-                            .font(.caption)
-                        }
-
-                        ForEach(wiringResult.findings) { f in
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(f.title).font(.caption.bold())
-                                    .foregroundStyle(f.severity == .error ? c.redText : (f.severity == .warning ? c.yellowText : c.blueText))
-                                Text(f.detail).font(.caption2).foregroundStyle(c.soft)
-                                if let fix = f.fix {
-                                    Text("Fix: \(fix)").font(.caption2.bold()).foregroundStyle(c.greenText)
-                                }
-                            }
-                            .padding(.top, 4)
-                        }
-                    }
-                }
-
-                if !part.code.isEmpty {
-                    let safeIdx = min(selectedCodeIdx, part.code.count - 1)
-                    let sample = part.code[safeIdx]
+            case "code":
+                let exConnections = part.wiring.first?.connections ?? [:]
+                let safeIdx = min(selectedCodeIdx, max(0, part.code.count - 1))
+                if let sample = part.code[safe: safeIdx] {
+                    let adapted = CodePinEngine.codeForWiring(code: sample.code, example: exConnections, mine: connections)
                     AurixCard {
-                        HStack {
-                            Text("Starter Code").font(.headline).foregroundStyle(c.fg)
-                            Spacer()
-                            ShareLink(item: sample.code) {
-                                Label("Share", systemImage: "square.and.arrow.up")
-                                    .font(.caption.bold())
-                            }
-                        }
                         if part.code.count > 1 {
-                            Picker("Sample", selection: $selectedCodeIdx) {
-                                ForEach(Array(part.code.enumerated()), id: \.offset) { idx, cItem in
-                                    Text(cItem.title).tag(idx)
+                            Picker("Example", selection: $selectedCodeIdx) {
+                                ForEach(Array(part.code.enumerated()), id: \.offset) { idx, item in
+                                    Text(item.title).tag(idx)
                                 }
                             }
                             .pickerStyle(.segmented)
                         }
-                        Text(sample.code)
-                            .font(.system(size: 11, design: .monospaced))
-                            .foregroundStyle(c.greenText)
-                            .padding(10)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(c.paper)
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
-                    }
-                }
-
-                if !part.safety.isEmpty || !part.mistakes.isEmpty {
-                    AurixCard(accentBar: c.red) {
-                        Text("Safety & Common Mistakes").font(.headline).foregroundStyle(c.redText)
-                        ForEach(part.safety, id: \.self) { s in
-                            Text("• \(s)").font(.caption).foregroundStyle(c.soft)
-                        }
-                        ForEach(Array(part.mistakes.enumerated()), id: \.offset) { _, m in
+                        HStack {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("Mistake: \(m.mistake)").font(.caption.bold()).foregroundStyle(c.yellowText)
-                                Text("Fix: \(m.fix)").font(.caption2).foregroundStyle(c.soft)
+                                Text(sample.filename).font(.caption.bold()).foregroundStyle(c.accent)
+                                if !sample.libraries.isEmpty {
+                                    Text("Libraries: \(sample.libraries.joined(separator: ", "))").font(.caption2).foregroundStyle(c.muted)
+                                }
                             }
-                            .padding(.top, 4)
+                            Spacer()
+                            Button(copied ? "Copied" : "Copy") {
+                                UIPasteboard.general.string = adapted.code
+                                copied = true
+                            }
+                            .buttonStyle(.borderedProminent)
+                        }
+                        if !adapted.changed.isEmpty {
+                            Text("Auto-remapped pins: " + adapted.changed.map { "\($0.name): \($0.from)->\($0.to)" }.joined(separator: ", "))
+                                .font(.caption2.bold()).foregroundStyle(c.green)
+                        }
+                        if !adapted.unwired.isEmpty {
+                            Text("Still keeping guide default for: \(adapted.unwired.joined(separator: ", "))")
+                                .font(.caption2).foregroundStyle(c.yellow)
+                        }
+                        ScrollView(.horizontal, showsIndicators: true) {
+                            Text(adapted.code)
+                                .font(.system(.caption2, design: .monospaced))
+                                .padding(10)
+                        }
+                        .background(c.surfaceElevated, in: RoundedRectangle(cornerRadius: 10))
+                        ForEach(sample.explain, id: \.self) { exLine in
+                            Text("• \(exLine)").font(.caption2).foregroundStyle(c.muted)
                         }
                     }
                 }
+
+            case "mistakes":
+                AurixCard {
+                    Text("Common Pitfalls").font(.headline)
+                    ForEach(part.mistakes, id: \.mistake) { m in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Mistake: \(m.mistake)").font(.caption.weight(.bold)).foregroundStyle(c.red)
+                            Text("Fix: \(m.fix)").font(.caption2).foregroundStyle(c.green)
+                        }
+                    }
+                    if !mistakes.isEmpty {
+                        Divider()
+                        Text("Try Interactive Mistakes on 3D Model").font(.subheadline.weight(.bold))
+                        ForEach(mistakes) { demo in
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(demo.title).font(.caption.weight(.bold)).foregroundStyle(c.yellow)
+                                Text(demo.why).font(.caption2).foregroundStyle(c.soft)
+                                HStack {
+                                    Button("Load mistake") {
+                                        connections = demo.connections
+                                        options = demo.options
+                                        dualEsp32 = true
+                                        studioTab = "wire"
+                                    }
+                                    .font(.caption2.bold()).buttonStyle(.bordered)
+                                    Button("Reset clean") {
+                                        if let base = part.wiring.first {
+                                            connections = base.connections
+                                            options = base.options ?? [:]
+                                        }
+                                    }
+                                    .font(.caption2.bold()).buttonStyle(.bordered)
+                                }
+                            }
+                            .padding(8)
+                            .background(c.surfaceElevated, in: RoundedRectangle(cornerRadius: 8))
+                        }
+                    }
+                }
+
+            case "tracks":
+                AurixCard {
+                    Text("Used in Tracks").font(.headline)
+                    if part.usedIn.isEmpty {
+                        Text("Included in foundation kit and general utilities.").font(.caption).foregroundStyle(c.muted)
+                    } else {
+                        ForEach(part.usedIn, id: \.trackId) { u in
+                            let tr = store.content.tracks.first { $0.id == u.trackId }
+                            VStack(alignment: .leading, spacing: 3) {
+                                HStack {
+                                    Text("Track \(u.trackId): \(tr?.name ?? "")").font(.caption.weight(.bold))
+                                    Spacer()
+                                    if let plan = store.content.pinPlans.first(where: { $0.trackId == u.trackId })?.parts.first(where: { $0.partId == part.id }) {
+                                        Button("Load Track Pin Plan") {
+                                            connections = plan.connections
+                                            options = plan.options ?? [:]
+                                            dualEsp32 = true
+                                            studioTab = "wire"
+                                        }
+                                        .font(.caption2.bold())
+                                    }
+                                }
+                                Text(u.role).font(.caption2).foregroundStyle(c.soft)
+                            }
+                            .padding(8)
+                            .background(c.surfaceElevated, in: RoundedRectangle(cornerRadius: 8))
+                        }
+                    }
+                }
+
+            default:
+                EmptyView()
             }
-            .padding(16)
+        }
+        .onAppear { initDefaultsIfNeeded() }
+        .onChange(of: wiringPhotoItem) { _, item in
+            guard let item else { return }
+            Task {
+                reviewingPhoto = true
+                wiringReviewError = nil
+                if let data = try? await item.loadTransferable(type: Data.self) {
+                    do {
+                        wiringReview = try await GeminiVisionService.reviewWiringPhoto(
+                            imageData: data, apiKey: store.geminiApiKey, part: part, connections: connections
+                        )
+                    } catch {
+                        wiringReviewError = error.localizedDescription
+                    }
+                }
+                reviewingPhoto = false
+            }
         }
     }
 
-    private func verdictColor(_ v: WiringVerdict) -> Color {
-        switch v {
-        case .ok: c.green
-        case .warnings: c.yellow
-        case .errors: c.red
-        case .incomplete: c.accent
-        }
-    }
-
-    private func verdictTone(_ v: WiringVerdict) -> BadgeTone {
-        switch v {
-        case .ok: .green
-        case .warnings: .yellow
-        case .errors: .red
-        case .incomplete: .blue
-        }
+    private func tabChip(_ id: String, _ title: String) -> some View {
+        Button(title) { studioTab = id }
+            .font(.caption.weight(.bold))
+            .padding(.horizontal, 12).padding(.vertical, 7)
+            .foregroundStyle(studioTab == id ? .white : c.soft)
+            .background(studioTab == id ? c.blue : c.surfaceElevated, in: Capsule())
+            .buttonStyle(.plain)
     }
 }
 
+// MARK: - Full Multi-Part 3D System Bench (with Breadboard Rails, Divider Options, Undo, Tap-to-Wire, 2D PNG, Blueprints, Serial)
 public struct SystemBenchView: View {
     @Environment(\.aurix) private var c
     public let store: AurixStore
 
-    @State private var parts: [SystemPartInstance] = []
-    @State private var env = SystemEnvironment(wifiOn: true, powerSource: .usb5v)
-    @State private var selectedInstanceId: String?
-    @State private var addPartId = "hcsr04"
-    @State private var snapshotName = ""
-    @State private var initialized = false
+    @State private var benchParts: [SystemPartInstance] = []
+    @State private var env = SystemEnvironment()
+    @State private var selectedMarker: String?
+    @State private var showBreadboard = true
+    @State private var benchTab = "modules"
+    @State private var pendingTapSource: String?
+    @State private var undoParts: [SystemPartInstance]?
+    @State private var undoMessage: String?
+    @State private var blueprintInput = ""
+    @State private var statusBanner: String?
 
     public init(store: AurixStore) {
         self.store = store
     }
 
+    private func ensureSeeded() {
+        if benchParts.isEmpty {
+            benchParts = SystemBenchEngine.createTrackPreset(trackId: 1, content: store.content)
+        }
+    }
+
+    private func saveUndoState(_ msg: String) {
+        undoParts = benchParts
+        undoMessage = msg
+    }
+
     public var body: some View {
-        let result = SystemBenchEngine.analyze(parts: parts, env: env, content: store.content)
-        let bom = SystemBenchEngine.estimateBom(parts: parts, result: result, env: env, content: store.content)
+        let result = SystemBenchEngine.analyze(parts: benchParts, env: env, content: store.content)
+        let bom = SystemBenchEngine.estimateBom(parts: benchParts, result: result, env: env, content: store.content)
+        let dividers = DividerSpecEngine.activeDividers(for: benchParts)
+        let guideMap = Dictionary(uniqueKeysWithValues: store.content.parts.map { ($0.id, $0) })
 
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                SectionHeading("3D Multi-Part System Bench", subtitle: "Connect real hardware modules around ESP32, detect pin conflicts, and verify GPIO usability in 3D.")
-
-                AurixSceneKitView(
-                    darkTheme: store.darkTheme,
-                    benchParts: parts,
-                    benchResult: result,
-                    selectedMarkerId: selectedInstanceId,
-                    onSelectMarker: { id in selectedInstanceId = id }
-                )
-                .frame(height: 310)
-
-                AurixCard(accentBar: benchBarColor(result.verdict)) {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("System Verdict: \(result.verdict.rawValue.uppercased())")
-                                .font(.headline)
-                                .foregroundStyle(c.fg)
-                            Text("GPIO used: \(result.usedGpios.count)/\(result.usableGpioCount) • USB: \(result.power.esp32Ma + result.power.fiveVoltMa + result.power.threeThreeVoltMa)/\(result.power.usbLimitMa) mA")
-                                .font(.caption)
-                                .foregroundStyle(c.muted)
-                        }
-                        Spacer()
-                        AurixBadge(result.verdict.rawValue.uppercased(), tone: benchTone(result.verdict))
+        VStack(alignment: .leading, spacing: 12) {
+            AurixSceneKitView(
+                darkTheme: store.darkTheme,
+                benchParts: benchParts,
+                benchResult: result,
+                benchPartGuides: guideMap,
+                selectedMarkerId: selectedMarker,
+                showBreadboard: showBreadboard,
+                pendingTapSource: pendingTapSource,
+                onToggleBreadboard: { showBreadboard.toggle() },
+                onSelectMarker: { selectedMarker = $0 },
+                onTapEsp32Pin: { ref in
+                    pendingTapSource = (pendingTapSource == ref ? nil : ref)
+                },
+                onTapPartPin: { instId, pinId in
+                    if let src = pendingTapSource,
+                       let idx = benchParts.firstIndex(where: { $0.id == instId }) {
+                        benchParts[idx].connections[pinId] = src
+                        pendingTapSource = nil
+                    } else {
+                        selectedMarker = instId
                     }
-
-                    HStack {
-                        Toggle("Wi-Fi active (blocks ADC2)", isOn: $env.wifiOn)
-                            .font(.caption)
-                    }
-                    Picker("Power Supply", selection: $env.powerSource) {
-                        Text("USB 5V (500 mA)").tag(BenchPowerSource.usb5v)
-                        Text("External 5V Buck").tag(BenchPowerSource.external5v)
-                    }
-                    .pickerStyle(.segmented)
-
-                    HStack(spacing: 8) {
-                        Button("Auto-Route Safe") {
-                            hapticTap()
-                            parts = SystemBenchEngine.autoRoute(parts: parts, env: env, content: store.content)
-                        }
-                        .buttonStyle(.borderedProminent)
-                        Button("Clear") {
-                            hapticTap()
-                            parts = []
-                            selectedInstanceId = nil
-                        }
-                        .buttonStyle(.bordered)
-                    }
-                    .padding(.top, 4)
+                },
+                onEmptyTap: {
+                    pendingTapSource = nil
+                    selectedMarker = nil
                 }
+            )
 
+            if let undoMessage, let undoParts {
+                HStack {
+                    Text(undoMessage).font(.caption.weight(.semibold))
+                    Spacer()
+                    Button("Undo") {
+                        benchParts = undoParts
+                        self.undoMessage = nil
+                        self.undoParts = nil
+                    }
+                    .font(.caption.bold())
+                }
+                .padding(10)
+                .background(c.blue.opacity(0.18), in: RoundedRectangle(cornerRadius: 10))
+            }
+
+            if let statusBanner {
+                Text(statusBanner).font(.caption.weight(.semibold)).foregroundStyle(c.accent)
+            }
+
+            AurixCard {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
-                        ForEach(store.content.pinPlans) { plan in
-                            Button("Track \(plan.trackId)") {
-                                hapticTap()
-                                parts = SystemBenchEngine.createTrackPreset(trackId: plan.trackId, content: store.content)
-                                selectedInstanceId = parts.first?.id
-                            }
-                            .font(.caption.bold())
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .background(c.paper2)
-                            .foregroundStyle(c.blueText)
-                            .clipShape(Capsule())
-                            .overlay(Capsule().stroke(c.line, lineWidth: 1))
-                        }
-                    }
-                }
-
-                AurixCard {
-                    Text("Add Component to Bench").font(.headline).foregroundStyle(c.fg)
-                    HStack {
-                        Picker("Part", selection: $addPartId) {
-                            ForEach(SystemBenchEngine.benchPartIds, id: \.self) { pid in
-                                Text(store.content.partNames[pid] ?? pid).tag(pid)
-                            }
-                        }
-                        .pickerStyle(.menu)
-                        Spacer()
-                        Button("Add Part") {
-                            hapticTap()
-                            let inst = SystemBenchEngine.createBlankInstance(partId: addPartId, existing: parts, content: store.content)
-                            parts.append(inst)
-                            selectedInstanceId = inst.id
+                        Button("4-Part Starter") {
+                            saveUndoState("Loaded 4-part starter preset")
+                            let ids = ["hcsr04", "oled", "buzzer", "sg90"]
+                            benchParts = ids.map { SystemBenchEngine.createBlankInstance(partId: $0, existing: [], content: store.content) }
+                            benchParts = SystemBenchEngine.autoRoute(parts: benchParts, env: env, content: store.content)
                         }
                         .buttonStyle(.borderedProminent)
-                    }
-                }
-
-                ForEach(parts) { inst in
-                    let guide = store.content.parts.first(where: { $0.id == inst.partId })
-                    let partVerdict = result.partResults[inst.id]?.verdict ?? .incomplete
-                    AurixCard(accentBar: selectedInstanceId == inst.id ? c.accent : benchBarColor(partVerdict)) {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(inst.label).font(.headline).foregroundStyle(c.fg)
-                                Text(guide?.name ?? inst.partId).font(.caption2).foregroundStyle(c.muted)
-                            }
-                            Spacer()
-                            AurixBadge(partVerdict.rawValue.uppercased(), tone: benchTone(partVerdict))
-                            Button(role: .destructive) {
-                                parts.removeAll { $0.id == inst.id }
-                            } label: {
-                                Image(systemName: "trash")
+                        ForEach(store.content.tracks) { tr in
+                            Button("Track \(tr.id)") {
+                                saveUndoState("Loaded Track \(tr.id)")
+                                benchParts = SystemBenchEngine.createTrackPreset(trackId: tr.id, content: store.content)
                             }
                             .buttonStyle(.bordered)
                         }
+                        Button("Auto-Route Pins") {
+                            saveUndoState("Auto-routed pins")
+                            benchParts = SystemBenchEngine.autoRoute(parts: benchParts, env: env, content: store.content)
+                        }
+                        .buttonStyle(.bordered)
+                        Button("Clear") {
+                            saveUndoState("Cleared bench")
+                            benchParts = []
+                        }
+                        .buttonStyle(.bordered).tint(.red)
+                    }
+                    .font(.caption2.weight(.bold))
+                }
 
-                        if let pins = guide?.pins.filter({ $0.role != "none" && $0.role != "contact" }) {
-                            ForEach(pins) { pin in
+                HStack {
+                    Toggle("Wi-Fi On (locks ADC2)", isOn: $env.wifiOn).font(.caption)
+                    Spacer()
+                    Picker("Power", selection: $env.powerSource) {
+                        Text("USB 5V").tag(BenchPowerSource.usb5v)
+                        Text("External 5V").tag(BenchPowerSource.external5v)
+                    }
+                    .pickerStyle(.menu)
+                }
+            }
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    benchTabChip("modules", "Modules (\(benchParts.count))")
+                    benchTabChip("checks", "Checks (\(result.findings.count)) & BOM")
+                    benchTabChip("diagram", "2D Schematic")
+                    benchTabChip("serial", "Serial Monitor")
+                    benchTabChip("saves", "Snapshots & Blueprints")
+                }
+            }
+
+            switch benchTab {
+            case "modules":
+                AurixCard {
+                    HStack {
+                        Menu("+ Add Part to Bench") {
+                            ForEach(store.content.parts.filter { $0.id != "esp32" && !$0.pins.isEmpty }) { p in
+                                Button(p.name) {
+                                    let inst = SystemBenchEngine.createBlankInstance(partId: p.id, existing: benchParts, content: store.content)
+                                    benchParts.append(inst)
+                                    selectedMarker = inst.id
+                                }
+                            }
+                        }
+                        .buttonStyle(.borderedProminent)
+                        Spacer()
+                        AurixPill(text: result.verdict.rawValue.uppercased(), tint: result.verdict == .errors ? c.red : c.green)
+                    }
+                }
+
+                ForEach($benchParts) { $inst in
+                    if let guide = guideMap[inst.partId] {
+                        AurixCard {
+                            HStack {
+                                Button(inst.label) { selectedMarker = inst.id }
+                                    .font(.headline).foregroundStyle(selectedMarker == inst.id ? c.accent : c.text)
+                                Spacer()
+                                Button("Remove") {
+                                    saveUndoState("Removed \(inst.label)")
+                                    benchParts.removeAll { $0.id == inst.id }
+                                }
+                                .font(.caption2.bold()).foregroundStyle(c.red)
+                            }
+                            ForEach(guide.pins) { pin in
                                 HStack {
-                                    Text(pin.label).font(.caption.bold()).foregroundStyle(c.soft)
+                                    Text(pin.label).font(.caption.weight(.bold))
                                     Spacer()
                                     Picker(pin.label, selection: Binding(
                                         get: { inst.connections[pin.id] ?? "" },
-                                        set: { newVal in
-                                            guard let idx = parts.firstIndex(where: { $0.id == inst.id }) else { return }
-                                            if newVal.isEmpty { parts[idx].connections.removeValue(forKey: pin.id) }
-                                            else { parts[idx].connections[pin.id] = newVal }
-                                        }
+                                        set: { inst.connections[pin.id] = $0 }
                                     )) {
                                         Text("Unwired").tag("")
-                                        ForEach(store.content.pinOptions) { opt in
-                                            Text(opt.label).tag(opt.ref)
-                                        }
+                                        ForEach(store.content.pinOptions) { opt in Text(opt.label).tag(opt.ref) }
                                     }
                                     .pickerStyle(.menu)
                                 }
                             }
-                        }
-
-                        if let opts = guide?.wiringOptions, !opts.isEmpty {
-                            ForEach(opts) { opt in
+                            ForEach(guide.wiringOptions) { opt in
                                 Toggle(opt.label, isOn: Binding(
                                     get: { inst.options[opt.id] ?? (opt.default ?? false) },
-                                    set: { newVal in
-                                        guard let idx = parts.firstIndex(where: { $0.id == inst.id }) else { return }
-                                        parts[idx].options[opt.id] = newVal
-                                    }
+                                    set: { inst.options[opt.id] = $0 }
                                 ))
                                 .font(.caption2)
                             }
@@ -550,427 +710,112 @@ public struct SystemBenchView: View {
                     }
                 }
 
-                if !result.findings.isEmpty {
-                    AurixCard(accentBar: c.red) {
-                        Text("Diagnostics & Conflicts (\(result.findings.count))").font(.headline).foregroundStyle(c.fg)
-                        ForEach(result.findings) { f in
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(f.title).font(.caption.bold())
-                                    .foregroundStyle(f.severity == .error ? c.redText : (f.severity == .warning ? c.yellowText : c.blueText))
-                                Text(f.detail).font(.caption2).foregroundStyle(c.soft)
-                                if let fix = f.fix {
-                                    Text("Fix: \(fix)").font(.caption2.bold()).foregroundStyle(c.greenText)
+            case "checks":
+                AurixCard {
+                    Text("Hardware BOM & Safety Findings").font(.headline)
+                    Text("Jumpers: \(bom.totalJumperWires) wires • Dividers built: \(dividers.count) • Breadboard rails needed: \(bom.needsBreadboardRails ? "Yes" : "No")")
+                        .font(.caption).foregroundStyle(c.accent)
+                    if result.findings.isEmpty {
+                        Text("No electrical or pin conflicts detected!").font(.caption).foregroundStyle(c.green)
+                    }
+                    ForEach(result.findings) { f in
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack {
+                                Text(f.title).font(.caption.weight(.bold))
+                                    .foregroundStyle(f.severity == .error ? c.red : (f.severity == .warning ? c.yellow : c.blue))
+                                Spacer()
+                                if let fid = f.instanceId, benchParts.contains(where: { $0.id == fid }) {
+                                    Button("Inspect in 3D") { selectedMarker = fid }
+                                        .font(.caption2.bold())
                                 }
                             }
-                            .padding(.vertical, 3)
+                            Text(f.detail).font(.caption2).foregroundStyle(c.soft)
                         }
+                        .padding(8)
+                        .background(c.surfaceElevated, in: RoundedRectangle(cornerRadius: 8))
                     }
                 }
 
+            case "diagram":
                 AurixCard {
-                    HStack {
-                        Text("Hardware BOM & Wire Estimate").font(.headline).foregroundStyle(c.fg)
-                        Spacer()
-                        AurixBadge("\(bom.totalJumperWires) jumpers", tone: .blue)
-                    }
-                    ForEach(Array(bom.modules.enumerated()), id: \.offset) { _, m in
-                        Text("• \(m.count)x \(m.label)").font(.caption).foregroundStyle(c.soft)
-                    }
-                    Text("Signals: \(bom.signalWires) • Power/GND: \(bom.powerGroundWires)").font(.caption2).foregroundStyle(c.muted)
-                    ForEach(Array(bom.resistorPairs.enumerated()), id: \.offset) { _, r in
-                        Text("Divider (\(r.0)): \(r.1)").font(.caption2.bold()).foregroundStyle(c.yellowText)
-                    }
-                    if bom.needsExternal5vSupply {
-                        Text("External 5V regulator recommended (high 5V load or USB overload).").font(.caption2.bold()).foregroundStyle(c.redText)
-                    }
+                    SystemDiagram2DView(parts: benchParts, result: result)
                 }
 
-                AurixCard {
-                    HStack {
-                        Text("Conflict-Free ESP32 Sketch").font(.headline).foregroundStyle(c.fg)
-                        Spacer()
-                        ShareLink(item: result.starterCode) {
-                            Label("Export .ino", systemImage: "square.and.arrow.up")
-                                .font(.caption.bold())
-                        }
-                    }
-                    Text(result.starterCode)
-                        .font(.system(size: 11, design: .monospaced))
-                        .foregroundStyle(c.greenText)
-                        .padding(10)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(c.paper)
-                        .clipShape(RoundedRectangle(cornerRadius: 8))
-                }
+            case "serial":
+                BleTcpSerialView()
 
+            case "saves":
                 AurixCard {
-                    Text("Offline Bench Snapshots").font(.headline).foregroundStyle(c.fg)
+                    Text("Snapshots & Portable Blueprints").font(.headline)
                     HStack {
-                        TextField("Snapshot name", text: $snapshotName).textFieldStyle(.roundedBorder)
-                        Button("Save") {
-                            store.saveBenchSnapshot(name: snapshotName, parts: parts, env: env)
-                            snapshotName = ""
+                        Button("Save Local Snapshot") {
+                            store.saveBenchSnapshot(name: "Bench (\(benchParts.count) parts)", parts: benchParts, env: env)
+                            statusBanner = "Saved snapshot locally."
                         }
                         .buttonStyle(.borderedProminent)
+                        Button("Copy Share Token") {
+                            let tok = BlueprintCodec.encodeToken(parts: benchParts, env: env)
+                            UIPasteboard.general.string = tok
+                            statusBanner = "Copied Base64URL blueprint token."
+                        }
+                        .buttonStyle(.bordered)
+                        Button("Copy JSON") {
+                            UIPasteboard.general.string = BlueprintCodec.exportPrettyJson(parts: benchParts, env: env)
+                            statusBanner = "Copied JSON blueprint."
+                        }
+                        .buttonStyle(.bordered)
                     }
+                    .font(.caption2.bold())
+
+                    TextField("Paste JSON or ?bp= blueprint token to load...", text: $blueprintInput)
+                        .textFieldStyle(.roundedBorder)
+                    Button("Load Pasted Blueprint") {
+                        if let decoded = BlueprintCodec.decode(blueprintInput) {
+                            saveUndoState("Loaded pasted blueprint")
+                            benchParts = decoded.parts
+                            env = decoded.env
+                            statusBanner = "Loaded \(decoded.parts.count) parts from blueprint."
+                        } else {
+                            statusBanner = "Invalid blueprint token or JSON."
+                        }
+                    }
+                    .buttonStyle(.bordered)
+
+                    Divider()
                     ForEach(store.snapshots) { snap in
                         HStack {
-                            Button("\(snap.name) (\(snap.parts.count) parts)") {
-                                parts = snap.parts
+                            Button(snap.name) {
+                                saveUndoState("Loaded \(snap.name)")
+                                benchParts = snap.parts
                                 env = snap.env
                             }
-                            .font(.caption.bold())
+                            .font(.caption.weight(.bold))
                             Spacer()
-                            Button(role: .destructive) {
-                                store.deleteBenchSnapshot(snap.id)
-                            } label: {
-                                Image(systemName: "trash")
-                            }
+                            Button("Delete") { store.deleteBenchSnapshot(snap.id) }
+                                .font(.caption2).foregroundStyle(c.red)
                         }
                     }
                 }
-            }
-            .padding(16)
-        }
-        .onAppear {
-            if !initialized {
-                initialized = true
-                if parts.isEmpty {
-                    parts = SystemBenchEngine.createTrackPreset(trackId: 1, content: store.content)
-                    selectedInstanceId = parts.first?.id
-                }
+
+            default:
+                EmptyView()
             }
         }
+        .onAppear { ensureSeeded() }
     }
 
-    private func benchBarColor(_ v: WiringVerdict) -> Color {
-        switch v {
-        case .ok: c.green
-        case .warnings: c.yellow
-        case .errors: c.red
-        case .incomplete: c.accent
-        }
-    }
-
-    private func benchTone(_ v: WiringVerdict) -> BadgeTone {
-        switch v {
-        case .ok: .green
-        case .warnings: .yellow
-        case .errors: .red
-        case .incomplete: .blue
-        }
+    private func benchTabChip(_ id: String, _ title: String) -> some View {
+        Button(title) { benchTab = id }
+            .font(.caption.weight(.bold))
+            .padding(.horizontal, 12).padding(.vertical, 7)
+            .foregroundStyle(benchTab == id ? .white : c.soft)
+            .background(benchTab == id ? c.blue : c.surfaceElevated, in: Capsule())
+            .buttonStyle(.plain)
     }
 }
 
-public struct ResistorAndDividerView: View {
-    @Environment(\.aurix) private var c
-    @State private var fiveBand = false
-    @State private var b1 = "brown"
-    @State private var b2 = "black"
-    @State private var b3 = "black"
-    @State private var mult = "red"
-    @State private var tol = "gold"
-
-    @State private var vin = 5.0
-    @State private var r1Ohms = 1000.0
-    @State private var r2Ohms = 2000.0
-
-    public init() {}
-
-    public var body: some View {
-        let decoded = ResistorEngine.decode(band1: b1, band2: b2, band3: fiveBand ? b3 : nil, multiplier: mult, tolerance: tol)
-        let div = ResistorEngine.computeDivider(vin: vin, r1Ohms: r1Ohms, r2Ohms: r2Ohms)
-
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                SectionHeading("Resistor & 5V -> 3.3V Divider", subtitle: "Decode axial bands and protect 3.3 V ESP32 GPIO inputs.")
-
-                AurixCard(accentBar: c.accent) {
-                    Text("\(decoded.formatted)  (\(decoded.tolerance))")
-                        .font(.system(size: 24, weight: .bold, design: .monospaced))
-                        .foregroundStyle(c.fg)
-                    HStack(spacing: 8) {
-                        bandRect(b1)
-                        bandRect(b2)
-                        if fiveBand { bandRect(b3) }
-                        bandRect(mult)
-                        Spacer().frame(width: 10)
-                        bandRect(tol)
-                    }
-                    .padding(10)
-                    .frame(maxWidth: .infinity)
-                    .background(Color(red: 0.85, green: 0.74, blue: 0.56))
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
-
-                    Toggle("5-Band Precision Resistor", isOn: $fiveBand).font(.caption)
-
-                    bandPicker("Band 1", selection: $b1, items: ResistorEngine.bands.filter { $0.digit != nil })
-                    bandPicker("Band 2", selection: $b2, items: ResistorEngine.bands.filter { $0.digit != nil })
-                    if fiveBand {
-                        bandPicker("Band 3", selection: $b3, items: ResistorEngine.bands.filter { $0.digit != nil })
-                    }
-                    bandPicker("Multiplier", selection: $mult, items: ResistorEngine.bands.filter { $0.multiplier != nil })
-                    bandPicker("Tolerance", selection: $tol, items: ResistorEngine.bands.filter { $0.tolerance != nil })
-                }
-
-                AurixCard(accentBar: div.safeForEsp32 ? c.green : c.red) {
-                    HStack {
-                        Text("Voltage Divider Safety").font(.headline).foregroundStyle(c.fg)
-                        Spacer()
-                        AurixBadge(div.safeForEsp32 ? "ESP32 SAFE (<=3.45V)" : "UNSAFE VOLTAGE", tone: div.safeForEsp32 ? .green : .red)
-                    }
-                    Text(String(format: "Vout = %.2f V  •  Current = %.2f mA", div.vout, div.currentMa))
-                        .font(.system(size: 18, weight: .bold, design: .monospaced))
-                        .foregroundStyle(div.safeForEsp32 ? c.greenText : c.redText)
-
-                    HStack(spacing: 8) {
-                        Button("1k + 2k (HC-SR04)") { r1Ohms = 1000; r2Ohms = 2000 }.buttonStyle(.bordered)
-                        Button("10k + 20k (MQ-2)") { r1Ohms = 10000; r2Ohms = 20000 }.buttonStyle(.bordered)
-                    }
-
-                    VStack(alignment: .leading) {
-                        Text(String(format: "Vin: %.1f V", vin)).font(.caption).foregroundStyle(c.muted)
-                        Slider(value: $vin, in: 3.3...12.0, step: 0.1)
-                        Text("R1 (Top): \(Int(r1Ohms)) Ohm").font(.caption).foregroundStyle(c.muted)
-                        Slider(value: $r1Ohms, in: 330...47000, step: 100)
-                        Text("R2 (Bottom): \(Int(r2Ohms)) Ohm").font(.caption).foregroundStyle(c.muted)
-                        Slider(value: $r2Ohms, in: 330...47000, step: 100)
-                    }
-                }
-            }
-            .padding(16)
-        }
-    }
-
-    private func bandPicker(_ title: String, selection: Binding<String>, items: [BandColorSpec]) -> some View {
-        HStack {
-            Text(title).font(.caption).foregroundStyle(c.muted)
-            Spacer()
-            Picker(title, selection: selection) {
-                ForEach(items) { b in Text(b.label).tag(b.id) }
-            }
-            .pickerStyle(.menu)
-        }
-    }
-
-    private func bandRect(_ id: String) -> some View {
-        RoundedRectangle(cornerRadius: 3)
-            .fill(bandSwiftColor(id))
-            .frame(width: 16, height: 34)
-            .overlay(RoundedRectangle(cornerRadius: 3).stroke(Color.black.opacity(0.25), lineWidth: 0.5))
-    }
-
-    private func bandSwiftColor(_ id: String) -> Color {
-        switch id {
-        case "black": .black
-        case "brown": .brown
-        case "red": .red
-        case "orange": .orange
-        case "yellow": .yellow
-        case "green": .green
-        case "blue": .blue
-        case "violet": .purple
-        case "grey": .gray
-        case "white": .white
-        case "gold": Color(red: 0.85, green: 0.68, blue: 0.2)
-        default: Color(white: 0.78)
-        }
+private extension Array {
+    subscript(safe index: Int) -> Element? {
+        indices.contains(index) ? self[index] : nil
     }
 }
-
-public struct GpioAtlasView: View {
-    @Environment(\.aurix) private var c
-    public let store: AurixStore
-    @State private var filter = "all"
-
-    public init(store: AurixStore) { self.store = store }
-
-    public var body: some View {
-        let items = store.content.gpioInfo.filter { g in
-            switch filter {
-            case "adc1": g.adc?.unit == 1
-            case "strap": g.strapping
-            case "input": g.inputOnly
-            case "flash": g.flash
-            default: true
-            }
-        }
-        ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                SectionHeading("ESP32-WROOM-32 GPIO Atlas", subtitle: "Every hardware pin with strapping, ADC1/ADC2 Wi-Fi rules, and SPI flash hazards.")
-                HStack(spacing: 6) {
-                    ForEach(["all", "adc1", "strap", "input", "flash"], id: \.self) { f in
-                        Button(f.uppercased()) { filter = f }
-                            .font(.caption.bold())
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .background(filter == f ? c.accent : c.paper2)
-                            .foregroundStyle(filter == f ? .white : c.soft)
-                            .clipShape(Capsule())
-                    }
-                }
-                ForEach(items) { g in
-                    AurixCard(accentBar: g.flash ? c.red : (g.strapping ? c.yellow : c.green)) {
-                        HStack {
-                            Text("GPIO \(g.gpio)").font(.system(size: 16, weight: .bold, design: .monospaced)).foregroundStyle(c.fg)
-                            Spacer()
-                            if g.flash { AurixBadge("FLASH DO NOT USE", tone: .red) }
-                            else if g.strapping { AurixBadge("Strapping", tone: .yellow) }
-                            else if g.adc?.unit == 1 { AurixBadge("ADC1 Wi-Fi Safe", tone: .green) }
-                            else if g.adc?.unit == 2 { AurixBadge("ADC2 Wi-Fi Blocked", tone: .yellow) }
-                            else if g.inputOnly { AurixBadge("Input Only", tone: .neutral) }
-                            else { AurixBadge("Safe GPIO", tone: .blue) }
-                        }
-                        Text(GpioEngine.describeRef("GPIO\(g.gpio)", content: store.content))
-                            .font(.caption).foregroundStyle(c.soft)
-                    }
-                }
-            }
-            .padding(16)
-        }
-    }
-}
-
-public struct BleTcpSerialView: View {
-    @Environment(\.aurix) private var c
-    @State private var service = BleTcpSerialService()
-    @State private var cmdInput = "AT"
-
-    public init() {}
-
-    public var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                SectionHeading("BLE NUS & Wi-Fi TCP Serial", subtitle: "Connect wirelessly to ESP32 telemetry over CoreBluetooth Nordic UART, Wi-Fi TCP, or local loopback.")
-
-                AurixCard(accentBar: service.connectedLabel != nil ? c.green : c.accent) {
-                    Picker("Mode", selection: $service.mode) {
-                        Text("Loopback").tag("loopback")
-                        Text("Wi-Fi TCP").tag("tcp")
-                        Text("BLE UART").tag("ble")
-                    }
-                    .pickerStyle(.segmented)
-
-                    if let connected = service.connectedLabel {
-                        HStack {
-                            AurixBadge("Connected: \(connected)", tone: .green)
-                            Spacer()
-                            Button("Disconnect") { service.disconnect() }.buttonStyle(.bordered)
-                        }
-                    }
-
-                    if service.mode == "tcp" {
-                        HStack {
-                            TextField("Host IP", text: $service.tcpHost).textFieldStyle(.roundedBorder)
-                            TextField("Port", text: $service.tcpPort).textFieldStyle(.roundedBorder).frame(width: 72)
-                            Button("Connect") { service.connectTcp() }.buttonStyle(.borderedProminent)
-                        }
-                    } else if service.mode == "ble" {
-                        HStack {
-                            Button(service.isScanningBle ? "Scanning..." : "Scan BLE") {
-                                if service.isScanningBle { service.stopBleScan() } else { service.startBleScan() }
-                            }
-                            .buttonStyle(.borderedProminent)
-                            if service.isScanningBle { ProgressView() }
-                        }
-                        ForEach(service.bleDevices) { d in
-                            Button("\(d.name) (RSSI \(d.rssi))") {
-                                service.connectBle(d.id)
-                            }
-                            .buttonStyle(.bordered)
-                        }
-                    }
-                }
-
-                AurixCard {
-                    HStack {
-                        Text("Command Console").font(.headline).foregroundStyle(c.fg)
-                        Spacer()
-                        Button("Clear") { service.clearLog() }.font(.caption)
-                    }
-                    HStack(spacing: 6) {
-                        Button("AT") { service.send("AT") }.buttonStyle(.bordered)
-                        Button("PINOUT") { service.send("PINOUT") }.buttonStyle(.bordered)
-                        Button("TEMP") { service.send("TEMP") }.buttonStyle(.bordered)
-                    }
-                    HStack {
-                        TextField("Send command", text: $cmdInput).textFieldStyle(.roundedBorder)
-                        Button("Send") {
-                            service.send(cmdInput)
-                            cmdInput = ""
-                        }
-                        .buttonStyle(.borderedProminent)
-                    }
-                    VStack(alignment: .leading, spacing: 3) {
-                        ForEach(Array(service.lines.enumerated()), id: \.offset) { _, line in
-                            Text(line)
-                                .font(.system(size: 11, design: .monospaced))
-                                .foregroundStyle(line.contains("ERR") ? c.redText : c.greenText)
-                        }
-                    }
-                    .padding(10)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(c.paper)
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
-                }
-            }
-            .padding(16)
-        }
-    }
-}
-
-public struct CameraScannerView: View {
-    @Environment(\.aurix) private var c
-    public let store: AurixStore
-    public let onOpenPart: (String) -> Void
-    @State private var markingsQuery = "ESP32-WROOM-32"
-
-    public init(store: AurixStore, onOpenPart: @escaping (String) -> Void) {
-        self.store = store
-        self.onOpenPart = onOpenPart
-    }
-
-    public var body: some View {
-        let matches = OfflinePartScanner.match(query: markingsQuery, content: store.content)
-        ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                SectionHeading("Camera & IC Markings Scanner", subtitle: "Inspect chips with your iPhone camera and match IC text completely offline.")
-
-                CameraPreviewView()
-                    .frame(height: 220)
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
-                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(c.accent, lineWidth: 1.5))
-
-                TextField("Type silkscreen text (e.g. SSD1306, HC-SR04, RC522, SG90)", text: $markingsQuery)
-                    .textFieldStyle(.roundedBorder)
-
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 6) {
-                        ForEach(["ESP32", "SSD1306", "HC-SR04", "MFRC522", "MQ-2", "DHT11"], id: \.self) { sample in
-                            Button(sample) { markingsQuery = sample }.buttonStyle(.bordered)
-                        }
-                    }
-                }
-
-                ForEach(matches) { m in
-                    Button {
-                        hapticTap()
-                        onOpenPart(m.part.id)
-                    } label: {
-                        AurixCard(accentBar: c.green) {
-                            HStack {
-                                Text(m.part.name).font(.headline).foregroundStyle(c.fg)
-                                Spacer()
-                                AurixBadge("\(m.confidencePct)% match", tone: .green)
-                            }
-                            Text(m.part.recognitionHints).font(.caption).foregroundStyle(c.muted)
-                        }
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            .padding(16)
-        }
-    }
-}
-

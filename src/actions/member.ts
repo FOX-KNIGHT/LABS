@@ -7,7 +7,7 @@ import { ROLES } from "@/content/rubric";
 import { DOUBT_CATEGORIES, type DoubtCategory } from "@/lib/types";
 import { fail, Rejected, type FormState } from "@/lib/result";
 import { db } from "@/lib/store";
-import { deleteMyAccount } from "@/lib/domain/account";
+import { deleteMyAccount, updateMyProfile } from "@/lib/domain/account";
 import { cancelSwap, leaveTeam, renameTeam, requestSwap, setRole } from "@/lib/domain/teams";
 import { pickTrack } from "@/lib/domain/tracks";
 import { askDoubt, replyDoubt, setDoubtStatus, submitLinks } from "@/lib/domain/work";
@@ -65,6 +65,20 @@ export async function cancelSwapAction(_prev: FormState, fd: FormData): Promise<
 
 // ───────────── account ─────────────
 /** Deletes the signed-in participant's account (see lib/domain/account.ts), signs them out and sends them to the sign-in page. */
+export async function updateMyProfileAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  let teamId = "";
+  return run(async () => {
+    const id = await actionMember();
+    teamId = id.member.teamId ?? "";
+    return updateMyProfile(await db(), id.member, {
+      name: str(fd, "name", 60),
+      regNo: str(fd, "regNo", 30),
+      branch: str(fd, "branch", 40),
+      role: fd.has("role") ? str(fd, "role", 40) : undefined,
+    });
+  }, () => (teamId ? { teams: [teamId] } : {}));
+}
+
 export async function deleteMyAccountAction(_prev: FormState, fd: FormData): Promise<FormState> {
   if (str(fd, "confirm", 20).toUpperCase() !== "DELETE") return fail("Type DELETE in the box to confirm.");
   let email = "";

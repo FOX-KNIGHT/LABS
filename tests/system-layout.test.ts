@@ -120,5 +120,9 @@ describe("3D multi-component layout solver", () => {
     const offPlan = solveSystemLayout(parts, offRes, offEnv, false);
     const mq2WireOff = offPlan.wires.find((w) => w.instanceId === "mq2-1" && w.pinId === "AO");
     expect(mq2WireOff?.status).toBe("warn");
+
+    const bbPlan = solveSystemLayout(parts, onRes, onEnv, true);
+    expect(bbPlan.wires.some((w) => w.key.startsWith("bb:"))).toBe(true);
+    expect(bbPlan.resistors.length).toBeGreaterThanOrEqual(1);
   });
 });

@@ -89,5 +89,62 @@ class AurixDomainTests {
         assertTrue(PermissionEngine.can(HostLevel.LEAD, Capability.HOSTS_MANAGE))
         assertFalse(PermissionEngine.can(HostLevel.VOLUNTEER, Capability.SCORING_MANAGE))
     }
+
+    @Test
+    fun `parity engines simulators code pins serial blueprint badges and 11 reports pass`() {
+        val c = loadBundle()
+        assertTrue(c.legal.sections.size >= 4)
+
+        // Simulators
+        assertEquals(1500, SimEngine.servoPulseUs(90))
+        assertEquals(7.5, SimEngine.servoDutyPercent(1500), 0.01)
+        val frame = SimEngine.dht11Frame(27, 60)
+        assertTrue(SimEngine.dht11Valid(frame))
+        assertFalse(SimEngine.dht11Valid(listOf(frame[0] xor 1, frame[1], frame[2], frame[3], frame[4])))
+        assertEquals(4095, SimEngine.adc12(3.3))
+        assertEquals(2, SimEngine.oledLines("AURIX\nLine2", 2).size)
+        assertEquals(listOf("red", "red", "brown", "gold"), SimEngine.resistorBands(220.0))
+        assertEquals(LedVerdict.GOOD, SimEngine.ledVerdict(SimEngine.ledCurrentMa(3.3, 2.0, 220.0)))
+        assertEquals(SimEngine.breadboardNet(8, "c"), SimEngine.breadboardNet(8, "e"))
+
+        // Code pins + mistakes + auto-fix
+        val hc = c.parts.first { it.id == "hcsr04" }
+        val ex = hc.wiring.first()
+        val sample = hc.code.first()
+        val remapped = CodePinEngine.codeForWiring(
+            sample.code,
+            ex.connections,
+            mapOf("VCC" to "VIN", "GND" to "GND", "TRIG" to "GPIO32", "ECHO" to "GPIO33"),
+        )
+        assertTrue(remapped.changed.isNotEmpty())
+        assertTrue(remapped.code.contains("32"))
+        assertTrue(WiringAssistEngine.mistakeDemos(hc, c).isNotEmpty())
+        val badCheck = WiringChecker.check(hc, mapOf("VCC" to "VIN", "GND" to "GND", "TRIG" to "GPIO34", "ECHO" to "GPIO26"), emptyMap(), c)
+        val errF = badCheck.findings.first { it.severity == WiringSeverity.ERROR }
+        assertTrue(WiringAssistEngine.suggestFix(hc, mapOf("VCC" to "VIN", "GND" to "GND", "TRIG" to "GPIO34", "ECHO" to "GPIO26"), emptyMap(), errF, c) != null)
+
+        // Serial + Blueprint + Dividers
+        val issues = SerialAnalyzer.detectIssues(listOf("Brownout detector was triggered", "Guru Meditation Error: Core 1 panic'ed"))
+        assertEquals(2, issues.size)
+        val preset = SystemBenchEngine.createTrackPreset(1, c)
+        val token = BlueprintCodec.encodeToken(preset, SystemEnvironment())
+        assertEquals(preset.size, BlueprintCodec.decode(token)?.parts?.size)
+        assertEquals(preset.size, BlueprintCodec.decode(BlueprintCodec.exportPrettyJson(preset, SystemEnvironment()))?.parts?.size)
+        assertTrue(DividerSpecEngine.activeDividers(preset).isNotEmpty())
+
+        // Badges + 11 Reports + Roster CSV
+        val demo = DemoSeeder.createDefaultState(c)
+        val aarav = demo.members.first { it.email == "aarav@demo.aurix.test" }
+        val nova = demo.teams.first { it.id == "t-nova" }
+        val badges = BadgesEngine.evaluate(aarav, nova, demo, c)
+        assertTrue(badges.any { it.def.id == "m1-cleared" && it.earned })
+        assertEquals(11, ReportsEngine.allDefs.size)
+        for (def in ReportsEngine.allDefs) {
+            assertTrue(ReportsEngine.buildReport(def.id, demo, c).isNotEmpty())
+        }
+        val (rows, err) = ReportsEngine.parseRosterCsv("Name,Email,Team\nRiya,riya@soa.ac.in,Team Orion")
+        assertEquals(null, err)
+        assertEquals("riya@soa.ac.in", rows.first().email)
+    }
 }
 

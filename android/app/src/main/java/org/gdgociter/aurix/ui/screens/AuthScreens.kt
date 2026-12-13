@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.gdgociter.aurix.data.AurixRepository
+import org.gdgociter.aurix.data.joinExtended
 import org.gdgociter.aurix.model.DemoPersonas
 import org.gdgociter.aurix.ui.theme.AurixBadge
 import org.gdgociter.aurix.ui.theme.AurixCard
@@ -139,7 +140,7 @@ fun JoinEventScreen(
                 OutlinedTextField(value = branch, onValueChange = { branch = it }, label = { Text("Branch") }, modifier = Modifier.weight(1f))
             }
             Spacer(Modifier.height(8.dp))
-            OutlinedTextField(value = inviteCode, onValueChange = { inviteCode = it }, label = { Text("Existing team invite code (optional)") }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value = inviteCode, onValueChange = { inviteCode = it }, label = { Text("Team or Host invite code (optional)") }, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(8.dp))
             OutlinedTextField(value = teamName, onValueChange = { teamName = it }, label = { Text("Or create new team name") }, modifier = Modifier.fillMaxWidth())
             if (error != null) {
@@ -149,7 +150,7 @@ fun JoinEventScreen(
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
-                    onClick = { error = repo.joinWithEventCode(email, name, regNo, branch, teamName, inviteCode, eventCode) },
+                    onClick = { error = repo.joinExtended(email, name, regNo, branch, teamName, inviteCode, eventCode) },
                     modifier = Modifier.weight(1f),
                 ) {
                     Text("Complete Registration")

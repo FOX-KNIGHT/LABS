@@ -79,6 +79,36 @@ class AurixRepository(
     private val _sihBought = MutableStateFlow<Map<String, Boolean>>(emptyMap())
     val sihBought: StateFlow<Map<String, Boolean>> = _sihBought.asStateFlow()
 
+    private val _sihScores = MutableStateFlow<Map<String, Int>>(loadSihScoresMap())
+    val sihScores: StateFlow<Map<String, Int>> = _sihScores.asStateFlow()
+
+    private val _sihProblemTitle = MutableStateFlow(prefs.getString("sih_problem_title", "") ?: "")
+    val sihProblemTitle: StateFlow<String> = _sihProblemTitle.asStateFlow()
+
+    private fun loadSihScoresMap(): Map<String, Int> {
+        val raw = prefs.getString("sih_scores_json", null) ?: return emptyMap()
+        return runCatching { json.decodeFromString<Map<String, Int>>(raw) }.getOrDefault(emptyMap())
+    }
+
+    internal fun setSihCriterionScoreInternal(key: String, value: Int) {
+        val next = _sihScores.value.toMutableMap()
+        next[key] = value.coerceIn(0, 2)
+        _sihScores.value = next
+        prefs.edit().putString("sih_scores_json", json.encodeToString(next)).apply()
+    }
+
+    internal fun setSihProblemTitleInternal(title: String) {
+        val clean = title.take(120)
+        _sihProblemTitle.value = clean
+        prefs.edit().putString("sih_problem_title", clean).apply()
+    }
+
+    internal fun resetSihScorerInternal() {
+        _sihProblemTitle.value = ""
+        _sihScores.value = emptyMap()
+        prefs.edit().remove("sih_problem_title").remove("sih_scores_json").apply()
+    }
+
     private val _geminiKey = MutableStateFlow("")
     val geminiKey: StateFlow<String> = _geminiKey.asStateFlow()
 
@@ -215,6 +245,58 @@ class AurixRepository(
         updateState(state.copy(teams = nextTeams))
     }
 
+    fun updateMemberProfile(
+        email: String,
+        name: String,
+        regNo: String,
+        branch: String,
+        teamRole: String?,
+        teamName: String?,
+    ) {
+        val state = _eventState.value
+        val cleanName = name.trim().ifEmpty { return }
+        val cleanReg = regNo.trim()
+        val cleanBranch = branch.trim()
+        var teamId: String? = null
+        val nextMembers = state.members.map { m ->
+            if (!m.email.equals(email, ignoreCase = true)) {
+                m
+            } else {
+                teamId = m.teamId
+                m.copy(
+                    name = cleanName,
+                    regNo = cleanReg.ifEmpty { m.regNo },
+                    branch = cleanBranch.ifEmpty { m.branch },
+                )
+            }
+        }
+        val nextTeams = state.teams.map { t ->
+            if (t.id != teamId) {
+                t
+            } else {
+                val updatedRoles = if (!teamRole.isNullOrBlank()) t.roles + (email to teamRole.trim()) else t.roles
+                val updatedTeamName = if (!teamName.isNullOrBlank()) teamName.trim() else t.name
+                t.copy(name = updatedTeamName, roles = updatedRoles)
+            }
+        }
+        updateState(
+            state.copy(
+                members = nextMembers,
+                teams = nextTeams,
+                activity = listOf("$cleanName updated profile") + state.activity,
+            ),
+        )
+    }
+
+    fun updateHostProfile(email: String, name: String) {
+        val state = _eventState.value
+        val cleanName = name.trim().ifEmpty { return }
+        val nextHosts = state.hosts.map { h ->
+            if (h.email.equals(email, ignoreCase = true)) h.copy(name = cleanName) else h
+        }
+        updateState(state.copy(hosts = nextHosts, activity = listOf("$cleanName updated host profile") + state.activity))
+    }
+
     fun submitDoubt(teamId: String, teamName: String, email: String, name: String, title: String, body: String, partId: String?) {
         val state = _eventState.value
         val item = DoubtRecord("d-${System.currentTimeMillis().toString(36)}", teamId, teamName, email, name, title.trim(), body.trim(), partId, false, null, null, Instant.now().toString())
@@ -335,7 +417,12 @@ class AurixRepository(
             CommandSearchItem("nav:sih27", "SIH'27", "SIH 2027 Hardware Design Plan", "156 problems, 4 tiers, 8 ideas, battery & demo tools", "sih27"),
             CommandSearchItem("nav:path", "Navigation", "Build Path (Weeks 1-4)", "Track step-by-step hardware milestones", "path"),
             CommandSearchItem("nav:team", "Navigation", "Team & Track Roster", "Roles, join code, and track kit list", "team"),
-            CommandSearchItem("nav:doubts", "Navigation", "Doubts Q&A", "Ask mentors or inspect resolved fixes", "doubts"),
+            CommandSearchItem("nav:submit", "Navigation", "Milestone Submissions", "Submit M1-M3 URLs, notes & inspect mentor feedback", "submit"),
+            CommandSearchItem("nav:doubts", "Navigation", "Doubts Q&A", "Ask mentors or inspect public Q&A threads", "doubts"),
+            CommandSearchItem("nav:progress", "Navigation", "Progress, Badges & Leaderboard", "Attendance ring, earned badges & team rankings", "progress"),
+            CommandSearchItem("nav:gpio", "3D Studio & Tools", "ESP32 30-Pin Reference Matrix", "Check ADC1 vs ADC2, Flash, Boot & I2C safety pins", "gpio"),
+            CommandSearchItem("nav:about", "Profile", "Programme Guide & Assessment", "Rubric /100 breakdown, roles & workshop schedule", "about"),
+            CommandSearchItem("nav:account", "Profile", "Profile, Privacy & Settings", "Edit profile, Gemini key, privacy/terms & delete account", "account"),
         )
         if (isHost) {
             items += CommandSearchItem("host:home", "Host Console", "Organiser Console", "Parts desk, attendance, submissions & scoring", "host")
@@ -352,12 +439,12 @@ class AurixRepository(
                 if (g.inputOnly) append("Input-only ")
                 if (g.strapping) append("Boot strapping ")
             }.ifBlank { "General purpose GPIO" }
-            items += CommandSearchItem("gpio:${g.gpio}", "ESP32 Pin Reference", "GPIO ${g.gpio}", tag.trim(), "workzone")
+            items += CommandSearchItem("gpio:${g.gpio}", "ESP32 Pin Reference", "GPIO ${g.gpio}", tag.trim(), "gpio")
         }
         return items
     }
 
-    private fun updateState(next: EventState) {
+    internal fun updateState(next: EventState) {
         _eventState.value = next
         scope.launch { persistState(next) }
         val actor = _sessionEmail.value ?: "offline"

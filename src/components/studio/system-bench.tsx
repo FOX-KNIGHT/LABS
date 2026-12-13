@@ -10,6 +10,7 @@ import {
   CircleAlert,
   Cpu,
   Crosshair,
+  Download,
   Plus,
   Printer,
   RotateCcw,
@@ -17,6 +18,7 @@ import {
   Sparkles,
   Trash2,
   TriangleAlert,
+  Upload,
   Wrench,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -26,6 +28,7 @@ import { ESP32_BOARD, PART_SHORT, type Esp32Ref, type PartId } from "@/content/p
 import { TRACKS } from "@/content/tracks";
 import { hapticConfirm, hapticTap, hapticWarn, shareOrCopy } from "@/lib/client/haptics";
 import {
+  decodeBlueprint,
   deleteLocalBlueprint,
   encodeBlueprint,
   loadSavedBlueprints,
@@ -111,6 +114,7 @@ export function SystemBench({
   const [saveName, setSaveName] = useState("");
   const [shareNote, setShareNote] = useState<string | null>(null);
   const [undoSnapshot, setUndoSnapshot] = useState<{ label: string; parts: SystemPartInstance[] } | null>(null);
+  const blueprintFileRef = useRef<HTMLInputElement | null>(null);
 
   const undoTimer = useRef<number | null>(null);
   const focusCounter = useRef(0);
@@ -272,6 +276,34 @@ export function SystemBench({
     const fallbackName = initialTrackId ? `Track ${initialTrackId} custom` : `${parts.length}-part build`;
     setSnapshots(saveLocalBlueprint(saveName || fallbackName, { parts, env }));
     setSaveName("");
+  };
+
+  const exportBlueprintJson = () => {
+    const token = encodeBlueprint(parts, env);
+    const payload = JSON.stringify({ aurixBlueprint: 1, token, env, parts }, null, 2);
+    const blob = new Blob([payload], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `aurix-bench-${parts.length}parts.json`;
+    a.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+  };
+
+  const importBlueprintFile = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text()) as { token?: string; parts?: SystemPartInstance[]; env?: SystemEnvironment };
+      const bp = parsed.token ? decodeBlueprint(parsed.token) : null;
+      const nextParts = bp?.parts ?? (Array.isArray(parsed.parts) ? parsed.parts : null);
+      if (!nextParts || nextParts.length === 0) return;
+      recordUndo("Imported blueprint JSON", parts);
+      setParts(nextParts);
+      if (bp?.env ?? parsed.env) setEnv((bp?.env ?? parsed.env)!);
+      setSelectedInstanceId(nextParts[0]?.instanceId ?? null);
+    } catch {
+      /* ignore invalid JSON */
+    }
   };
 
   const errorCount = result.findings.filter((f) => f.severity === "error").length;
@@ -599,6 +631,26 @@ export function SystemBench({
                     Save build
                   </button>
                 </form>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" disabled={parts.length === 0} onClick={exportBlueprintJson} className={btn("ghost", "sm", "h-8 px-2.5 text-xs")}>
+                    <Download aria-hidden className="h-3.5 w-3.5" />
+                    Export JSON
+                  </button>
+                  <input
+                    ref={blueprintFileRef}
+                    type="file"
+                    accept="application/json,.json"
+                    className="sr-only"
+                    onChange={(e) => {
+                      void importBlueprintFile(e.target.files?.[0]);
+                      e.target.value = "";
+                    }}
+                  />
+                  <button type="button" onClick={() => blueprintFileRef.current?.click()} className={btn("ghost", "sm", "h-8 px-2.5 text-xs")}>
+                    <Upload aria-hidden className="h-3.5 w-3.5" />
+                    Import JSON
+                  </button>
+                </div>
                 {snapshots.length > 0 ? (
                   <ul className="divide-y divide-line border-t border-line pt-2">
                     {snapshots.map((snap) => (

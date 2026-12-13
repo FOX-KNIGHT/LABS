@@ -98,7 +98,7 @@ public struct JoinEventView: View {
                     }
                     HStack {
                         Button("Complete Registration") {
-                            error = store.joinWithEventCode(email: email, name: name, regNo: regNo, branch: branch, teamName: teamName, inviteCode: inviteCode, eventCode: eventCode)
+                            error = store.joinExtended(email: email, name: name, regNo: regNo, branch: branch, teamName: teamName, inviteCode: inviteCode, eventCode: eventCode)
                         }
                         .buttonStyle(.borderedProminent)
                         Button("Switch") { store.signOut() }.buttonStyle(.bordered)

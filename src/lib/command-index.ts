@@ -33,6 +33,7 @@ const MEMBER_ROUTES: CommandEntry[] = [
   { id: "route:doubts", group: "routes", title: "Doubts Q&A", subtitle: "Ask mentors hardware questions and browse shared fixes", href: "/w/iot/doubts", badge: "Page", keywords: "doubts help questions mentors" },
   { id: "route:progress", group: "routes", title: "Progress & badges", subtitle: "Attendance percentage, earned badges, and leaderboard", href: "/w/iot/progress", badge: "Page", keywords: "progress attendance badges leaderboard" },
   { id: "route:team", group: "routes", title: "Team & kit", subtitle: "Teammates, track choice, and issued kit ledger", href: "/w/iot/team", badge: "Page", keywords: "team kit members track" },
+  { id: "route:account", group: "routes", title: "Your profile & account", subtitle: "Edit full name, registration number, branch, and team role", href: "/w/iot/account", badge: "Profile", keywords: "profile edit name branch regno role account settings" },
   { id: "route:saved", group: "routes", title: "Offline saved guides", subtitle: "Cached 3D guides and offline 3D system bench", href: "/saved", badge: "Offline", keywords: "offline saved cache bench" },
   { id: "route:saved-bench", group: "workbench", title: "Offline 3D bench", subtitle: "Multi-component 3D workbench accessible without internet", href: "/saved/bench", badge: "Offline", keywords: "offline 3d bench saved tool" },
 ];
@@ -46,6 +47,7 @@ const HOST_ROUTES: CommandEntry[] = [
   { id: "host:teams", group: "routes", title: "Teams & roster", subtitle: "Team formation, swap requests, and CSV roster import", href: "/host/teams", badge: "Host", keywords: "teams roster csv swaps" },
   { id: "host:scores", group: "routes", title: "Scoring & rubric", subtitle: "Team marks, individual viva grades, leaderboard", href: "/host/scores", badge: "Host", keywords: "scores viva leaderboard rubric" },
   { id: "host:tracks", group: "routes", title: "Tracks & event settings", subtitle: "Track seats, join mode, scanner limit, announcements", href: "/host/tracks", badge: "Host", keywords: "tracks settings event code scanner" },
+  { id: "host:account", group: "routes", title: "Host profile & settings", subtitle: "Edit your host display name and review permissions", href: "/host/account", badge: "Profile", keywords: "host profile edit display name account settings" },
 ];
 
 /** Builds all deterministic searchable entries for the requested workspace scope. */

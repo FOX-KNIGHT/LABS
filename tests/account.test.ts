@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { LocalStore } from "@/lib/store/local";
 import { ALL_COLLECTIONS, C, defaultSettings, type ActivityEntry, type AttendanceRecord, type Doubt, type Member, type PathProgress, type ScanUsage, type Submission, type SwapRequest, type Team, type TeamScore } from "@/lib/types";
-import { FORMER_EMAIL, FORMER_NAME, deleteMyAccount } from "@/lib/domain/account";
+import { FORMER_EMAIL, FORMER_NAME, deleteMyAccount, updateHostProfile, updateMyProfile } from "@/lib/domain/account";
 import { Rejected } from "@/lib/result";
 
 const ANA = "ana@gmail.test";
@@ -199,5 +199,32 @@ describe("a participant deleting their own account", () => {
     expect((await deleteMyAccount(s, m)).ok).toBe(true);
     expect(await get(C.members, ANA)).toBeNull();
     expect(((await get<Doubt>(C.doubts, "d1")) as Doubt).askedBy).toBe(FORMER_EMAIL);
+  });
+});
+
+describe("editing participant and host profiles", () => {
+  it("updates name, registration number, branch, and valid team role cleanly", async () => {
+    const m = await ana();
+    const res = await updateMyProfile(s, m, { name: "Ana   Rao Updated", regNo: "2441099", branch: "ECE", role: "Firmware lead" });
+    expect(res.ok).toBe(true);
+    const updated = (await get<Member>(C.members, ANA)) as Member;
+    expect(updated.name).toBe("Ana Rao Updated");
+    expect(updated.regNo).toBe("2441099");
+    expect(updated.branch).toBe("ECE");
+    const t1 = (await get<Team>(C.teams, "t1")) as Team;
+    expect(t1.roles[ANA]).toBe("Firmware lead");
+  });
+
+  it("rejects short names or unlisted team roles", async () => {
+    const m = await ana();
+    await expect(updateMyProfile(s, m, { name: "A" })).rejects.toBeInstanceOf(Rejected);
+    await expect(updateMyProfile(s, m, { name: "Ana Rao", role: "NotARole" })).rejects.toBeInstanceOf(Rejected);
+  });
+
+  it("updates a host display name safely", async () => {
+    await s.set(C.hosts, LEAD, { email: LEAD, name: "Lead Host", level: "lead", active: true, via: "bootstrap", addedBy: "system", addedAt: AT });
+    const res = await updateHostProfile(s, (await get(C.hosts, LEAD))!, { name: "Dr. Lead Host" });
+    expect(res.ok).toBe(true);
+    expect(((await get<{ name: string }>(C.hosts, LEAD))!).name).toBe("Dr. Lead Host");
   });
 });

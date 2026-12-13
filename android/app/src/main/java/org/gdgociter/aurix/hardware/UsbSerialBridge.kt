@@ -175,14 +175,33 @@ class UsbSerialBridge(context: Context) {
         } else {
             // Helpful built-in loopback test mode when testing bench commands offline without OTG cable
             val reply = when {
-                clean.equals("AT", true) -> "OK (local loopback — connect ESP32 via USB-C OTG for live UART)"
+                clean.equals("AT", true) -> "OK (baud=${_baudRate.value}, local loopback)"
                 clean.equals("PINOUT", true) -> "SDA=GPIO21 SCL=GPIO22 SCK=18 MISO=19 MOSI=23 SS=5 ADC1=32..39"
                 clean.equals("TEMP", true) -> "DS18B20=24.6 C | BME280=1012.4 hPa | VBAT=4.08 V"
+                clean.equals("SIMULATE BROWNOUT", true) -> {
+                    appendLine("rst:0xf (BROWNOUT_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)")
+                    "Brownout detector was triggered"
+                }
+                clean.equals("PANIC", true) -> {
+                    appendLine("Guru Meditation Error: Core  1 panic'ed (LoadProhibited). Exception was unhandled.")
+                    "Backtrace: 0x400d12a4:0x3ffb1f50 0x400d139c:0x3ffb1f70"
+                }
+                clean.equals("ADC2", true) -> "Wi-Fi started: ADC2 pins busy; MQ2 AO = 0 on GPIO13"
                 else -> "ECHO: $clean"
             }
             appendLine("< $reply")
         }
     }
+
+    fun injectSampleCrash(kind: String) {
+        when (kind) {
+            "brownout" -> send("SIMULATE BROWNOUT")
+            "panic" -> send("PANIC")
+            else -> send("ADC2")
+        }
+    }
+
+    fun exportLogText(): String = _lines.value.joinToString("\n")
 
     fun clearLog() {
         _lines.value = emptyList()

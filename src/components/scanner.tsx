@@ -1,10 +1,11 @@
 "use client";
 
-import { Camera, CameraOff, CircleCheck, Flashlight, FlashlightOff, ImagePlus, LoaderCircle, RefreshCw, ScanLine, SwitchCamera, Wand, X } from "lucide-react";
+import { Camera, CameraOff, CircleCheck, Cpu, Flashlight, FlashlightOff, ImagePlus, LoaderCircle, RefreshCw, ScanLine, SwitchCamera, Wand, X } from "lucide-react";
 import Link from "@/components/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PART_IDS, PART_NAMES, PART_SHORT, type PartId } from "@/content/part-types";
+import { PARTS } from "@/content/parts";
 import { FrameWatcher, cameraSupport, captureVisible, describeCameraProblem, openCamera, setTorch, stopStream, torchSupported, type CameraFacing, type CameraProblem } from "@/lib/client/camera";
 import { callAi, leftText } from "@/lib/client/ai-call";
 import { fileToJpegDataUrl } from "@/lib/client/image";
@@ -68,7 +69,28 @@ export function Scanner({ state, base = "/w/iot/workzone", left: leftAtStart = n
   const [auto, setAuto] = useState(true);
   const [hint, setHint] = useState<Hint>("none");
   const [left, setLeft] = useState<number | null>(leftAtStart);
+  const [markingQuery, setMarkingQuery] = useState("");
   const leftRef = useRef<number | null>(leftAtStart);
+
+  const offlineMatches = useMemo(() => {
+    const q = markingQuery.trim().toLowerCase();
+    if (!q) return [];
+    const tokens = q.split(/\s+/).filter(Boolean);
+    return PARTS.map((p) => {
+      const hay = `${p.id} ${p.name} ${p.short} ${p.aliases.join(" ")} ${p.recognitionHints}`.toLowerCase();
+      let score = 0;
+      for (const tok of tokens) {
+        if (p.id.toLowerCase().includes(tok) || p.short.toLowerCase().includes(tok)) score += 35;
+        if (p.aliases.some((a) => a.toLowerCase().includes(tok))) score += 30;
+        if (p.recognitionHints.toLowerCase().includes(tok)) score += 20;
+        if (hay.includes(tok)) score += 10;
+      }
+      return { part: p, pct: Math.min(99, score) };
+    })
+      .filter((x) => x.pct > 0)
+      .sort((a, b) => b.pct - a.pct)
+      .slice(0, 5);
+  }, [markingQuery]);
 
   const video = useRef<HTMLVideoElement>(null);
   const frame = useRef<HTMLDivElement>(null);
@@ -529,6 +551,42 @@ export function Scanner({ state, base = "/w/iot/workzone", left: leftAtStart = n
           </div>
         </div>
       ) : null}
+
+      <div className="plate mx-auto mt-4 max-w-xl rounded-[10px] border border-line bg-paper-2 p-4">
+        <div className="flex items-center gap-2">
+          <Cpu aria-hidden className="h-4 w-4 text-blue-t" />
+          <p className="text-sm font-bold text-fg">Offline IC marking &amp; PCB matcher</p>
+        </div>
+        <p className="mt-1 text-xs text-muted">Type chip text printed on the board or pick a common silkscreen code — works 100% offline with zero daily limit.</p>
+        <input
+          value={markingQuery}
+          onChange={(e) => setMarkingQuery(e.target.value)}
+          placeholder="e.g. SSD1306, HC-SR04, MFRC522, LM393, CP2102, SG90..."
+          className="field mt-2.5 h-9 text-xs"
+        />
+        <div className="mt-2.5 flex flex-wrap gap-1.5">
+          {["ESP32", "SSD1306", "HC-SR04", "MFRC522", "MQ-2", "DHT11", "SG90"].map((sample) => (
+            <button key={sample} type="button" onClick={() => setMarkingQuery(sample)} className="chip cursor-pointer hover:border-line-strong hover:text-fg">
+              {sample}
+            </button>
+          ))}
+        </div>
+        {offlineMatches.length > 0 ? (
+          <ul className="mt-3 divide-y divide-line rounded-lg border border-line bg-paper">
+            {offlineMatches.map((m) => (
+              <li key={m.part.id} className="flex items-center justify-between gap-2 px-3 py-2 text-xs">
+                <div className="min-w-0">
+                  <p className="font-bold text-fg">{m.part.name}</p>
+                  <p className="truncate text-muted">{m.part.recognitionHints}</p>
+                </div>
+                <Link href={`${base}/${m.part.id}`} className={btn("soft", "sm", "shrink-0 h-7 px-2.5 text-xs")}>
+                  Open 3D ({m.pct}%)
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
     </div>
   );
 }

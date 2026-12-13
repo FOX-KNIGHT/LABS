@@ -20,7 +20,7 @@ export default async function ReportsPage() {
             </div>
             <a href={`/api/host/export?kind=${k}`} download className={btn("soft", "md", "self-start")}>
               <Download aria-hidden className="h-4 w-4" />
-              Download CSV
+              {k === "json" ? "Download JSON" : "Download CSV"}
             </a>
           </Panel>
         ))}

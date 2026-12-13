@@ -3,13 +3,18 @@ import SwiftUI
 
 public enum HostSection: String, CaseIterable, Identifiable {
     case overview = "Overview"
-    case parts = "Parts Desk"
-    case attendance = "Attendance"
-    case teams = "Teams"
+    case desk = "Desk & Stock"
+    case attendance = "Attend"
+    case submissions = "Subs"
     case doubts = "Doubts"
-    case reviews = "Reviews"
-    case scoring = "Scoring"
-    case report = "Notice & CSV"
+    case scoring = "Score"
+    case teams = "Teams & CSV"
+    case tracks = "Tracks"
+    case announcements = "Notices"
+    case hosts = "Hosts"
+    case settings = "Settings"
+    case reports = "Reports"
+    case activity = "Activity"
     public var id: String { rawValue }
 }
 
@@ -19,224 +24,390 @@ public struct HostConsoleView: View {
     public let host: HostRecord
 
     @State private var section: HostSection = .overview
+    @State private var selectedSession = 1
     @State private var selectedTeamId = ""
     @State private var selectedPartId = "esp32"
-    @State private var issueNote = ""
-    @State private var attendanceQuery = ""
-    @State private var replyText: [String: String] = [:]
-    @State private var reviewNote: [String: String] = [:]
+    @State private var qty = 1
+    @State private var returnCondition = "return"
+    @State private var deskNote = ""
+    @State private var deskTab = "handout"
+
+    @State private var subFilter = "all"
+    @State private var reviewNote = ""
+    @State private var doubtFilter = "all"
+    @State private var replyText = ""
+
     @State private var scoreTeamId = ""
-    @State private var marksDraft: [String: Int] = [:]
+    @State private var markM1 = 6
+    @State private var markM2 = 5
+    @State private var markM3 = 6
+    @State private var markProto = 28
+    @State private var markDoc = 15
+    @State private var vivaInputs: [String: Int] = [:]
     @State private var scoreComment = ""
-    @State private var annTitle = ""
-    @State private var annBody = ""
-    @State private var annPinned = false
+
+    @State private var noticeTitle = ""
+    @State private var noticeBody = ""
+    @State private var noticePinned = false
+    @State private var noticeTrackId: Int? = nil
+    @State private var banner: String?
 
     public init(store: AurixStore, host: HostRecord) {
         self.store = store
         self.host = host
     }
 
-    private var visibleSections: [HostSection] {
-        HostSection.allCases.filter { sec in
-            switch sec {
-            case .overview: true
-            case .parts: PermissionEngine.can(host.level, .issueManage) || PermissionEngine.can(host.level, .stockView)
-            case .attendance: PermissionEngine.can(host.level, .attendanceMark)
-            case .teams: PermissionEngine.can(host.level, .teamsView)
-            case .doubts: PermissionEngine.can(host.level, .doubtsManage)
-            case .reviews: PermissionEngine.can(host.level, .submissionsReview)
-            case .scoring: PermissionEngine.can(host.level, .scoringManage)
-            case .report: PermissionEngine.can(host.level, .reportsView) || PermissionEngine.can(host.level, .announcementsManage) || PermissionEngine.can(host.level, .hostsManage)
-            }
-        }
-    }
-
     public var body: some View {
-        let activeTeamId = selectedTeamId.isEmpty ? (store.state.teams.first?.id ?? "") : selectedTeamId
-        let activeScoreTeamId = scoreTeamId.isEmpty ? (store.state.teams.first?.id ?? "") : scoreTeamId
-
-        VStack(spacing: 0) {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 6) {
-                    ForEach(visibleSections) { sec in
-                        Button(sec.rawValue) {
-                            hapticTap()
-                            section = sec
-                        }
-                        .font(.caption.bold())
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 7)
-                        .background(section == sec ? c.accent : c.paper2)
-                        .foregroundStyle(section == sec ? .white : c.soft)
-                        .clipShape(Capsule())
-                        .overlay(Capsule().stroke(c.line, lineWidth: 1))
-                    }
-                }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 10)
-            }
-            Divider().background(c.line)
-
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    switch section {
-                    case .overview:
-                        overviewSection
-                    case .parts:
-                        partsDeskSection(activeTeamId: activeTeamId)
-                    case .attendance:
-                        attendanceSection
-                    case .teams:
-                        teamsSection
-                    case .doubts:
-                        doubtsSection
-                    case .reviews:
-                        reviewsSection
-                    case .scoring:
-                        scoringSection(activeScoreTeamId: activeScoreTeamId)
-                    case .report:
-                        reportSection
-                    }
-                }
-                .padding(16)
+        let visibleSections = HostSection.allCases.filter { s in
+            switch s {
+            case .overview: true
+            case .desk: PermissionEngine.can(host.level, .issueManage) || PermissionEngine.can(host.level, .stockView)
+            case .attendance: PermissionEngine.can(host.level, .attendanceMark)
+            case .submissions: PermissionEngine.can(host.level, .submissionsReview)
+            case .doubts: PermissionEngine.can(host.level, .doubtsManage)
+            case .scoring: PermissionEngine.can(host.level, .scoringManage)
+            case .teams: PermissionEngine.can(host.level, .teamsView) || PermissionEngine.can(host.level, .teamsManage)
+            case .tracks: PermissionEngine.can(host.level, .tracksManage)
+            case .announcements: PermissionEngine.can(host.level, .announcementsManage)
+            case .hosts: PermissionEngine.can(host.level, .hostsManage)
+            case .settings: PermissionEngine.can(host.level, .hostsManage)
+            case .reports: PermissionEngine.can(host.level, .reportsView)
+            case .activity: PermissionEngine.can(host.level, .activityView)
             }
         }
-        .background(c.paper.ignoresSafeArea())
+
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(visibleSections) { sec in
+                            Button(sec.rawValue) { section = sec }
+                                .font(.caption.weight(.bold))
+                                .padding(.horizontal, 12).padding(.vertical, 8)
+                                .foregroundStyle(section == sec ? .white : c.soft)
+                                .background(section == sec ? c.blue : c.surfaceElevated, in: Capsule())
+                                .buttonStyle(.plain)
+                        }
+                    }
+                }
+
+                if let banner {
+                    Text(banner).font(.caption.bold()).foregroundStyle(c.accent)
+                }
+
+                switch section {
+                case .overview: overviewSection
+                case .desk: deskSection
+                case .attendance: attendanceSection
+                case .submissions: submissionsSection
+                case .doubts: doubtsSection
+                case .scoring: scoringSection
+                case .teams: HostTeamsAndRosterSection(store: store, host: host)
+                case .tracks: HostGovernanceSections(store: store, host: host, mode: "tracks")
+                case .announcements: announcementsSection
+                case .hosts: HostGovernanceSections(store: store, host: host, mode: "hosts")
+                case .settings: HostGovernanceSections(store: store, host: host, mode: "settings")
+                case .reports: HostGovernanceSections(store: store, host: host, mode: "reports")
+                case .activity: HostGovernanceSections(store: store, host: host, mode: "activity")
+                }
+            }
+            .padding(16)
+        }
+        .background(c.bg)
+        .navigationTitle("Host Console")
+        .onAppear {
+            if selectedTeamId.isEmpty { selectedTeamId = store.state.teams.first?.id ?? "" }
+            if scoreTeamId.isEmpty, let first = store.state.teams.first {
+                scoreTeamId = first.id
+                loadScoreDraft(teamId: first.id)
+            }
+        }
     }
 
-    @ViewBuilder
     private var overviewSection: some View {
-        SectionHeading("Organiser Console • \(host.level.label)", subtitle: host.level.help)
         let openDoubts = store.state.doubts.filter { !$0.resolved }.count
         let pendingSubs = store.state.submissions.filter { $0.status == "pending" }.count
-
-        HStack(spacing: 10) {
-            AurixCard(accentBar: c.accent) {
-                Text("Teams").font(.caption).foregroundStyle(c.muted)
-                Text("\(store.state.teams.count)").font(.title2.bold()).foregroundStyle(c.fg)
-            }
-            AurixCard(accentBar: c.green) {
-                Text("Members").font(.caption).foregroundStyle(c.muted)
-                Text("\(store.state.members.count)").font(.title2.bold()).foregroundStyle(c.greenText)
-            }
-        }
-        HStack(spacing: 10) {
-            AurixCard(accentBar: c.yellow) {
-                Text("Open Doubts").font(.caption).foregroundStyle(c.muted)
-                Text("\(openDoubts)").font(.title2.bold()).foregroundStyle(c.yellowText)
-            }
-            AurixCard(accentBar: c.purple) {
-                Text("Pending Reviews").font(.caption).foregroundStyle(c.muted)
-                Text("\(pendingSubs)").font(.title2.bold()).foregroundStyle(c.fg)
-            }
-        }
-
-        if PermissionEngine.can(host.level, .tracksManage) {
+        let pendingSwaps = store.state.swaps.filter { $0.status == "pending" }.count
+        return VStack(alignment: .leading, spacing: 12) {
             AurixCard {
-                Text("Track Self-Selection Mode").font(.headline).foregroundStyle(c.fg)
-                Picker("Track Mode", selection: Binding(
-                    get: { store.state.trackPickMode },
-                    set: { store.setTrackPickMode($0) }
-                )) {
-                    Text("Closed").tag("closed")
-                    Text("Open").tag("open")
-                    Text("Locked").tag("locked")
+                Text("\(host.name) • \(host.level.label)").font(.headline)
+                Text(host.level.help).font(.caption).foregroundStyle(c.muted)
+                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
+                    kpiBtn("Open Doubts", "\(openDoubts)", .doubts)
+                    kpiBtn("Pending Subs", "\(pendingSubs)", .submissions)
+                    kpiBtn("Pending Swaps", "\(pendingSwaps)", .teams)
+                    kpiBtn("Teams", "\(store.state.teams.count)", .teams)
                 }
-                .pickerStyle(.segmented)
             }
-        }
-
-        SectionHeading("Recent Activity")
-        AurixCard {
-            ForEach(Array(store.state.activity.prefix(12).enumerated()), id: \.offset) { _, line in
-                Text("• \(line)").font(.caption).foregroundStyle(c.soft)
+            AurixCard {
+                Text("Recent Activity").font(.headline)
+                ForEach(Array(store.state.activity.prefix(8).enumerated()), id: \.offset) { _, line in
+                    Text("• \(line)").font(.caption2).foregroundStyle(c.soft)
+                }
             }
         }
     }
 
-    @ViewBuilder
-    private func partsDeskSection(activeTeamId: String) -> some View {
-        SectionHeading("Hardware Issue & Return Desk")
-        if PermissionEngine.can(host.level, .issueManage) {
-            AurixCard(accentBar: c.accent) {
-                Picker("Team", selection: $selectedTeamId) {
-                    ForEach(store.state.teams) { t in
-                        Text(t.name).tag(t.id)
+    private func kpiBtn(_ title: String, _ value: String, _ target: HostSection) -> some View {
+        Button { section = target } label: {
+            VStack(spacing: 2) {
+                Text(value).font(.title2.bold().monospacedDigit()).foregroundStyle(c.accent)
+                Text(title).font(.caption2).foregroundStyle(c.muted)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(10)
+            .background(c.surfaceElevated, in: RoundedRectangle(cornerRadius: 10))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var deskSection: some View {
+        let team = store.state.teams.first { $0.id == selectedTeamId }
+        let kitLines = team.map { store.kitLinesForTeam($0) } ?? []
+        return VStack(alignment: .leading, spacing: 12) {
+            Picker("Desk Tab", selection: $deskTab) {
+                Text("Handout & Return").tag("handout")
+                Text("Lab Stock").tag("stock")
+                Text("Ledger Log").tag("log")
+            }
+            .pickerStyle(.segmented)
+
+            if deskTab == "handout" {
+                AurixCard {
+                    Picker("Team", selection: $selectedTeamId) {
+                        ForEach(store.state.teams) { t in Text(t.name).tag(t.id) }
+                    }
+                    if let team {
+                        HStack {
+                            Button("Issue Full Missing Kit") {
+                                banner = store.issueFullKit(teamId: team.id, actorName: host.name)
+                            }
+                            .buttonStyle(.borderedProminent)
+                            Button("Return All", role: .destructive) {
+                                banner = store.returnAllForTeam(teamId: team.id, actorName: host.name)
+                            }
+                            .buttonStyle(.bordered)
+                        }
+                        .font(.caption2.bold())
+
+                        ForEach(kitLines) { line in
+                            HStack {
+                                Text(line.name).font(.caption)
+                                Spacer()
+                                Text("\(line.held)/\(line.required)").font(.caption.bold())
+                                    .foregroundStyle(line.held >= line.required ? c.green : c.yellow)
+                            }
+                        }
+
+                        Divider()
+                        Picker("Part", selection: $selectedPartId) {
+                            ForEach(store.content.parts) { p in Text(p.name).tag(p.id) }
+                        }
+                        Stepper("Qty: \(qty)", value: $qty, in: 1...10)
+                        Picker("Action", selection: $returnCondition) {
+                            Text("Issue (+)").tag("issue")
+                            Text("Return Good (-)").tag("return")
+                            Text("Damaged Write-Off").tag("damaged")
+                            Text("Lost Write-Off").tag("lost")
+                        }
+                        .pickerStyle(.segmented)
+                        TextField("Note...", text: $deskNote).textFieldStyle(.roundedBorder)
+                        Button("Apply Transaction") {
+                            if returnCondition == "issue" {
+                                store.issueOrReturnPart(teamId: team.id, partId: selectedPartId, delta: qty, note: deskNote.isEmpty ? "Desk issue" : deskNote, actorName: host.name)
+                                banner = "Issued \(qty)x \(selectedPartId)."
+                            } else {
+                                banner = store.returnPartWithCondition(teamId: team.id, partId: selectedPartId, qty: qty, condition: returnCondition, note: deskNote, actorName: host.name) ?? "Recorded return/write-off."
+                            }
+                            deskNote = ""
+                        }
+                        .buttonStyle(.borderedProminent)
                     }
                 }
-                .pickerStyle(.menu)
-
-                Picker("Part", selection: $selectedPartId) {
-                    ForEach(Array(store.state.stock.keys.sorted()), id: \.self) { pid in
-                        let qty = store.state.stock[pid] ?? 0
-                        Text("\(store.content.partShort[pid] ?? pid) (\(qty) in stock)").tag(pid)
+            } else if deskTab == "stock" {
+                AurixCard {
+                    ForEach(store.state.stock.keys.sorted(), id: \.self) { pid in
+                        let tot = store.state.stock[pid] ?? 0
+                        let avail = store.availableStock(partId: pid)
+                        let wo = store.state.stockWrittenOff[pid] ?? 0
+                        HStack {
+                            Text(store.content.partShort[pid] ?? pid).font(.caption.bold())
+                            Spacer()
+                            Text("Avail \(avail)/\(tot) • WriteOff \(wo)").font(.caption2).foregroundStyle(c.muted)
+                        }
                     }
                 }
-                .pickerStyle(.menu)
-
-                TextField("Desk note (optional)", text: $issueNote).textFieldStyle(.roundedBorder)
-
-                HStack {
-                    Button("-1 Return") {
-                        store.issueOrReturnPart(teamId: activeTeamId, partId: selectedPartId, delta: -1, note: issueNote, actorName: host.name)
-                        issueNote = ""
-                    }.buttonStyle(.bordered)
-                    Button("+1 Issue") {
-                        store.issueOrReturnPart(teamId: activeTeamId, partId: selectedPartId, delta: 1, note: issueNote, actorName: host.name)
-                        issueNote = ""
-                    }.buttonStyle(.borderedProminent)
-                    Button("+5 Kit") {
-                        store.issueOrReturnPart(teamId: activeTeamId, partId: selectedPartId, delta: 5, note: issueNote, actorName: host.name)
-                        issueNote = ""
-                    }.buttonStyle(.bordered)
+            } else {
+                AurixCard {
+                    ForEach(store.state.ledger.prefix(40)) { l in
+                        Text("\(l.teamName): \(l.delta > 0 ? "+" : "")\(l.delta) \(l.partId) — \(l.note) (\(l.actorName))")
+                            .font(.caption2).foregroundStyle(c.soft)
+                    }
                 }
-            }
-        }
-
-        SectionHeading("Lab Stock Inventory")
-        ForEach(Array(store.state.stock.keys.sorted()), id: \.self) { pid in
-            AurixCard {
-                HStack {
-                    Text(store.content.partNames[pid] ?? pid).font(.subheadline.bold()).foregroundStyle(c.fg)
-                    Spacer()
-                    AurixBadge("\(store.state.stock[pid] ?? 0) left", tone: (store.state.stock[pid] ?? 0) < 3 ? .red : .green)
-                }
-            }
-        }
-
-        SectionHeading("Recent Ledger")
-        ForEach(store.state.ledger.prefix(12)) { entry in
-            AurixCard {
-                HStack {
-                    Text("\(entry.teamName) • \(entry.partId)").font(.caption.bold()).foregroundStyle(c.fg)
-                    Spacer()
-                    AurixBadge(entry.delta > 0 ? "+\(entry.delta)" : "\(entry.delta)", tone: entry.delta > 0 ? .blue : .green)
-                }
-                Text("\(entry.note) — by \(entry.actorName)").font(.caption2).foregroundStyle(c.muted)
             }
         }
     }
 
-    @ViewBuilder
     private var attendanceSection: some View {
-        let q = attendanceQuery.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        let filtered = store.state.members.filter {
-            q.isEmpty || $0.name.lowercased().contains(q) || $0.regNo.lowercased().contains(q)
-        }
-        SectionHeading("Session Attendance Check-In")
-        TextField("Search name or reg no...", text: $attendanceQuery).textFieldStyle(.roundedBorder)
-        ForEach(filtered) { m in
+        VStack(alignment: .leading, spacing: 12) {
             AurixCard {
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(m.name).font(.headline).foregroundStyle(c.fg)
-                        Text("\(m.regNo) • \(m.branch) • Present: \(m.presentCount) (Streak \(m.streak))").font(.caption).foregroundStyle(c.muted)
+                Picker("Session", selection: $selectedSession) {
+                    ForEach(store.content.sessions) { s in
+                        Text("S\(s.n): \(s.title)").tag(s.n)
                     }
-                    Spacer()
-                    Button("+1 Check In") {
-                        hapticTap()
-                        store.toggleAttendance(memberEmail: m.email)
+                }
+                HStack {
+                    Button("Mark Team Present") {
+                        let count = store.markTeamAttendanceSession(session: selectedSession, teamId: selectedTeamId, status: .present, onlyUnmarked: true, actorEmail: host.email, actorName: host.name)
+                        banner = "Marked \(count) members present."
+                    }
+                    .buttonStyle(.borderedProminent)
+                    Picker("Team", selection: $selectedTeamId) {
+                        ForEach(store.state.teams) { t in Text(t.name).tag(t.id) }
+                    }
+                }
+            }
+            ForEach(store.state.members) { m in
+                let rec = store.state.attendance.first { $0.session == selectedSession && $0.email.lowercased() == m.email.lowercased() }
+                AurixCard {
+                    HStack {
+                        VStack(alignment: .leading) {
+                            Text(m.name).font(.caption.weight(.bold))
+                            Text(m.teamId ?? "No team").font(.caption2).foregroundStyle(c.muted)
+                        }
+                        Spacer()
+                        HStack(spacing: 4) {
+                            ForEach(AttendanceStatus.allCases, id: \.self) { st in
+                                Button(String(st.label.prefix(1))) {
+                                    store.markAttendanceSession(session: selectedSession, email: m.email, status: st, actorEmail: host.email, actorName: host.name)
+                                }
+                                .font(.caption2.bold())
+                                .padding(6)
+                                .background(rec?.status == st ? c.green : c.surfaceElevated, in: Circle())
+                                .foregroundStyle(rec?.status == st ? .white : c.text)
+                            }
+                            if rec != nil {
+                                Button("Undo") {
+                                    store.markAttendanceSession(session: selectedSession, email: m.email, status: nil, actorEmail: host.email, actorName: host.name)
+                                }
+                                .font(.caption2).foregroundStyle(c.red)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private var submissionsSection: some View {
+        let list = store.state.submissions.filter { subFilter == "all" || $0.status == subFilter }
+        return VStack(alignment: .leading, spacing: 12) {
+            Picker("Filter", selection: $subFilter) {
+                Text("All").tag("all"); Text("Pending").tag("pending")
+                Text("Approved").tag("approved"); Text("Changes").tag("changes")
+            }
+            .pickerStyle(.segmented)
+            ForEach(list) { s in
+                AurixCard {
+                    HStack {
+                        Text("\(s.teamName) • \(s.milestoneId.uppercased())").font(.headline)
+                        Spacer()
+                        AurixPill(text: s.status.uppercased(), tint: s.status == "approved" ? c.green : (s.status == "changes" ? c.red : c.yellow))
+                    }
+                    TextField("Reviewer note...", text: $reviewNote).textFieldStyle(.roundedBorder)
+                    HStack {
+                        Button("Approve") { store.reviewSubmission(subId: s.id, status: "approved", note: reviewNote) }
+                            .buttonStyle(.borderedProminent)
+                        Button("Request Changes") { store.reviewSubmission(subId: s.id, status: "changes", note: reviewNote) }
+                            .buttonStyle(.bordered).tint(.red)
+                        if s.status == "approved" {
+                            Button("Reopen") { store.reopenSubmission(subId: s.id) }.buttonStyle(.bordered)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private var doubtsSection: some View {
+        let list = store.state.doubts.filter { doubtFilter == "all" || ($doubtFilter.wrappedValue == "open" ? !$0.resolved : $0.resolved) }
+        return VStack(alignment: .leading, spacing: 12) {
+            Picker("Filter", selection: $doubtFilter) {
+                Text("All").tag("all"); Text("Open").tag("open"); Text("Resolved").tag("resolved")
+            }
+            .pickerStyle(.segmented)
+            ForEach(list) { d in
+                AurixCard {
+                    HStack {
+                        Text("\(d.title) (\(d.teamName))").font(.headline)
+                        Spacer()
+                        AurixPill(text: d.isPublic ? "Public" : d.status.uppercased(), tint: d.resolved ? c.green : c.yellow)
+                    }
+                    Text(d.body).font(.caption).foregroundStyle(c.soft)
+                    TextField("Mentor reply...", text: $replyText).textFieldStyle(.roundedBorder)
+                    HStack {
+                        Button("Reply") {
+                            _ = store.appendDoubtReply(doubtId: d.id, by: host.email, byName: host.name, side: "host", text: replyText)
+                            replyText = ""
+                        }
+                        .buttonStyle(.borderedProminent)
+                        Button(d.isPublic ? "Make Private" : "Share Publicly") {
+                            banner = store.setDoubtPublicExtended(doubtId: d.id, isPublic: !d.isPublic) ?? "Updated visibility."
+                        }
+                        .buttonStyle(.bordered)
+                    }
+                }
+            }
+        }
+    }
+
+    private func loadScoreDraft(teamId: String) {
+        let sc = store.state.scores.first { $0.teamId == teamId }
+        markM1 = sc?.teamMarks["m1"] ?? 6
+        markM2 = sc?.teamMarks["m2"] ?? 5
+        markM3 = sc?.teamMarks["m3"] ?? 6
+        markProto = sc?.teamMarks["prototype"] ?? 28
+        markDoc = sc?.teamMarks["documentation"] ?? 15
+        vivaInputs = sc?.vivaMarks ?? [:]
+        scoreComment = sc?.comment ?? ""
+    }
+
+    private var scoringSection: some View {
+        let team = store.state.teams.first { $0.id == scoreTeamId }
+        let teamMembers = team.map { t in store.state.members.filter { t.memberEmails.contains($0.email) } } ?? []
+        return VStack(alignment: .leading, spacing: 12) {
+            AurixCard {
+                Picker("Team", selection: $scoreTeamId) {
+                    ForEach(store.state.teams) { t in Text(t.name).tag(t.id) }
+                }
+                .onChange(of: scoreTeamId) { _, newId in loadScoreDraft(teamId: newId) }
+
+                Stepper("M1 (0..10): \(markM1)", value: $markM1, in: 0...10)
+                Stepper("M2 (0..10): \(markM2)", value: $markM2, in: 0...10)
+                Stepper("M3 (0..10): \(markM3)", value: $markM3, in: 0...10)
+                Stepper("Prototype (0..35): \(markProto)", value: $markProto, in: 0...35)
+                Stepper("Docs (0..15): \(markDoc)", value: $markDoc, in: 0...15)
+
+                Divider()
+                Text("Individual Viva (/20)").font(.caption.bold())
+                ForEach(teamMembers) { m in
+                    Stepper("\(m.name): \(vivaInputs[m.email] ?? 15) / 20", value: Binding(
+                        get: { vivaInputs[m.email] ?? 15 },
+                        set: { vivaInputs[m.email] = $0 }
+                    ), in: 0...20)
+                }
+
+                TextField("Judge comment", text: $scoreComment).textFieldStyle(.roundedBorder)
+                if let team {
+                    Button("Save Rubric (/80) + Viva (/20)") {
+                        store.saveFullTeamScore(
+                            teamId: team.id,
+                            teamName: team.name,
+                            teamMarks: ["m1": markM1, "m2": markM2, "m3": markM3, "prototype": markProto, "documentation": markDoc],
+                            vivaMarks: vivaInputs,
+                            comment: scoreComment
+                        )
+                        banner = "Saved scores for \(team.name)."
                     }
                     .buttonStyle(.borderedProminent)
                 }
@@ -244,172 +415,37 @@ public struct HostConsoleView: View {
         }
     }
 
-    @ViewBuilder
-    private var teamsSection: some View {
-        SectionHeading("Registered Teams (\(store.state.teams.count))")
-        ForEach(store.state.teams) { t in
-            AurixCard(accentBar: c.accent) {
-                HStack {
-                    Text(t.name).font(.headline).foregroundStyle(c.fg)
-                    Spacer()
-                    AurixBadge("Track \(t.trackId ?? 0)", tone: t.trackId != nil ? .blue : .yellow)
-                }
-                Text("Code: \(t.code) • \(t.memberEmails.count) members • \(t.heldParts.values.reduce(0, +)) kit pcs")
-                    .font(.caption).foregroundStyle(c.muted)
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var doubtsSection: some View {
-        SectionHeading("Doubt Queue (\(store.state.doubts.count))")
-        ForEach(store.state.doubts) { d in
-            AurixCard(accentBar: d.resolved ? c.green : c.yellow) {
-                HStack {
-                    Text(d.title).font(.headline).foregroundStyle(c.fg)
-                    Spacer()
-                    AurixBadge(d.resolved ? "Resolved" : "Open", tone: d.resolved ? .green : .yellow)
-                }
-                Text("\(d.teamName) • \(d.authorName)").font(.caption).foregroundStyle(c.muted)
-                Text(d.body).font(.caption).foregroundStyle(c.soft)
-                TextField("Mentor reply...", text: Binding(
-                    get: { replyText[d.id] ?? (d.reply ?? "") },
-                    set: { replyText[d.id] = $0 }
-                )).textFieldStyle(.roundedBorder)
-                HStack {
-                    Button("Save & Resolve") {
-                        store.replyDoubt(doubtId: d.id, reply: replyText[d.id] ?? (d.reply ?? ""), resolve: true, actorName: host.name)
-                    }.buttonStyle(.borderedProminent)
-                    Button("Save Open") {
-                        store.replyDoubt(doubtId: d.id, reply: replyText[d.id] ?? (d.reply ?? ""), resolve: false, actorName: host.name)
-                    }.buttonStyle(.bordered)
-                }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var reviewsSection: some View {
-        SectionHeading("Milestone Submissions (\(store.state.submissions.count))")
-        ForEach(store.state.submissions) { sub in
-            AurixCard(accentBar: sub.status == "approved" ? c.green : c.yellow) {
-                HStack {
-                    Text("\(sub.teamName) • \(sub.milestoneId.uppercased())").font(.headline).foregroundStyle(c.fg)
-                    Spacer()
-                    AurixBadge(sub.status.uppercased(), tone: sub.status == "approved" ? .green : (sub.status == "changes" ? .red : .yellow))
-                }
-                ForEach(Array(sub.links.keys.sorted()), id: \.self) { k in
-                    Text("\(k): \(sub.links[k] ?? "")").font(.caption2).foregroundStyle(c.blueText)
-                }
-                TextField("Reviewer feedback", text: Binding(
-                    get: { reviewNote[sub.id] ?? (sub.reviewerNote ?? "") },
-                    set: { reviewNote[sub.id] = $0 }
-                )).textFieldStyle(.roundedBorder)
-                HStack {
-                    Button("Approve") {
-                        store.reviewSubmission(subId: sub.id, status: "approved", note: reviewNote[sub.id] ?? "")
-                    }.buttonStyle(.borderedProminent)
-                    Button("Request Changes") {
-                        store.reviewSubmission(subId: sub.id, status: "changes", note: reviewNote[sub.id] ?? "")
-                    }.buttonStyle(.bordered)
-                }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func scoringSection(activeScoreTeamId: String) -> some View {
-        let teamName = store.state.teams.first(where: { $0.id == activeScoreTeamId })?.name ?? "Team"
-        let total = marksDraft.values.reduce(0, +)
-
-        SectionHeading("Rubric Scoring (/\(store.content.rubric.total))")
-        AurixCard(accentBar: c.accent) {
-            Picker("Team to Score", selection: $scoreTeamId) {
-                ForEach(store.state.teams) { t in Text(t.name).tag(t.id) }
-            }
-            .pickerStyle(.menu)
-            .onChange(of: scoreTeamId) { _, newId in
-                if let sc = store.state.scores.first(where: { $0.teamId == newId }) {
-                    marksDraft = sc.teamMarks
-                    scoreComment = sc.comment
-                } else {
-                    marksDraft = [:]
-                    scoreComment = ""
-                }
-            }
-
-            ForEach(store.content.rubric.team) { item in
-                let val = marksDraft[item.key] ?? 0
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack {
-                        Text(item.label).font(.caption.bold()).foregroundStyle(c.fg)
-                        Spacer()
-                        Text("\(val) / \(item.max)").font(.system(size: 12, weight: .bold, design: .monospaced)).foregroundStyle(c.blueText)
-                    }
-                    Stepper("", value: Binding(
-                        get: { marksDraft[item.key] ?? 0 },
-                        set: { marksDraft[item.key] = min(item.max, max(0, $0)) }
-                    ), in: 0...item.max)
-                    .labelsHidden()
-                }
-                .padding(.vertical, 2)
-            }
-
-            TextField("Judge comment", text: $scoreComment).textFieldStyle(.roundedBorder)
-            HStack {
-                Text("Team Score: \(total)").font(.headline).foregroundStyle(c.greenText)
-                Spacer()
-                Button("Save Score") {
-                    store.saveTeamScore(teamId: activeScoreTeamId, teamName: teamName, marks: marksDraft, comment: scoreComment)
-                }
-                .buttonStyle(.borderedProminent)
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var reportSection: some View {
-        let csv = store.exportCsvReport()
-        if PermissionEngine.can(host.level, .announcementsManage) {
-            SectionHeading("Post Event Announcement")
+    private var announcementsSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
             AurixCard {
-                TextField("Announcement title", text: $annTitle).textFieldStyle(.roundedBorder)
-                TextField("Message body", text: $annBody, axis: .vertical).textFieldStyle(.roundedBorder)
-                Toggle("Pin to top", isOn: $annPinned).font(.caption)
-                Button("Publish Announcement") {
-                    store.postAnnouncement(title: annTitle, body: annBody, author: host.name, pinned: annPinned)
-                    annTitle = ""; annBody = ""
+                Text("Post Announcement").font(.headline)
+                TextField("Title", text: $noticeTitle).textFieldStyle(.roundedBorder)
+                TextEditor(text: $noticeBody).frame(height: 70).overlay(RoundedRectangle(cornerRadius: 8).stroke(c.border))
+                Picker("Target Audience", selection: $noticeTrackId) {
+                    Text("Everyone (Global)").tag(Optional<Int>.none)
+                    ForEach(store.content.tracks) { t in Text("Track \(t.id): \(t.name)").tag(Optional(t.id)) }
+                }
+                Toggle("Pin to Home (max 5)", isOn: $noticePinned)
+                Button("Publish Notice") {
+                    if let e = store.postAnnouncementFull(title: noticeTitle, body: noticeBody, author: host.name, pinned: noticePinned, trackId: noticeTrackId) {
+                        banner = e
+                    } else {
+                        noticeTitle = ""; noticeBody = ""; banner = "Announcement published."
+                    }
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(annTitle.isEmpty || annBody.isEmpty)
             }
-        }
-
-        SectionHeading("Export CSV & Lab Controls")
-        AurixCard {
-            HStack {
-                Text("Team Results CSV").font(.headline).foregroundStyle(c.fg)
-                Spacer()
-                ShareLink(item: csv) {
-                    Label("Export CSV", systemImage: "square.and.arrow.up")
-                        .font(.caption.bold())
+            ForEach(store.state.announcements) { n in
+                AurixCard {
+                    HStack {
+                        Text(n.title).font(.caption.weight(.bold))
+                        Spacer()
+                        Button(n.pinned ? "Unpin" : "Pin") { banner = store.togglePinAnnouncement(id: n.id) }.font(.caption2.bold())
+                        Button("Delete") { store.deleteAnnouncement(id: n.id) }.font(.caption2).foregroundStyle(c.red)
+                    }
+                    Text(n.body).font(.caption2).foregroundStyle(c.soft)
                 }
-            }
-            Text(csv)
-                .font(.system(size: 10, design: .monospaced))
-                .foregroundStyle(c.soft)
-                .padding(8)
-                .background(c.paper)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
-
-            if PermissionEngine.can(host.level, .hostsManage) {
-                Button("Reset Offline Demo Dataset", role: .destructive) {
-                    store.resetDemoData()
-                }
-                .buttonStyle(.bordered)
-                .padding(.top, 6)
             }
         }
     }
 }
-

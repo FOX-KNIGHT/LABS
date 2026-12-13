@@ -78,12 +78,29 @@ public struct HostRecord: Identifiable, Codable, Sendable, Hashable {
     public let name: String
     public let level: HostLevel
     public var active: Bool
+    public var via: String
+    public var addedBy: String
+    public var addedAtIso: String
 
-    public init(email: String, name: String, level: HostLevel, active: Bool) {
+    public init(email: String, name: String, level: HostLevel, active: Bool, via: String = "list", addedBy: String = "", addedAtIso: String = "") {
         self.email = email
         self.name = name
         self.level = level
         self.active = active
+        self.via = via
+        self.addedBy = addedBy
+        self.addedAtIso = addedAtIso
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        email = try c.decode(String.self, forKey: .email)
+        name = try c.decode(String.self, forKey: .name)
+        level = try c.decode(HostLevel.self, forKey: .level)
+        active = try c.decode(Bool.self, forKey: .active)
+        via = try c.decodeIfPresent(String.self, forKey: .via) ?? "list"
+        addedBy = try c.decodeIfPresent(String.self, forKey: .addedBy) ?? ""
+        addedAtIso = try c.decodeIfPresent(String.self, forKey: .addedAtIso) ?? ""
     }
 }
 
@@ -118,10 +135,24 @@ public struct TeamRecord: Identifiable, Codable, Sendable, Hashable {
     public var roles: [String: String]
     public var section: String?
     public var trackId: Int?
+    public var trackPickedAtIso: String?
     public var heldParts: [String: Int]
     public var pathDone: [String: Bool]
+    public var source: String // seed | self | host | import
 
-    public init(id: String, name: String, code: String, memberEmails: [String], roles: [String: String], section: String?, trackId: Int?, heldParts: [String: Int], pathDone: [String: Bool]) {
+    public init(
+        id: String,
+        name: String,
+        code: String,
+        memberEmails: [String],
+        roles: [String: String],
+        section: String?,
+        trackId: Int?,
+        heldParts: [String: Int],
+        pathDone: [String: Bool],
+        trackPickedAtIso: String? = nil,
+        source: String = "seed"
+    ) {
         self.id = id
         self.name = name
         self.code = code
@@ -129,8 +160,25 @@ public struct TeamRecord: Identifiable, Codable, Sendable, Hashable {
         self.roles = roles
         self.section = section
         self.trackId = trackId
+        self.trackPickedAtIso = trackPickedAtIso
         self.heldParts = heldParts
         self.pathDone = pathDone
+        self.source = source
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        code = try c.decode(String.self, forKey: .code)
+        memberEmails = try c.decode([String].self, forKey: .memberEmails)
+        roles = try c.decode([String: String].self, forKey: .roles)
+        section = try c.decodeIfPresent(String.self, forKey: .section)
+        trackId = try c.decodeIfPresent(Int.self, forKey: .trackId)
+        trackPickedAtIso = try c.decodeIfPresent(String.self, forKey: .trackPickedAtIso)
+        heldParts = try c.decode([String: Int].self, forKey: .heldParts)
+        pathDone = try c.decode([String: Bool].self, forKey: .pathDone)
+        source = try c.decodeIfPresent(String.self, forKey: .source) ?? "seed"
     }
 }
 
@@ -156,33 +204,116 @@ public struct LedgerEntry: Identifiable, Codable, Sendable, Hashable {
     }
 }
 
+public struct DoubtReply: Identifiable, Codable, Sendable, Hashable {
+    public let id: String
+    public var by: String
+    public var byName: String
+    public let side: String // member | host
+    public let text: String
+    public let atIso: String
+
+    public init(id: String, by: String, byName: String, side: String, text: String, atIso: String) {
+        self.id = id
+        self.by = by
+        self.byName = byName
+        self.side = side
+        self.text = text
+        self.atIso = atIso
+    }
+}
+
 public struct DoubtRecord: Identifiable, Codable, Sendable, Hashable {
     public let id: String
     public let teamId: String
     public let teamName: String
-    public let authorEmail: String
-    public let authorName: String
+    public var trackId: Int?
+    public var authorEmail: String
+    public var authorName: String
     public let title: String
     public let body: String
+    public let category: String // wiring | code | parts | other
     public let partId: String?
     public var resolved: Bool
+    public var status: String // open | answered | resolved
+    public var isPublic: Bool
     public var reply: String?
     public var replyBy: String?
+    public var replies: [DoubtReply]
     public let createdAtIso: String
+    public var updatedAtIso: String
 
-    public init(id: String, teamId: String, teamName: String, authorEmail: String, authorName: String, title: String, body: String, partId: String?, resolved: Bool, reply: String?, replyBy: String?, createdAtIso: String) {
+    public init(
+        id: String,
+        teamId: String,
+        teamName: String,
+        authorEmail: String,
+        authorName: String,
+        title: String,
+        body: String,
+        partId: String?,
+        resolved: Bool,
+        reply: String?,
+        replyBy: String?,
+        createdAtIso: String,
+        trackId: Int? = nil,
+        category: String = "wiring",
+        status: String? = nil,
+        isPublic: Bool = false,
+        replies: [DoubtReply]? = nil,
+        updatedAtIso: String? = nil
+    ) {
         self.id = id
         self.teamId = teamId
         self.teamName = teamName
+        self.trackId = trackId
         self.authorEmail = authorEmail
         self.authorName = authorName
         self.title = title
         self.body = body
+        self.category = category
         self.partId = partId
         self.resolved = resolved
+        self.status = status ?? (resolved ? "resolved" : (reply != nil ? "answered" : "open"))
+        self.isPublic = isPublic
         self.reply = reply
         self.replyBy = replyBy
+        if let replies {
+            self.replies = replies
+        } else if let reply, !reply.isEmpty {
+            self.replies = [DoubtReply(id: "\(id)-r1", by: "mentor@aurix", byName: replyBy ?? "Mentor", side: "host", text: reply, atIso: createdAtIso)]
+        } else {
+            self.replies = []
+        }
         self.createdAtIso = createdAtIso
+        self.updatedAtIso = updatedAtIso ?? createdAtIso
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        teamId = try c.decode(String.self, forKey: .teamId)
+        teamName = try c.decode(String.self, forKey: .teamName)
+        trackId = try c.decodeIfPresent(Int.self, forKey: .trackId)
+        authorEmail = try c.decode(String.self, forKey: .authorEmail)
+        authorName = try c.decode(String.self, forKey: .authorName)
+        title = try c.decode(String.self, forKey: .title)
+        body = try c.decode(String.self, forKey: .body)
+        category = try c.decodeIfPresent(String.self, forKey: .category) ?? "wiring"
+        partId = try c.decodeIfPresent(String.self, forKey: .partId)
+        resolved = try c.decode(Bool.self, forKey: .resolved)
+        reply = try c.decodeIfPresent(String.self, forKey: .reply)
+        replyBy = try c.decodeIfPresent(String.self, forKey: .replyBy)
+        isPublic = try c.decodeIfPresent(Bool.self, forKey: .isPublic) ?? false
+        createdAtIso = try c.decode(String.self, forKey: .createdAtIso)
+        updatedAtIso = try c.decodeIfPresent(String.self, forKey: .updatedAtIso) ?? createdAtIso
+        if let r = try c.decodeIfPresent([DoubtReply].self, forKey: .replies) {
+            replies = r
+        } else if let reply, !reply.isEmpty {
+            replies = [DoubtReply(id: "\(id)-r1", by: "mentor@aurix", byName: replyBy ?? "Mentor", side: "host", text: reply, atIso: createdAtIso)]
+        } else {
+            replies = []
+        }
+        status = try c.decodeIfPresent(String.self, forKey: .status) ?? (resolved ? "resolved" : (replies.contains { $0.side == "host" } ? "answered" : "open"))
     }
 }
 
@@ -192,19 +323,60 @@ public struct SubmissionRecord: Identifiable, Codable, Sendable, Hashable {
     public let teamName: String
     public let milestoneId: String
     public var links: [String: String]
+    public var note: String
     public var status: String // pending | approved | changes
+    public var version: Int
+    public var submittedBy: String?
     public var reviewerNote: String?
-    public let updatedAtIso: String
+    public var reviewedBy: String?
+    public var reviewedAtIso: String?
+    public var updatedAtIso: String
 
-    public init(id: String, teamId: String, teamName: String, milestoneId: String, links: [String: String], status: String, reviewerNote: String?, updatedAtIso: String) {
+    public init(
+        id: String,
+        teamId: String,
+        teamName: String,
+        milestoneId: String,
+        links: [String: String],
+        status: String,
+        reviewerNote: String?,
+        updatedAtIso: String,
+        note: String = "",
+        version: Int = 1,
+        submittedBy: String? = nil,
+        reviewedBy: String? = nil,
+        reviewedAtIso: String? = nil
+    ) {
         self.id = id
         self.teamId = teamId
         self.teamName = teamName
         self.milestoneId = milestoneId
         self.links = links
+        self.note = note
         self.status = status
+        self.version = version
+        self.submittedBy = submittedBy
         self.reviewerNote = reviewerNote
+        self.reviewedBy = reviewedBy
+        self.reviewedAtIso = reviewedAtIso
         self.updatedAtIso = updatedAtIso
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        teamId = try c.decode(String.self, forKey: .teamId)
+        teamName = try c.decode(String.self, forKey: .teamName)
+        milestoneId = try c.decode(String.self, forKey: .milestoneId)
+        links = try c.decode([String: String].self, forKey: .links)
+        note = try c.decodeIfPresent(String.self, forKey: .note) ?? ""
+        status = try c.decode(String.self, forKey: .status)
+        version = try c.decodeIfPresent(Int.self, forKey: .version) ?? 1
+        submittedBy = try c.decodeIfPresent(String.self, forKey: .submittedBy)
+        reviewerNote = try c.decodeIfPresent(String.self, forKey: .reviewerNote)
+        reviewedBy = try c.decodeIfPresent(String.self, forKey: .reviewedBy)
+        reviewedAtIso = try c.decodeIfPresent(String.self, forKey: .reviewedAtIso)
+        updatedAtIso = try c.decode(String.self, forKey: .updatedAtIso)
     }
 }
 
@@ -223,6 +395,22 @@ public struct ScoreRecord: Identifiable, Codable, Sendable, Hashable {
         self.vivaMarks = vivaMarks
         self.comment = comment
     }
+
+    public func teamTotal(rubric: RubricDef) -> Int {
+        rubric.team.reduce(0) { $0 + (teamMarks[$1.key] ?? 0) }
+    }
+
+    public func vivaAverage() -> Double? {
+        guard !vivaMarks.isEmpty else { return nil }
+        let sum = vivaMarks.values.reduce(0, +)
+        return Double(sum) / Double(vivaMarks.count)
+    }
+
+    public func overallTotal(rubric: RubricDef) -> Double {
+        let base = Double(teamTotal(rubric: rubric))
+        let viva = vivaAverage() ?? 0.0
+        return ((base + viva) * 10.0).rounded() / 10.0
+    }
 }
 
 public struct AnnouncementRecord: Identifiable, Codable, Sendable, Hashable {
@@ -231,14 +419,172 @@ public struct AnnouncementRecord: Identifiable, Codable, Sendable, Hashable {
     public let body: String
     public let author: String
     public var pinned: Bool
+    public var trackId: Int?
     public let createdAtIso: String
 
-    public init(id: String, title: String, body: String, author: String, pinned: Bool, createdAtIso: String) {
+    public init(id: String, title: String, body: String, author: String, pinned: Bool, createdAtIso: String, trackId: Int? = nil) {
         self.id = id
         self.title = title
         self.body = body
         self.author = author
         self.pinned = pinned
+        self.trackId = trackId
+        self.createdAtIso = createdAtIso
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        title = try c.decode(String.self, forKey: .title)
+        body = try c.decode(String.self, forKey: .body)
+        author = try c.decode(String.self, forKey: .author)
+        pinned = try c.decode(Bool.self, forKey: .pinned)
+        trackId = try c.decodeIfPresent(Int.self, forKey: .trackId)
+        createdAtIso = try c.decode(String.self, forKey: .createdAtIso)
+    }
+}
+
+public enum AttendanceStatus: String, Codable, Sendable, CaseIterable {
+    case present
+    case late
+    case absent
+    case excused
+
+    public var label: String {
+        switch self {
+        case .present: "Present"
+        case .late: "Late"
+        case .absent: "Absent"
+        case .excused: "Excused"
+        }
+    }
+}
+
+public struct AttendanceRecord: Identifiable, Codable, Sendable, Hashable {
+    public let id: String
+    public let session: Int
+    public let email: String
+    public let name: String
+    public var teamId: String?
+    public var status: AttendanceStatus
+    public var note: String
+    public var markedBy: String
+    public var markedByName: String
+    public var markedAtIso: String
+
+    public init(
+        session: Int,
+        email: String,
+        name: String,
+        teamId: String?,
+        status: AttendanceStatus,
+        note: String = "",
+        markedBy: String,
+        markedByName: String,
+        markedAtIso: String
+    ) {
+        self.id = "\(session)__\(email)"
+        self.session = session
+        self.email = email
+        self.name = name
+        self.teamId = teamId
+        self.status = status
+        self.note = note
+        self.markedBy = markedBy
+        self.markedByName = markedByName
+        self.markedAtIso = markedAtIso
+    }
+}
+
+public struct SwapRequestRecord: Identifiable, Codable, Sendable, Hashable {
+    public let id: String
+    public var requester: String
+    public var requesterName: String
+    public let teamId: String
+    public let teamName: String
+    public let kind: String // swap | move
+    public var withEmail: String?
+    public var withName: String?
+    public let toTeamId: String?
+    public let toTeamName: String?
+    public var reason: String
+    public var status: String // pending | approved | rejected | cancelled
+    public let createdAtIso: String
+    public var decidedBy: String?
+    public var decidedAtIso: String?
+    public var decisionNote: String
+
+    public init(
+        id: String,
+        requester: String,
+        requesterName: String,
+        teamId: String,
+        teamName: String,
+        kind: String,
+        withEmail: String? = nil,
+        withName: String? = nil,
+        toTeamId: String? = nil,
+        toTeamName: String? = nil,
+        reason: String,
+        status: String = "pending",
+        createdAtIso: String,
+        decidedBy: String? = nil,
+        decidedAtIso: String? = nil,
+        decisionNote: String = ""
+    ) {
+        self.id = id
+        self.requester = requester
+        self.requesterName = requesterName
+        self.teamId = teamId
+        self.teamName = teamName
+        self.kind = kind
+        self.withEmail = withEmail
+        self.withName = withName
+        self.toTeamId = toTeamId
+        self.toTeamName = toTeamName
+        self.reason = reason
+        self.status = status
+        self.createdAtIso = createdAtIso
+        self.decidedBy = decidedBy
+        self.decidedAtIso = decidedAtIso
+        self.decisionNote = decisionNote
+    }
+}
+
+public struct HostCodeRecord: Identifiable, Codable, Sendable, Hashable {
+    public var id: String { code }
+    public let code: String
+    public let level: HostLevel
+    public let maxUses: Int
+    public var uses: Int
+    public var usedBy: [String]
+    public let expiresAtIso: String
+    public var revoked: Bool
+    public let note: String
+    public let createdBy: String
+    public let createdAtIso: String
+
+    public init(
+        code: String,
+        level: HostLevel,
+        maxUses: Int,
+        uses: Int = 0,
+        usedBy: [String] = [],
+        expiresAtIso: String,
+        revoked: Bool = false,
+        note: String,
+        createdBy: String,
+        createdAtIso: String
+    ) {
+        self.code = code
+        self.level = level
+        self.maxUses = maxUses
+        self.uses = uses
+        self.usedBy = usedBy
+        self.expiresAtIso = expiresAtIso
+        self.revoked = revoked
+        self.note = note
+        self.createdBy = createdBy
         self.createdAtIso = createdAtIso
     }
 }
@@ -246,17 +592,144 @@ public struct AnnouncementRecord: Identifiable, Codable, Sendable, Hashable {
 public struct EventState: Codable, Sendable {
     public var editionName: String
     public var joinCode: String
-    public var trackPickMode: String // closed | open | locked
+    public var joinMode: String // code | domain | roster
+    public var allowedDomains: [String]
+    public var trackPickMode: String // closed | turns | open | locked
+    public var seatsPerTrack: Int
+    public var maxTeamSize: Int
+    public var scanLimit: Int
+    public var scannerOn: Bool
+    public var scannerLaptop: Bool
+    public var selfFormation: Bool
+    public var swapRequestsEnabled: Bool
+    public var showLeaderboard: Bool
+    public var liveRefresh: Bool
+    public var eventPaused: Bool
+    public var startDateIso: String
+    public var milestoneOpen: [String: Bool]
+    public var milestoneDue: [String: String]
+    public var pickOrder: [String]
     public var hosts: [HostRecord]
+    public var hostCodes: [HostCodeRecord]
     public var members: [MemberRecord]
     public var teams: [TeamRecord]
+    public var swaps: [SwapRequestRecord]
+    public var attendance: [AttendanceRecord]
     public var stock: [String: Int]
+    public var stockWrittenOff: [String: Int]
     public var ledger: [LedgerEntry]
     public var doubts: [DoubtRecord]
     public var submissions: [SubmissionRecord]
     public var scores: [ScoreRecord]
     public var announcements: [AnnouncementRecord]
     public var activity: [String]
+
+    public init(
+        editionName: String,
+        joinCode: String,
+        joinMode: String = "code",
+        allowedDomains: [String] = ["soa.ac.in", "iter.soa.ac.in"],
+        trackPickMode: String,
+        seatsPerTrack: Int = 2,
+        maxTeamSize: Int = 5,
+        scanLimit: Int = 8,
+        scannerOn: Bool = true,
+        scannerLaptop: Bool = false,
+        selfFormation: Bool = true,
+        swapRequestsEnabled: Bool = true,
+        showLeaderboard: Bool = true,
+        liveRefresh: Bool = true,
+        eventPaused: Bool = false,
+        startDateIso: String = "2026-12-01",
+        milestoneOpen: [String: Bool] = ["m1": true, "m2": true, "m3": false],
+        milestoneDue: [String: String] = ["m1": "2026-12-18", "m2": "2027-01-08", "m3": "2027-01-22"],
+        pickOrder: [String] = [],
+        hosts: [HostRecord],
+        hostCodes: [HostCodeRecord] = [],
+        members: [MemberRecord],
+        teams: [TeamRecord],
+        swaps: [SwapRequestRecord] = [],
+        attendance: [AttendanceRecord] = [],
+        stock: [String: Int],
+        stockWrittenOff: [String: Int] = [:],
+        ledger: [LedgerEntry],
+        doubts: [DoubtRecord],
+        submissions: [SubmissionRecord],
+        scores: [ScoreRecord],
+        announcements: [AnnouncementRecord],
+        activity: [String]
+    ) {
+        self.editionName = editionName
+        self.joinCode = joinCode
+        self.joinMode = joinMode
+        self.allowedDomains = allowedDomains
+        self.trackPickMode = trackPickMode
+        self.seatsPerTrack = seatsPerTrack
+        self.maxTeamSize = maxTeamSize
+        self.scanLimit = scanLimit
+        self.scannerOn = scannerOn
+        self.scannerLaptop = scannerLaptop
+        self.selfFormation = selfFormation
+        self.swapRequestsEnabled = swapRequestsEnabled
+        self.showLeaderboard = showLeaderboard
+        self.liveRefresh = liveRefresh
+        self.eventPaused = eventPaused
+        self.startDateIso = startDateIso
+        self.milestoneOpen = milestoneOpen
+        self.milestoneDue = milestoneDue
+        self.pickOrder = pickOrder
+        self.hosts = hosts
+        self.hostCodes = hostCodes
+        self.members = members
+        self.teams = teams
+        self.swaps = swaps
+        self.attendance = attendance
+        self.stock = stock
+        self.stockWrittenOff = stockWrittenOff
+        self.ledger = ledger
+        self.doubts = doubts
+        self.submissions = submissions
+        self.scores = scores
+        self.announcements = announcements
+        self.activity = activity
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        editionName = try c.decode(String.self, forKey: .editionName)
+        joinCode = try c.decode(String.self, forKey: .joinCode)
+        joinMode = try c.decodeIfPresent(String.self, forKey: .joinMode) ?? "code"
+        allowedDomains = try c.decodeIfPresent([String].self, forKey: .allowedDomains) ?? ["soa.ac.in", "iter.soa.ac.in"]
+        trackPickMode = try c.decode(String.self, forKey: .trackPickMode)
+        seatsPerTrack = try c.decodeIfPresent(Int.self, forKey: .seatsPerTrack) ?? 2
+        maxTeamSize = try c.decodeIfPresent(Int.self, forKey: .maxTeamSize) ?? 5
+        scanLimit = try c.decodeIfPresent(Int.self, forKey: .scanLimit) ?? 8
+        scannerOn = try c.decodeIfPresent(Bool.self, forKey: .scannerOn) ?? true
+        scannerLaptop = try c.decodeIfPresent(Bool.self, forKey: .scannerLaptop) ?? false
+        selfFormation = try c.decodeIfPresent(Bool.self, forKey: .selfFormation) ?? true
+        swapRequestsEnabled = try c.decodeIfPresent(Bool.self, forKey: .swapRequestsEnabled) ?? true
+        showLeaderboard = try c.decodeIfPresent(Bool.self, forKey: .showLeaderboard) ?? true
+        liveRefresh = try c.decodeIfPresent(Bool.self, forKey: .liveRefresh) ?? true
+        eventPaused = try c.decodeIfPresent(Bool.self, forKey: .eventPaused) ?? false
+        startDateIso = try c.decodeIfPresent(String.self, forKey: .startDateIso) ?? "2026-12-01"
+        milestoneOpen = try c.decodeIfPresent([String: Bool].self, forKey: .milestoneOpen) ?? ["m1": true, "m2": true, "m3": false]
+        milestoneDue = try c.decodeIfPresent([String: String].self, forKey: .milestoneDue) ?? ["m1": "2026-12-18", "m2": "2027-01-08", "m3": "2027-01-22"]
+        pickOrder = try c.decodeIfPresent([String].self, forKey: .pickOrder) ?? []
+        hosts = try c.decode([HostRecord].self, forKey: .hosts)
+        hostCodes = try c.decodeIfPresent([HostCodeRecord].self, forKey: .hostCodes) ?? []
+        members = try c.decode([MemberRecord].self, forKey: .members)
+        teams = try c.decode([TeamRecord].self, forKey: .teams)
+        swaps = try c.decodeIfPresent([SwapRequestRecord].self, forKey: .swaps) ?? []
+        attendance = try c.decodeIfPresent([AttendanceRecord].self, forKey: .attendance) ?? []
+        stock = try c.decode([String: Int].self, forKey: .stock)
+        stockWrittenOff = try c.decodeIfPresent([String: Int].self, forKey: .stockWrittenOff) ?? [:]
+        ledger = try c.decode([LedgerEntry].self, forKey: .ledger)
+        doubts = try c.decode([DoubtRecord].self, forKey: .doubts)
+        submissions = try c.decode([SubmissionRecord].self, forKey: .submissions)
+        scores = try c.decode([ScoreRecord].self, forKey: .scores)
+        announcements = try c.decode([AnnouncementRecord].self, forKey: .announcements)
+        activity = try c.decode([String].self, forKey: .activity)
+    }
 }
 
 public enum DemoSeeder {
@@ -349,17 +822,17 @@ public enum DemoSeeder {
         ]
 
         let doubts = [
-            DoubtRecord(id: "d-1", teamId: "t-pulse", teamName: "Team Pulse", authorEmail: "diya@demo.aurix.test", authorName: "Diya Mishra", title: "HC-SR04 ECHO pin into ESP32", body: "Do we really need two resistors on ECHO or can we wire ECHO directly to GPIO26?", partId: "hcsr04", resolved: true, reply: "Always wire the 1 kOhm + 2 kOhm divider on ECHO so GPIO26 stays at ~3.3 V instead of 5 V.", replyBy: "Demo Mentor", createdAtIso: now),
-            DoubtRecord(id: "d-2", teamId: "t-quanta", teamName: "Team Quanta", authorEmail: "mentor@demo.aurix.test", authorName: "Demo Mentor", title: "MQ-2 AO reading returns zeros with Wi-Fi", body: "We wired MQ-2 AO to GPIO13 and Wi-Fi broke analogRead.", partId: "mq2", resolved: false, reply: nil, replyBy: nil, createdAtIso: now),
+            DoubtRecord(id: "d-1", teamId: "t-pulse", teamName: "Team Pulse", authorEmail: "diya@demo.aurix.test", authorName: "Diya Mishra", title: "HC-SR04 ECHO pin into ESP32", body: "Do we really need two resistors on ECHO or can we wire ECHO directly to GPIO26?", partId: "hcsr04", resolved: true, reply: "Always wire the 1 kOhm + 2 kOhm divider on ECHO so GPIO26 stays at ~3.3 V instead of 5 V.", replyBy: "Demo Mentor", createdAtIso: now, trackId: 1, category: "wiring", status: "resolved", isPublic: true),
+            DoubtRecord(id: "d-2", teamId: "t-quanta", teamName: "Team Quanta", authorEmail: "mentor@demo.aurix.test", authorName: "Demo Mentor", title: "MQ-2 AO reading returns zeros with Wi-Fi", body: "We wired MQ-2 AO to GPIO13 and Wi-Fi broke analogRead.", partId: "mq2", resolved: false, reply: nil, replyBy: nil, createdAtIso: now, trackId: 5, category: "wiring", status: "open", isPublic: false),
         ]
 
         let submissions = [
-            SubmissionRecord(id: "sub-nova-m1", teamId: "t-nova", teamName: "Team Nova", milestoneId: "m1", links: ["kit-photo": "https://drive.google.com/example-kit", "bench-log": "https://docs.google.com/example-log"], status: "approved", reviewerNote: "Clean 30/100/200 cm ultrasonic log.", updatedAtIso: now),
-            SubmissionRecord(id: "sub-quanta-m1", teamId: "t-quanta", teamName: "Team Quanta", milestoneId: "m1", links: ["kit-photo": "https://drive.google.com/example-quanta"], status: "pending", reviewerNote: nil, updatedAtIso: now),
+            SubmissionRecord(id: "sub-nova-m1", teamId: "t-nova", teamName: "Team Nova", milestoneId: "m1", links: ["kit-photo": "https://drive.google.com/example-kit", "bench-log": "https://docs.google.com/example-log"], status: "approved", reviewerNote: "Clean 30/100/200 cm ultrasonic log.", updatedAtIso: now, note: "Measured with 1 k + 2 k voltage divider on GPIO26.", version: 1, submittedBy: "aarav@demo.aurix.test", reviewedBy: "mentor@demo.aurix.test", reviewedAtIso: now),
+            SubmissionRecord(id: "sub-quanta-m1", teamId: "t-quanta", teamName: "Team Quanta", milestoneId: "m1", links: ["kit-photo": "https://drive.google.com/example-quanta"], status: "pending", reviewerNote: nil, updatedAtIso: now, note: "Baseline MQ-2 + OLED bench wiring.", version: 1, submittedBy: "mentor@demo.aurix.test"),
         ]
 
         let scores = [
-            ScoreRecord(teamId: "t-nova", teamName: "Team Nova", teamMarks: ["m1": 6, "m2": 5, "prototype": 31, "documentation": 16], vivaMarks: ["aarav@demo.aurix.test": 17], comment: "Consistent 3D bench documentation and calibrated drop logs."),
+            ScoreRecord(teamId: "t-nova", teamName: "Team Nova", teamMarks: ["m1": 6, "m2": 5, "m3": 7, "prototype": 31, "documentation": 16], vivaMarks: ["aarav@demo.aurix.test": 17], comment: "Consistent 3D bench documentation and calibrated drop logs."),
             ScoreRecord(teamId: "t-quanta", teamName: "Team Quanta", teamMarks: ["m1": 5, "prototype": 28, "documentation": 14], vivaMarks: [:], comment: "Good OLED readout; move MQ-2 AO to ADC1 GPIO34."),
         ]
 
@@ -368,14 +841,49 @@ public enum DemoSeeder {
             AnnouncementRecord(id: "a-2", title: "SIH'27 Hardware Platform Preview", body: "Check the SIH'27 plan tab for the ESP32-S3 shared node architecture, power calculator, and 8 project specs.", author: "Demo Mentor", pinned: false, createdAtIso: now),
         ]
 
+        var attendance: [AttendanceRecord] = []
+        for m in members {
+            for s in 1...min(3, max(1, m.presentCount)) {
+                attendance.append(AttendanceRecord(session: s, email: m.email, name: m.name, teamId: m.teamId, status: .present, note: "", markedBy: "lead@demo.aurix.test", markedByName: "Demo Lead", markedAtIso: now))
+            }
+        }
+
+        let hostCodes = [
+            HostCodeRecord(code: "AURIXMNT2026", level: .mentor, maxUses: 5, uses: 1, usedBy: ["mentor@demo.aurix.test"], expiresAtIso: "2027-08-01T00:00:00Z", revoked: false, note: "Batch 2026 mentor onboarding", createdBy: "lead@demo.aurix.test", createdAtIso: now)
+        ]
+
+        let swaps = [
+            SwapRequestRecord(id: "sw-1", requester: "kabir@demo.aurix.test", requesterName: "Kabir Das", teamId: "t-vector", teamName: "Team Vector", kind: "move", toTeamId: "t-orbit", toTeamName: "Team Orbit", reason: "Schedule aligns better with Section A morning bench.", status: "pending", createdAtIso: now)
+        ]
+
         return EventState(
             editionName: "AURIX IoT Lab (offline ready)",
             joinCode: DemoPersonas.eventCode,
+            joinMode: "code",
+            allowedDomains: ["soa.ac.in", "iter.soa.ac.in"],
             trackPickMode: "open",
+            seatsPerTrack: 2,
+            maxTeamSize: 5,
+            scanLimit: 8,
+            scannerOn: true,
+            scannerLaptop: false,
+            selfFormation: true,
+            swapRequestsEnabled: true,
+            showLeaderboard: true,
+            liveRefresh: true,
+            eventPaused: false,
+            startDateIso: "2026-12-01",
+            milestoneOpen: ["m1": true, "m2": true, "m3": false],
+            milestoneDue: ["m1": "2026-12-18", "m2": "2027-01-08", "m3": "2027-01-22"],
+            pickOrder: teams.map(\.id),
             hosts: hosts,
+            hostCodes: hostCodes,
             members: members,
             teams: teams,
+            swaps: swaps,
+            attendance: attendance,
             stock: content.labStock,
+            stockWrittenOff: [:],
             ledger: ledger,
             doubts: doubts,
             submissions: submissions,

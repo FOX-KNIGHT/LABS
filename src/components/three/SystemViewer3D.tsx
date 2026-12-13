@@ -7,7 +7,7 @@
 import type {} from "@react-three/fiber";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer, OrbitControls } from "@react-three/drei";
-import { Cpu, Focus, Layers, Pause, Play, RotateCcw, Tag, Unplug, Wifi, Zap } from "lucide-react";
+import { Activity, Camera, Cpu, Focus, Grid3x3, Layers, Maximize2, Minimize2, Pause, Play, RotateCcw, Tag, Unplug, Wifi, Zap, ZoomIn, ZoomOut } from "lucide-react";
 import { Component, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import * as THREE from "three";
 import type { Esp32Ref } from "@/content/part-types";
@@ -23,6 +23,7 @@ import {
   type PlacedPart3D,
   type SystemLayoutPlan,
   type SystemPin3D,
+  type SystemResistor3D,
   type SystemWire3D,
 } from "./system-layout";
 import { gridFloor, softShadow } from "./textures";
@@ -101,7 +102,19 @@ function BlobShadow({ pos, r }: { pos: V3; r: number }) {
   );
 }
 
-function StudioLights({ center, radius, floor }: { center: V3; radius: number; floor: number }) {
+function useLightTheme(): boolean {
+  const [light, setLight] = useState(false);
+  useEffect(() => {
+    const check = () => setLight(document.documentElement.dataset.theme === "light");
+    check();
+    const mo = new MutationObserver(check);
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => mo.disconnect();
+  }, []);
+  return light;
+}
+
+function StudioLights({ center, radius, floor, lightTheme }: { center: V3; radius: number; floor: number; lightTheme: boolean }) {
   const light = useRef<THREE.DirectionalLight>(null);
   useLayoutEffect(() => {
     const l = light.current;
@@ -123,31 +136,52 @@ function StudioLights({ center, radius, floor }: { center: V3; radius: number; f
   return (
     <>
       <Environment resolution={256}>
-        <color attach="background" args={["#1c2338"]} />
-        <Lightformer form="rect" intensity={2.2} color="#ffffff" position={[0, 8, 2]} rotation-x={Math.PI / 2} scale={[18, 12, 1]} />
+        <color attach="background" args={[lightTheme ? "#d4dff0" : "#1c2338"]} />
+        <Lightformer form="rect" intensity={lightTheme ? 2.5 : 2.2} color="#ffffff" position={[0, 8, 2]} rotation-x={Math.PI / 2} scale={[18, 12, 1]} />
         <Lightformer form="rect" intensity={1.5} color="#cfe0ff" position={[-10, 4, 2]} rotation-y={Math.PI / 2} scale={[12, 5, 1]} />
         <Lightformer form="rect" intensity={1.3} color="#ffe8d0" position={[10, 4, -3]} rotation-y={-Math.PI / 2} scale={[12, 4, 1]} />
         <Lightformer form="rect" intensity={0.9} color="#ffffff" position={[0, 3, 12]} scale={[14, 3.5, 1]} />
         <Lightformer form="ring" intensity={1.0} color="#9fc0ff" position={[0, 1.5, -12]} scale={8} />
-        <Lightformer form="rect" intensity={1.15} color="#dfe6f5" position={[0, -3, 0]} rotation-x={-Math.PI / 2} scale={[42, 42, 1]} />
+        <Lightformer form="rect" intensity={lightTheme ? 1.5 : 1.15} color="#dfe6f5" position={[0, -3, 0]} rotation-x={-Math.PI / 2} scale={[42, 42, 1]} />
       </Environment>
-      <ambientLight intensity={0.22} />
+      <ambientLight intensity={lightTheme ? 0.36 : 0.22} />
       <directionalLight ref={light} castShadow intensity={1.45} color="#fff5ea" shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.03} shadow-radius={5} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[center[0], 0.004, center[2]]} receiveShadow renderOrder={-2}>
         <planeGeometry args={[floor, floor]} />
-        <shadowMaterial transparent opacity={0.42} />
+        <shadowMaterial transparent opacity={lightTheme ? 0.26 : 0.42} />
       </mesh>
     </>
   );
 }
 
-function GridFloor({ size, center }: { size: number; center: V3 }) {
-  const map = useMemo(() => gridFloor(size), [size]);
+function GridFloor({ size, center, lightTheme }: { size: number; center: V3; lightTheme: boolean }) {
+  const map = useMemo(() => gridFloor(size, lightTheme), [size, lightTheme]);
   return (
     <mesh position={[center[0], -0.04, center[2]]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={-3}>
       <planeGeometry args={[size, size]} />
       <meshBasicMaterial map={map} transparent depthWrite={false} toneMapped={false} />
     </mesh>
+  );
+}
+
+function AxialResistor3D({ item }: { item: SystemResistor3D }) {
+  return (
+    <group position={item.pos} rotation={[0, item.rotY, Math.PI / 2]}>
+      <mesh>
+        <cylinderGeometry args={[0.025, 0.025, 0.72, 10]} />
+        <meshStandardMaterial color="#c8cfd9" metalness={0.85} roughness={0.22} />
+      </mesh>
+      <mesh>
+        <cylinderGeometry args={[0.095, 0.095, 0.34, 16]} />
+        <meshStandardMaterial color="#d9c29c" roughness={0.55} />
+      </mesh>
+      {item.bands.map((col, idx) => (
+        <mesh key={idx} position={[0, -0.08 + idx * 0.08, 0]}>
+          <cylinderGeometry args={[0.099, 0.099, 0.036, 16]} />
+          <meshStandardMaterial color={col} roughness={0.4} />
+        </mesh>
+      ))}
+    </group>
   );
 }
 
@@ -304,7 +338,7 @@ function ModuleFootprintRing({ mod, selected }: { mod: PlacedPart3D; selected: b
 
 // ───────────────────────── camera rig ─────────────────────────
 
-type CamView = "fit" | "top" | "esp" | "focus";
+type CamView = "fit" | "top" | "front" | "esp" | "focus" | "zoomIn" | "zoomOut";
 interface CamCommand {
   n: number;
   kind: CamView;
@@ -395,11 +429,22 @@ function Rig({
       az = 0;
       el = 1.46;
       d = fitDistance(sz, az, el, aspect, 8);
+    } else if (command.kind === "front") {
+      az = 0.08;
+      el = 0.42;
+      d = fitDistance(sz, az, el, aspect, 8);
     } else if (command.kind === "esp") {
       target = new THREE.Vector3(0, 0.45, 0.25);
       az = 0.18;
       el = 0.92;
       d = 9.2;
+    } else if (command.kind === "zoomIn" || command.kind === "zoomOut") {
+      const cur = camera.position.clone().sub(ctl.target);
+      const curLen = Math.max(cur.length(), 1e-6);
+      target = ctl.target.clone();
+      az = Math.atan2(cur.x, cur.z);
+      el = Math.asin(THREE.MathUtils.clamp(cur.y / curLen, -1, 1));
+      d = THREE.MathUtils.clamp(curLen * (command.kind === "zoomIn" ? 0.78 : 1.28), 2.8, Math.max(36, dFit * 2.5));
     } else if (command.kind === "focus" && command.point) {
       target = new THREE.Vector3(...command.point);
       const cur = camera.position.clone().sub(ctl.target);
@@ -631,9 +676,13 @@ export default function SystemViewer3D({
   className,
 }: SystemViewer3DProps) {
   const reduced = useReducedMotion();
+  const lightTheme = useLightTheme();
   const [supported, setSupported] = useState<boolean | null>(null);
   const [coarse, setCoarse] = useState(false);
   const [labelsOn, setLabelsOn] = useState(true);
+  const [gridOn, setGridOn] = useState(true);
+  const [pulseOn, setPulseOn] = useState(true);
+  const [expanded, setExpanded] = useState(false);
   const [spinWanted, setSpinWanted] = useState(false);
   const [touched, setTouched] = useState(false);
   const [resetKey, setResetKey] = useState(0);
@@ -641,6 +690,7 @@ export default function SystemViewer3D({
   const [command, setCommand] = useState<CamCommand | null>(null);
 
   const boxRef = useRef<HTMLDivElement>(null);
+  const canvasDomRef = useRef<HTMLCanvasElement | null>(null);
   const modelsRef = useRef<THREE.Group>(null);
   const listeners = useRef(new Set<ProjectionListener>());
   const lastPts = useRef(new Map<string, ScreenPt>());
@@ -661,6 +711,15 @@ export default function SystemViewer3D({
     el.addEventListener("wheel", onWheel, { capture: true });
     return () => el.removeEventListener("wheel", onWheel, { capture: true });
   }, [supported]);
+
+  useEffect(() => {
+    if (!expanded) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setExpanded(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [expanded]);
 
   const sendCommand = useCallback((c: Omit<CamCommand, "n">) => {
     setCommand({ ...c, n: ++cmdCounter.current });
@@ -697,19 +756,30 @@ export default function SystemViewer3D({
 
   const nearestPin = (x: number, y: number, reach: number): SystemPin3D | null => {
     let best: SystemPin3D | null = null;
-    let bestD = reach;
+    let bestScore = Infinity;
     for (const p of allPins) {
       if (!p.pickable) continue;
-      // When no source wire is armed, boost priority of component pins slightly vs dense ESP32 pins
       const pt = lastPts.current.get(p.key);
       if (!pt || pt.behind) continue;
       const d = Math.hypot(pt.x - x, pt.y - y);
-      if (d <= bestD) {
+      if (d > reach) continue;
+      const score = !armedPin && p.on === "part" ? d - 5.5 : d;
+      if (score < bestScore) {
         best = p;
-        bestD = d;
+        bestScore = score;
       }
     }
     return best;
+  };
+
+  const captureSnapshot = () => {
+    const canvas = canvasDomRef.current;
+    if (!canvas) return;
+    const url = canvas.toDataURL("image/png");
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `aurix-3d-bench-${plan.placed.length}parts.png`;
+    a.click();
   };
 
   const inUi = (e: ReactPointerEvent) => !!(e.target as HTMLElement).closest("button,[data-ui]");
@@ -724,7 +794,10 @@ export default function SystemViewer3D({
     if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6) return;
     const r = box.getBoundingClientRect();
     const hit = nearestPin(e.clientX - r.left, e.clientY - r.top, e.pointerType === "touch" ? 24 : 14);
-    if (!hit) return;
+    if (!hit) {
+      if (!armedPin) onSelectPart(null);
+      return;
+    }
     if (hit.on === "part" && hit.instanceId && hit.pinId) {
       onPickPartPin({
         instanceId: hit.instanceId,
@@ -756,7 +829,7 @@ export default function SystemViewer3D({
   };
 
   const wantSpin = spinWanted && !touched && !reduced && !armedPin;
-  const animate = wantSpin || !reduced;
+  const animate = !reduced && (wantSpin || pulseOn || plan.hasError || !!armedPin);
   const floorSize = Math.ceil((plan.boundsRadius * 4.5) / 10) * 10;
   const partCountKey = `${plan.placed.length}:${showBreadboard ? "bb" : "nobb"}`;
 
@@ -781,7 +854,11 @@ export default function SystemViewer3D({
       onPointerUp={onPointerUp}
       onPointerMove={onPointerMove}
       onPointerLeave={() => tip.current?.hide()}
-      className={cn("stage ticks plate relative min-h-[480px] w-full touch-pan-y select-none overflow-hidden rounded-[10px] border border-line lg:min-h-[620px]", className)}
+      className={cn(
+        "stage ticks plate touch-pan-y select-none overflow-hidden border border-line",
+        expanded ? "fixed inset-3 z-50 rounded-xl shadow-2xl sm:inset-5" : "relative min-h-[480px] w-full rounded-[10px] lg:min-h-[620px]",
+        !expanded && className,
+      )}
     >
       {supported === false ? (
         fallback
@@ -791,16 +868,17 @@ export default function SystemViewer3D({
             shadows
             frameloop={animate ? "always" : "demand"}
             dpr={[1, 2]}
-            gl={{ antialias: true, alpha: true }}
+            gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}
             onCreated={({ gl }) => {
+              canvasDomRef.current = gl.domElement;
               gl.toneMapping = THREE.NeutralToneMapping;
               gl.toneMappingExposure = 1;
             }}
             camera={{ fov: FOV, near: 0.1, far: 450, position: [0, 14, 20] }}
             style={{ position: "absolute", inset: 0 }}
           >
-            <StudioLights center={plan.focusCenter} radius={plan.boundsRadius} floor={floorSize} />
-            <GridFloor size={floorSize} center={plan.focusCenter} />
+            <StudioLights center={plan.focusCenter} radius={plan.boundsRadius} floor={floorSize} lightTheme={lightTheme} />
+            {gridOn ? <GridFloor size={floorSize} center={plan.focusCenter} lightTheme={lightTheme} /> : null}
 
             {plan.blobs.map((b, i) => (
               <BlobShadow key={i} pos={b.pos} r={b.r} />
@@ -837,11 +915,15 @@ export default function SystemViewer3D({
 
             <RadioAndPowerGizmos plan={plan} reduced={reduced} />
 
+            {plan.resistors.map((res) => (
+              <AxialResistor3D key={res.key} item={res} />
+            ))}
+
             {plan.wires.map((w) => (
               <JumperWire3D
                 key={w.key}
                 wire={w}
-                animatePulse={!reduced}
+                animatePulse={!reduced && pulseOn}
                 highlighted={
                   (!!armedPin && w.instanceId === armedPin.instanceId && w.pinId === armedPin.pinId) ||
                   (!!focusRequest && ((focusRequest.instanceId && w.instanceId === focusRequest.instanceId && (!focusRequest.pinId || w.pinId === focusRequest.pinId)) || (focusRequest.espRef && w.espRef === focusRequest.espRef))) ||
@@ -890,7 +972,8 @@ export default function SystemViewer3D({
             {(
               [
                 { kind: "fit", label: "Overview" },
-                { kind: "top", label: "Top view" },
+                { kind: "top", label: "Top" },
+                { kind: "front", label: "Front" },
                 { kind: "esp", label: "ESP32 pins" },
               ] as const
             ).map((v) => (
@@ -911,6 +994,21 @@ export default function SystemViewer3D({
                 {v.label}
               </button>
             ))}
+            {selectedInstanceId ? (
+              <button
+                type="button"
+                data-ui
+                onClick={() => {
+                  const mod = plan.placed.find((m) => m.instanceId === selectedInstanceId);
+                  if (mod) sendCommand({ kind: "focus", point: mod.partPos, zoom: 0.44 });
+                }}
+                className={toolBtn}
+                title="Focus selected component in 3D"
+              >
+                <Focus aria-hidden className="h-3.5 w-3.5 text-blue-t" />
+                Focus part
+              </button>
+            ) : null}
           </div>
 
           {/* Top-right 3D bench toggles */}
@@ -929,12 +1027,59 @@ export default function SystemViewer3D({
             <button
               type="button"
               data-ui
+              aria-pressed={pulseOn}
+              title={pulseOn ? "Hide live signal pulses" : "Show live signal pulses"}
+              onClick={() => setPulseOn((p) => !p)}
+              className={toolBtn}
+            >
+              <Activity aria-hidden className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              data-ui
               aria-pressed={labelsOn}
               title={labelsOn ? "Hide module badges" : "Show module badges"}
               onClick={() => setLabelsOn(!labelsOn)}
               className={toolBtn}
             >
               <Tag aria-hidden className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              data-ui
+              aria-pressed={gridOn}
+              title={gridOn ? "Hide 1 cm CAD grid" : "Show 1 cm CAD grid"}
+              onClick={() => setGridOn((g) => !g)}
+              className={toolBtn}
+            >
+              <Grid3x3 aria-hidden className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              data-ui
+              title="Capture 3D snapshot PNG"
+              onClick={captureSnapshot}
+              className={toolBtn}
+            >
+              <Camera aria-hidden className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              data-ui
+              title="Zoom in"
+              onClick={() => sendCommand({ kind: "zoomIn" })}
+              className={toolBtn}
+            >
+              <ZoomIn aria-hidden className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              data-ui
+              title="Zoom out"
+              onClick={() => sendCommand({ kind: "zoomOut" })}
+              className={toolBtn}
+            >
+              <ZoomOut aria-hidden className="h-3.5 w-3.5" />
             </button>
             <button
               type="button"
@@ -954,6 +1099,16 @@ export default function SystemViewer3D({
               className={toolBtn}
             >
               <RotateCcw aria-hidden className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              data-ui
+              aria-pressed={expanded}
+              title={expanded ? "Exit fullscreen 3D workspace (Esc)" : "Expand 3D workspace fullscreen"}
+              onClick={() => setExpanded((v) => !v)}
+              className={toolBtn}
+            >
+              {expanded ? <Minimize2 aria-hidden className="h-3.5 w-3.5" /> : <Maximize2 aria-hidden className="h-3.5 w-3.5" />}
             </button>
           </div>
 

@@ -1,6 +1,7 @@
 import Link from "@/components/link";
 import { requireMember } from "@/lib/auth/session";
 import { contactEmail } from "@/lib/env";
+import { MemberProfileEditor } from "@/components/account/profile-editor";
 import { DeleteAccount } from "@/components/delete-account";
 import { Avatar, PageTitle, Panel, SectionTitle, fmtDateTime } from "@/components/ui";
 
@@ -15,21 +16,31 @@ export default async function AccountPage() {
     ...(member.regNo ? ([["Registration number", member.regNo]] as [string, string][]) : []),
     ...(member.branch ? ([["Branch", member.branch]] as [string, string][]) : []),
     ["Team", team?.name ?? "Not in a team"],
+    ...(team?.roles[member.email] ? ([["Team role", team.roles[member.email]]] as [string, string][]) : []),
     ["Joined", fmtDateTime(member.createdAt)],
   ];
   return (
     <>
-      <PageTitle eyebrow="Profile & Privacy" title="Your account">What AURIX keeps about you, and how to remove it.</PageTitle>
+      <PageTitle eyebrow="Profile & Privacy" title="Your account">Edit your lab details, or review what AURIX stores about you.</PageTitle>
 
       <Panel>
-        <div className="flex items-center gap-4">
+        <div className="mb-5 flex items-center gap-4 border-b border-line pb-5">
           <Avatar name={member.name} size={52} />
           <div className="min-w-0">
             <p className="truncate text-lg font-bold">{member.name}</p>
             <p className="truncate text-sm text-muted">{member.email}</p>
           </div>
         </div>
-        <dl className="mt-5 grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
+
+        <MemberProfileEditor
+          initialName={member.name}
+          initialRegNo={member.regNo}
+          initialBranch={member.branch}
+          hasTeam={!!team}
+          initialRole={team?.roles[member.email] ?? ""}
+        />
+
+        <dl className="mt-6 grid gap-x-8 gap-y-3 border-t border-line pt-5 text-sm sm:grid-cols-2">
           {rows.map(([k, v]) => (
             <div key={k}>
               <dt className="font-bold text-soft">{k}</dt>
