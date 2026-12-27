@@ -1,7 +1,8 @@
+import Link from "@/components/link";
 import { ChevronDown } from "lucide-react";
 import { ActionForm, SubmitButton } from "@/components/forms";
 import { ScoringAssistantPanel } from "@/components/host/tier-c-widgets";
-import { Avatar, Badge, Field, PageTitle, Panel, SectionTitle, TrackChip } from "@/components/ui";
+import { Avatar, Badge, ButtonLink, Field, PageTitle, Panel, SectionTitle, TrackChip } from "@/components/ui";
 import { saveScoreAction } from "@/actions/host-work";
 import { RUBRIC, TEAM_MAX, VIVA_MAX } from "@/content/rubric";
 import { requireHost } from "@/lib/auth/session";
@@ -39,7 +40,12 @@ export default async function ScoresPage() {
 
   return (
     <>
-      <PageTitle title="Scoring">Marks out of 100: {TEAM_MAX} for the team and {VIVA_MAX} for each person’s viva. Leave a box empty until that part is marked.</PageTitle>
+      <PageTitle
+        title="Scoring"
+        actions={<ButtonLink href="/host/scores/print" variant="soft" size="sm">Print all judging sheets</ButtonLink>}
+      >
+        Marks out of 100: {TEAM_MAX} for the team and {VIVA_MAX} for each person’s viva. Leave a box empty until that part is marked.
+      </PageTitle>
       <SectionTitle title="Leaderboard">Highest total first. Members see this only when you switch it on in Tracks and event.</SectionTitle>
       <Panel className="!p-0 overflow-x-auto">
         <table className="tbl w-full min-w-[34rem] text-left">
@@ -98,7 +104,12 @@ export default async function ScoresPage() {
                   </div>
                 </div>
                 <Field label="Notes (only hosts see these)"><textarea name="notes" rows={2} maxLength={600} defaultValue={sc?.notes ?? ""} className="field" /></Field>
-                <SubmitButton pendingText="Saving">Save marks</SubmitButton>
+                <div className="flex flex-wrap items-center gap-3">
+                  <SubmitButton pendingText="Saving">Save marks</SubmitButton>
+                  <Link href={`/host/scores/print?team=${t.id}`} className="text-xs font-bold text-blue-t hover:underline">
+                    Print judging sheet
+                  </Link>
+                </div>
               </ActionForm>
             </details>
           );

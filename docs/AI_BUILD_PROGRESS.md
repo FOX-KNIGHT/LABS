@@ -81,14 +81,14 @@ Status values: `todo`, `doing`, `done`, `skipped` (with reason).
 - [x] `done` Ask the data (`POST /api/ai/ask-data`, constrained reportId + params + 60s cache + refusal guard)
 
 #### Tier D: Teams, Demo Day, search and event report
-- [ ] `todo` README generator (`POST /api/ai/readme-generator`, pin-plan wiring table + `[TEAM MEMBERS]`)
-- [ ] `todo` Pitch coach (`POST /api/ai/pitch-coach`, structure/timing/questions + <=5 turn practice mode)
-- [ ] `todo` Judging sheet (`meta/ai-judging-<teamId>`, printable + Print all page)
-- [ ] `todo` SIH'27 planner copilot (`POST /api/ai/sih-planner`, signed-in only, rules scope check first)
-- [ ] `todo` Search by meaning (`scripts/build-embeddings.ts`, `npm run embed:build`, graceful lexical fallback)
-- [ ] `todo` Plain-language commands (`POST /api/ai/command-pick`, top-8 role-filtered candidates)
-- [ ] `todo` Event report writer (`POST /api/ai/event-report`, aggregate-only + number check + `meta/ai-report`)
-- [ ] `todo` Student feedback form + Feedback themes (`POST /api/ai/feedback-themes`, quote/count checks + `meta/ai-feedback-themes`)
+- [x] `done` README generator (`POST /api/ai/readme-generator`, pin-plan wiring table + `[TEAM MEMBERS]`)
+- [x] `done` Pitch coach (`POST /api/ai/pitch-coach`, structure/timing/questions + <=5 turn practice mode)
+- [x] `done` Judging sheet (`meta/ai-judging-<teamId>`, printable + Print all page at `/host/scores/print`)
+- [x] `done` SIH'27 planner copilot (`POST /api/ai/sih-planner`, signed-in only, rules scope check first)
+- [x] `done` Search by meaning (`scripts/build-embeddings.ts`, `npm run embed:build`, graceful lexical fallback)
+- [x] `done` Plain-language commands (`POST /api/ai/command-pick`, top-8 role-filtered candidates)
+- [x] `done` Event report writer (`POST /api/ai/event-report`, aggregate-only + number check + `meta/ai-report`)
+- [x] `done` Student feedback form (`/w/iot/about`) + Feedback themes (`POST /api/ai/feedback-themes`, quote/count checks + `meta/ai-feedback-themes`)
 
 #### Tier E: Hindi and Odia (optional)
 - [ ] `todo` Simple-layer Hindi (`hi`) and Odia (`or`) translations under `src/content/i18n/` with `machineAssisted: true`, `reviewed: false`
