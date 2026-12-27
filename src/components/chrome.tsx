@@ -91,6 +91,7 @@ const PATH: NavItem = { href: `${BASE}/path`, label: "Path", icon: Route };
 const WORKZONE: NavItem = { href: `${BASE}/workzone`, label: "Workzone", icon: Boxes };
 const SUBMIT: NavItem = { href: `${BASE}/submission`, label: "Submit", icon: Send };
 const DOUBTS: NavItem = { href: `${BASE}/doubts`, label: "Doubts", icon: MessageCircleQuestion };
+const HELP: NavItem = { href: `${BASE}/help`, label: "Help", icon: Info };
 const PROGRESS: NavItem = { href: `${BASE}/progress`, label: "Progress", icon: Trophy };
 const SIH27: NavItem = { href: "/sih-27", label: "SIH'27 plan", icon: Compass };
 const ABOUT: NavItem = { href: `${BASE}/about`, label: "About", icon: Info };
@@ -98,7 +99,7 @@ const ACCOUNT: NavItem = { href: `${BASE}/account`, label: "Your account", icon:
 
 const LAPTOP_ITEMS = [HOME, TEAM, PATH, WORKZONE, SUBMIT, DOUBTS, PROGRESS, SIH27];
 const PHONE_ITEMS = [HOME, PATH, WORKZONE, SUBMIT, DOUBTS];
-const MENU_ITEMS = [SIH27, TEAM, PROGRESS, ABOUT, ACCOUNT];
+const MENU_ITEMS = [HELP, SIH27, TEAM, PROGRESS, ABOUT, ACCOUNT];
 
 function isActive(path: string, href: string): boolean {
   return href === BASE ? path === BASE : path === href || path.startsWith(`${href}/`);

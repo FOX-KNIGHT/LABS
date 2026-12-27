@@ -148,13 +148,13 @@ export default async function WorkshopHome() {
                 <span className="block truncate text-xs text-muted">Connect full kit in 3D</span>
               </span>
             </Link>
-            <Link href="/w/iot/doubts" className={tile}>
+            <Link href="/w/iot/help" className={tile}>
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line bg-paper-3 text-yellow-t">
                 <MessageCircleQuestion aria-hidden className="h-5 w-5" />
               </span>
               <span className="min-w-0">
-                <span className="block truncate font-medium text-fg">Ask a doubt</span>
-                <span className="block truncate text-xs text-muted">Mentor support desk</span>
+                <span className="block truncate font-medium text-fg">Help &amp; debug lab</span>
+                <span className="block truncate text-xs text-muted">Errors, code &amp; ideas</span>
               </span>
             </Link>
           </div>
@@ -163,7 +163,7 @@ export default async function WorkshopHome() {
             <div className="min-w-0">
               <p className="text-xs font-medium text-blue-t">SIH&apos;27 plan</p>
               <p className="mt-0.5 text-sm font-bold text-fg">See how the six workshop tracks scale into eight SIH 2027 builds</p>
-              <p className="mt-0.5 text-xs text-muted">Shared Tier 0-3 hardware specs, LoRa 865-868 MHz rules, team splits, and staged BOM budget</p>
+              <p className="mt-0.5 text-xs text-muted">Shared Tier 0-3 hardware specs, LoRa 865-868 MHz rules, team splits, and staged parts cost</p>
             </div>
             <span className="inline-flex items-center gap-1 text-sm font-medium text-blue-t">
               Open plan

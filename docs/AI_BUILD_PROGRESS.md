@@ -59,14 +59,14 @@ Status values: `todo`, `doing`, `done`, `skipped` (with reason).
 - [x] `done` `docs/REVIEW.md` checklist per content file
 
 #### Tier B: Live learning help (`/w/iot/help` + part guide pages)
-- [ ] `todo` Error explainer (`POST /api/ai/error-explainer`, rules first)
-- [ ] `todo` Ask the guide (`POST /api/ai/ask-guide`, grounded, hint-first reveal)
-- [ ] `todo` Code explainer (`POST /api/ai/code-explainer`, scrubs Wi-Fi/keys)
-- [ ] `todo` Circuit idea helper (`POST /api/ai/circuit-idea`, grounded in `LAB_STOCK` + wiring engine warnings)
-- [ ] `todo` Debug coach (`POST /api/ai/debug-coach`, <=8 turns, client-held history)
-- [ ] `todo` Pin and wiring Q&A (`POST /api/ai/pin-qa`, grounded, GPIO validation)
-- [ ] `todo` Voice questions (web only, `SpeechRecognition`/`webkitSpeechRecognition`, `en-IN`/`hi-IN`)
-- [ ] `todo` Next-step wording (`POST /api/ai/next-step-wording`, cached per team per day)
+- [x] `done` Error explainer (`POST /api/ai/error-explainer`, rules first)
+- [x] `done` Ask the guide (`POST /api/ai/ask-guide`, grounded, hint-first reveal)
+- [x] `done` Code explainer (`POST /api/ai/code-explainer`, scrubs Wi-Fi/keys)
+- [x] `done` Circuit idea helper (`POST /api/ai/circuit-idea`, grounded in `LAB_STOCK` + wiring engine warnings)
+- [x] `done` Debug coach (`POST /api/ai/debug-coach`, <=8 turns, client-held history)
+- [x] `done` Pin and wiring Q&A (`POST /api/ai/pin-qa`, grounded, GPIO validation)
+- [x] `done` Voice questions (web only, `SpeechRecognition`/`webkitSpeechRecognition`, `en-IN`/`hi-IN`, `microphone=(self)`)
+- [x] `done` Next-step wording (`POST /api/ai/next-step-wording`, cached per team per day)
 
 #### Tier C: Doubts and host tools
 - [ ] `todo` Auto-tags (`after()` background job on doubt creation, closed lists)

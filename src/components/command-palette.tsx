@@ -6,6 +6,7 @@ import { Boxes, Cpu, LayoutGrid, Search, Sparkles, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { buildCommandEntries, searchCommandItems, type CommandGroup } from "@/lib/command-index";
+import { VoiceMicButton } from "./voice-mic";
 import { cn } from "./styles";
 
 const GROUP_LABEL: Record<CommandGroup, string> = {
@@ -116,6 +117,13 @@ export function CommandPalette({ scope }: { scope: "member" | "host" | "public" 
                 }}
                 placeholder="Type a part (OLED), pin (ADC1, GPIO21), resistor, or page…"
                 className="w-full bg-transparent text-sm text-fg placeholder:text-muted/75 focus:outline-none"
+              />
+              <VoiceMicButton
+                showNote={false}
+                onTranscript={(t) => {
+                  setQuery(t);
+                  setIdx(0);
+                }}
               />
               <button
                 type="button"

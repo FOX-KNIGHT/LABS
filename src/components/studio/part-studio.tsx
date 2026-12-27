@@ -22,6 +22,7 @@ import { CodePanel } from "./code-panel";
 import { PinList, rowId } from "./pin-list";
 import { ResistorTool } from "./resistor-tool";
 import { Simulator, hasSim } from "./sims";
+import { AskGuidePanel, PinQaPanel } from "./learning-help-ui";
 import { GuideLevelSwitch, HintLadderButton, PartQuizCard, PowerUpChecklist, useGuideLevel } from "./tier-a-panels";
 import { TAB_IDS, VIEW_IDS, type TabId, type ViewId } from "./tabs";
 import { WiringDiagram } from "./wiring-diagram";
@@ -316,6 +317,7 @@ export function PartStudio({ partId, plans, yourTrackId, teamId = null, savedQui
               </ol>
 
               <PartQuizCard partId={partId} questions={quiz} teamId={teamId} savedScore={savedQuiz} />
+              <AskGuidePanel partId={partId} partShort={part.short} />
             </div>
           ) : null}
 
@@ -379,6 +381,7 @@ export function PartStudio({ partId, plans, yourTrackId, teamId = null, savedQui
                   />
                 ) : null}
               </div>
+              <PinQaPanel trackId={yourTrackId} />
             </div>
           ) : null}
 
