@@ -1,12 +1,15 @@
 import { ChevronDown } from "lucide-react";
 import Link from "@/components/link";
-import { ActionForm, QuickForm, SubmitButton } from "@/components/forms";
+import { QuickForm } from "@/components/forms";
+import { SubmissionReviewWithWriter } from "@/components/host/tier-c-widgets";
 import { Badge, Empty, PageTitle, Panel, SectionTitle, TrackChip, cn, fmtDateTime, type Tone } from "@/components/ui";
-import { reopenSubmissionAction, reviewSubmissionAction } from "@/actions/host-work";
+import { reopenSubmissionAction } from "@/actions/host-work";
 import { MILESTONES, MILESTONE_BY_ID } from "@/content/schedule";
 import { Live, liveStart } from "@/components/live";
 import { requireHost } from "@/lib/auth/session";
+import { readAiStatus } from "@/lib/domain/ai-usage";
 import { linkKind } from "@/lib/domain/work";
+import { aiProvider } from "@/lib/env";
 import { db } from "@/lib/store";
 import { C, type Submission, type Team } from "@/lib/types";
 
@@ -33,13 +36,22 @@ export default async function SubmissionsPage({ searchParams }: { searchParams: 
   const s = await db();
   // The filter buttons show how many submissions are in each state, so those are counted (one read for every 1,000). Only the
   // submissions in the list on screen are read.
-  const [nSubmitted, nChanges, nApproved, shown, teams] = await Promise.all([
+  const [nSubmitted, nChanges, nApproved, shown, teams, aiStatus] = await Promise.all([
     s.count(C.submissions, { status: "submitted" }),
     s.count(C.submissions, { status: "changes" }),
     s.count(C.submissions, { status: "approved" }),
     s.list<Submission>(C.submissions, status === "all" ? undefined : { where: { status } }),
     s.list<Team>(C.teams),
+    readAiStatus(s),
   ]);
+  const envProvider = (() => {
+    try {
+      return aiProvider();
+    } catch {
+      return "off";
+    }
+  })();
+  const aiAvailable = envProvider !== "off" && aiStatus.aiOn;
   const teamOf = new Map(teams.map((t) => [t.id, t]));
   const counts: Record<string, number> = { submitted: nSubmitted, changes: nChanges, approved: nApproved, all: nSubmitted + nChanges + nApproved };
   const count = (st: string) => counts[st] ?? 0;
@@ -101,17 +113,7 @@ export default async function SubmissionsPage({ searchParams }: { searchParams: 
                         <ul className="list-disc space-y-1 pl-5 text-sm text-muted">{ms.checks.map((c) => <li key={c}>{c}</li>)}</ul>
                       </div>
                       {x.status !== "submitted" && x.feedback ? <p className="rounded-xl border border-line px-3 py-2 text-sm"><span className="font-bold">Your feedback: </span>{x.feedback}{x.reviewedBy ? <span className="text-muted"> ({x.reviewedBy.split("@")[0]}, {fmtDateTime(x.reviewedAt)})</span> : null}</p> : null}
-                      <ActionForm action={reviewSubmissionAction} className="space-y-3">
-                        <input type="hidden" name="id" value={x.id} />
-                        <label className="block">
-                          <span className="mb-1.5 block text-sm font-bold text-soft">Feedback for the team</span>
-                          <textarea name="feedback" rows={3} maxLength={600} className="field" placeholder="Required when you ask for changes. Optional when you approve." defaultValue={x.status === "submitted" ? "" : x.feedback} />
-                        </label>
-                        <div className="flex flex-wrap gap-2">
-                          <SubmitButton name="decision" value="approved" pendingText="Approving">Approve</SubmitButton>
-                          <SubmitButton name="decision" value="changes" variant="danger" pendingText="Sending">Ask for changes</SubmitButton>
-                        </div>
-                      </ActionForm>
+                      <SubmissionReviewWithWriter id={x.id} initialFeedback={x.status === "submitted" ? "" : x.feedback} aiAvailable={aiAvailable} />
                       {x.status === "approved" ? <QuickForm action={reopenSubmissionAction} fields={{ id: x.id }} confirm="Send this back to the team so they can edit it?">Send back to the team</QuickForm> : null}
                     </div>
                   </details>

@@ -90,7 +90,15 @@ export async function reopenSubmission(s: Store, actor: Actor, id: string): Prom
 }
 
 // ───────────── doubts ─────────────
-export async function askDoubt(s: Store, actor: Actor, team: Team, input: { title: string; body: string; category: DoubtCategory; partId?: string | null }): Promise<ActionResult<{ id: string; teamId: string }>> {
+/** Removes host-only unapproved AI drafts from any student-facing doubt object. */
+export function stripDoubtDraft(d: Doubt): Doubt {
+  if (!("aiDraft" in d)) return d;
+  const copy = { ...d };
+  delete copy.aiDraft;
+  return copy;
+}
+
+export async function askDoubt(s: Store, actor: Actor, team: Team, input: { title: string; body: string; category: DoubtCategory; partId?: string | null }): Promise<ActionResult<{ id: string; teamId: string; doubt: Doubt }>> {
   const title = cleanText(input.title, 120);
   const body = cleanText(input.body, 2000);
   if (title.length < 4) throw new Rejected("Give your doubt a short title.");
@@ -101,17 +109,26 @@ export async function askDoubt(s: Store, actor: Actor, team: Team, input: { titl
   };
   await s.set(C.doubts, d.id, d);
   await s.set(C.activity, newId("a"), { id: newId("a"), at: now(), actor: actor.email, actorName: actor.name, actorRole: actor.role, action: "doubt.ask", summary: `${team.name} asked: ${title}`, target: d.id });
-  return ok("Your doubt was sent. A mentor will reply here.", { id: d.id, teamId: team.id });
+  return ok("Your doubt was sent. A mentor will reply here.", { id: d.id, teamId: team.id, doubt: stripDoubtDraft(d) });
 }
 
-export async function replyDoubt(s: Store, actor: Actor, doubtId: string, text: string, side: "member" | "host", teamId?: string): Promise<ActionResult<{ teamId: string }>> {
+export async function replyDoubt(s: Store, actor: Actor, doubtId: string, text: string, side: "member" | "host", teamId?: string, opts?: { aiAssisted?: boolean }): Promise<ActionResult<{ teamId: string }>> {
   const t = cleanText(text, 2000);
   if (t.length < 2) throw new Rejected("Write a reply first.");
   return s.transaction(async (tx) => {
     const d = await tx.get<Doubt>(C.doubts, doubtId);
     if (!d) throw new Rejected("Doubt not found.");
     if (side === "member" && d.teamId !== teamId) throw new Rejected("That doubt belongs to another team.");
-    const replies = [...d.replies, { id: newId("r"), by: actor.email, byName: actor.name, side, text: t, at: now() }];
+    const replyEntry = {
+      id: newId("r"),
+      by: actor.email,
+      byName: actor.name,
+      side,
+      text: t,
+      at: now(),
+      ...(side === "host" && opts?.aiAssisted ? { aiAssisted: true } : {}),
+    };
+    const replies = [...d.replies, replyEntry];
     const status = side === "host" ? "answered" : "open";
     tx.update(C.doubts, doubtId, { replies, status, updatedAt: now() });
     logTx(tx, actor, "doubt.reply", `${side === "host" ? "Replied to" : "Followed up on"} "${d.title}"`, doubtId);
@@ -132,6 +149,18 @@ export async function setDoubtPublic(s: Store, actor: Actor, doubtId: string, is
   if (isPublic && d.replies.every((r) => r.side !== "host")) throw new Rejected("Answer the doubt before sharing it.");
   await s.update(C.doubts, doubtId, { isPublic });
   return ok(isPublic ? "Shared with every team." : "Made private to the team.");
+}
+
+export async function setDoubtAiTags(s: Store, doubtId: string, tags: { trackId: TrackId | null; partIds: PartId[]; topics: string[] }): Promise<ActionResult<{ teamId: string }>> {
+  const d = await s.get<Doubt>(C.doubts, doubtId);
+  if (!d) throw new Rejected("Doubt not found.");
+  const partIds = [...new Set(tags.partIds.filter(isPartId))].slice(0, 4);
+  const topics = [...new Set(tags.topics.map((t) => cleanText(t, 32).toLowerCase()).filter(Boolean))].slice(0, 3);
+  await s.update(C.doubts, doubtId, {
+    aiTags: { trackId: tags.trackId, partIds, topics, taggedAt: now() },
+    updatedAt: now(),
+  });
+  return ok("Tags updated.", { teamId: d.teamId });
 }
 
 // ───────────── announcements ─────────────

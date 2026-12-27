@@ -1,10 +1,13 @@
 import { ChevronDown } from "lucide-react";
 import { ActionForm, SubmitButton } from "@/components/forms";
+import { ScoringAssistantPanel } from "@/components/host/tier-c-widgets";
 import { Avatar, Badge, Field, PageTitle, Panel, SectionTitle, TrackChip } from "@/components/ui";
 import { saveScoreAction } from "@/actions/host-work";
 import { RUBRIC, TEAM_MAX, VIVA_MAX } from "@/content/rubric";
 import { requireHost } from "@/lib/auth/session";
+import { readAiStatus } from "@/lib/domain/ai-usage";
 import { leaderboard } from "@/lib/domain/work";
+import { aiProvider } from "@/lib/env";
 import { db } from "@/lib/store";
 import { C, type Member, type Team, type TeamScore } from "@/lib/types";
 
@@ -14,7 +17,20 @@ export const dynamic = "force-dynamic";
 export default async function ScoresPage() {
   await requireHost("scoring.manage");
   const s = await db();
-  const [teams, scores, members] = await Promise.all([s.list<Team>(C.teams), s.list<TeamScore>(C.scores), s.list<Member>(C.members)]);
+  const [teams, scores, members, aiStatus] = await Promise.all([
+    s.list<Team>(C.teams),
+    s.list<TeamScore>(C.scores),
+    s.list<Member>(C.members),
+    readAiStatus(s),
+  ]);
+  const envProvider = (() => {
+    try {
+      return aiProvider();
+    } catch {
+      return "off";
+    }
+  })();
+  const aiAvailable = envProvider !== "off" && aiStatus.aiOn;
   const rows = leaderboard(teams, scores);
   const teamOf = new Map(teams.map((t) => [t.id, t]));
   const scoreOf = new Map(scores.map((x) => [x.teamId, x]));
@@ -46,6 +62,7 @@ export default async function ScoresPage() {
       </Panel>
 
       <SectionTitle title="Enter marks">Open a team, fill in what you have marked, then save.</SectionTitle>
+      <ScoringAssistantPanel teams={byName.map((t) => ({ id: t.id, name: t.name }))} aiAvailable={aiAvailable} />
       <div className="space-y-3">
         {byName.map((t) => {
           const sc = scoreOf.get(t.id);

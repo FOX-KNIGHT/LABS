@@ -69,16 +69,16 @@ Status values: `todo`, `doing`, `done`, `skipped` (with reason).
 - [x] `done` Next-step wording (`POST /api/ai/next-step-wording`, cached per team per day)
 
 #### Tier C: Doubts and host tools
-- [ ] `todo` Auto-tags (`after()` background job on doubt creation, closed lists)
-- [ ] `todo` Similar-doubt finder (`POST /api/ai/similar-doubts`, int8 256-dim vectors + lexical fallback)
-- [ ] `todo` First-reply hint (`aiDraft` stripped from all student reads, host edit & post marks `aiAssisted: true`)
-- [ ] `todo` Common-confusions digest (`meta/ai-digest-<day>` + rules fallback)
-- [ ] `todo` Daily briefing (`meta/ai-briefing-<day>`, capability-scoped facts, lead regenerate <=3/day)
-- [ ] `todo` Stuck-team and absence follow-ups (rules + placeholder-only `Draft message`)
-- [ ] `todo` Scoring assistant (`POST /api/ai/scoring-assistant`, bands only, never writes scores)
-- [ ] `todo` Feedback writer (`POST /api/ai/feedback-writer`, 80–120 word draft for edit)
-- [ ] `todo` Announcement drafter (`POST /api/ai/announcement-drafter`, preserves `[DATE]`/`[TIME]`/`[PLACE]`)
-- [ ] `todo` Ask the data (`POST /api/ai/ask-data`, constrained reportId + params + 60s cache)
+- [x] `done` Auto-tags (`after()` background job on doubt creation, closed lists, tag editor & filter on `/host/doubts`)
+- [x] `done` Similar-doubt finder (`POST /api/ai/similar-doubts`, int8 256-dim vectors + lexical fallback)
+- [x] `done` First-reply hint (`aiDraft` stripped from all student reads, host edit & post marks `aiAssisted: true`)
+- [x] `done` Common-confusions digest (`meta/ai-digest-<day>` + rules fallback)
+- [x] `done` Daily briefing (`meta/ai-briefing-<day>`, capability-scoped facts, lead regenerate <=3/day)
+- [x] `done` Stuck-team and absence follow-ups (rules + placeholder-only `Draft message`)
+- [x] `done` Scoring assistant (`POST /api/ai/scoring-assistant`, bands only, never writes scores)
+- [x] `done` Feedback writer (`POST /api/ai/feedback-writer`, 80–120 word draft for edit)
+- [x] `done` Announcement drafter (`POST /api/ai/announcement-drafter`, preserves `[DATE]`/`[TIME]`/`[PLACE]`)
+- [x] `done` Ask the data (`POST /api/ai/ask-data`, constrained reportId + params + 60s cache + refusal guard)
 
 #### Tier D: Teams, Demo Day, search and event report
 - [ ] `todo` README generator (`POST /api/ai/readme-generator`, pin-plan wiring table + `[TEAM MEMBERS]`)

@@ -2,6 +2,11 @@ import Link from "@/components/link";
 import { Activity, ArrowRight, ClipboardList, FileDown, Inbox, Megaphone, Package, ShieldCheck, SlidersHorizontal, Trophy, UserCheck, Users, type LucideIcon } from "lucide-react";
 import { requireHost } from "@/lib/auth/session";
 import { readAiStatus } from "@/lib/domain/ai-usage";
+import { computeBriefingFacts } from "@/lib/domain/briefing";
+import { eventDay } from "@/lib/domain/day";
+import { aiCacheKeys, readAiCache } from "@/lib/ai/cache";
+import { DailyBriefingPanel } from "@/components/host/daily-briefing-panel";
+import type { DailyBriefingCache } from "@/app/api/ai/daily-briefing/route";
 import { aiProvider } from "@/lib/env";
 import { can } from "@/lib/permissions";
 import { db } from "@/lib/store";
@@ -51,7 +56,12 @@ export default async function HostHome() {
   const { host } = await requireHost();
   const level = host.level;
   const store = await db();
-  const [o, aiStatus] = await Promise.all([hostOverview(store), readAiStatus(store)]);
+  const [o, aiStatus, briefingFacts, briefingCache] = await Promise.all([
+    hostOverview(store),
+    readAiStatus(store),
+    computeBriefingFacts(store, level),
+    readAiCache<DailyBriefingCache>(store, aiCacheKeys.briefing(eventDay())),
+  ]);
   const envProvider = (() => {
     try {
       return aiProvider();
@@ -59,6 +69,9 @@ export default async function HostHome() {
       return "off";
     }
   })();
+  const aiAvailable = envProvider !== "off" && aiStatus.aiOn;
+  const cachedBriefing = briefingCache?.data?.byLevel?.[level] ?? null;
+  const regeneratesLeft = Math.max(0, 3 - (briefingCache?.data?.regeneratesUsed ?? 0));
   const isLead = can(level, "hosts.manage");
   const first = host.name.split(" ")[0] || host.name;
 
@@ -133,6 +146,14 @@ export default async function HostHome() {
             </QuickForm>
           ) : null}
         </Panel>
+        <DailyBriefingPanel
+          facts={briefingFacts}
+          initialLines={cachedBriefing?.lines ?? null}
+          initialGeneratedAt={cachedBriefing?.generatedAt ?? null}
+          initialRegeneratesLeft={regeneratesLeft}
+          isLead={isLead}
+          aiAvailable={aiAvailable}
+        />
       </section>
 
       <SectionTitle title="Needs you now" />
