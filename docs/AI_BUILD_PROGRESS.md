@@ -123,14 +123,9 @@ Status values: `todo`, `doing`, `done`, `skipped` (with reason).
 - Decide whether the dark code and terminal wells (`--code-well`, `--term-fg`) should also turn light (kept dark per prompt in one place for an easy two-token change).
 
 ## Noticed but not touched
-- `mobile-390-landing.png`: landing hero text slightly overflows horizontally on 390 px viewport width (pre-existing layout CSS outside Phase 2 scope).
-- `desktop-1280-sih27.png`: `/sih-27` displays the pasted SIH'27 planning doc's rupee figures, "budget", and "spares" wording (flagged for Phase 5 wording audit / owner decision).
-- Android Gradle warns on deprecated `Icons.Filled.MenuBook` in `AurixAppScaffold.kt` and `MemberScreens.kt` (cosmetic; untouched).
-- Xcode warns "All interface orientations must be supported unless the app requires full screen" (pre-existing Info.plist setting; untouched).
+- `src/content/sih27.ts` / `/sih-27`: preserves the pasted SIH'27 planning doc's rupee figures and planning wording as requested by the owner.
 
 ## Untested
-- Live Google Gemini API calls and `npm run embed:build` require a real `GEMINI_API_KEY` (not present here; verified against `AI_PROVIDER=mock` and `AI_PROVIDER=off`).
+- Live Google Gemini API calls and `npm run embed:build` execution against Gemini require a real `GEMINI_API_KEY` (not present here; verified esbuild bundling + `AI_PROVIDER=mock` and `AI_PROVIDER=off`).
 - Physical Android and iPhone device testing (release signing, real-device UI/performance, iOS App Store/TestFlight install) was not run.
 - Legal text (`src/content/legal.ts`, `/privacy`, `/terms`) is **not lawyer-reviewed** and must be reviewed by a person before launch.
-- Android and iOS builds were NOT re-run after the final text-only `hints.ts`/`quizzes.ts` bundle re-sync (`npm run mobile:sync` changed 4 copy strings only).
-- `npm run embed:build` was wired into `package.json` and `src/lib/ai/search-meaning.ts`, but not executed against Gemini without a key.

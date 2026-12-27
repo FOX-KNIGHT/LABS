@@ -80,16 +80,22 @@ Branch: `ai-features-light-only` (branched from `main` at `aee6e64`; **not pushe
 - Decide whether the dark code/terminal wells (`--code-well`, `--term-fg`) should also switch to light surfaces.
 - Decide whether to trim or reword rupee amounts/`budget`/`spares` inside the pasted SIH'27 planning doc (`src/content/sih27.ts` / `/sih-27`).
 
+## Post-Build Flaw Fixes
+
+- Fixed 390 px landing hero horizontal overflow in `src/app/page.tsx` (`overflow-x-clip`, `min-w-0`, responsive `h1` & stacked hero metrics) and added `scrollWidth <= innerWidth` assertions to `e2e/run.mjs`.
+- Fixed iOS Programme Guide bug in `ios/Aurix/Sources/UI/MemberViews.swift` where `Text("• \(rule)")` printed a raw struct debug description instead of `rule.title` / `rule.text`, plus removed two redundant `_ =` assignments on Void calls.
+- Fixed Android deprecated `Icons.Default.MenuBook` warnings in `MemberScreens.kt` (switched to `Icons.AutoMirrored.Filled.MenuBook`).
+- Fixed Xcode orientation warning by adding `UISupportedInterfaceOrientations~ipad` (all 4 orientations) to `ios/Aurix/App/Info.plist`.
+- Stabilized `HostDigestCard` `useEffect` dependency (`runDigest`) in `src/components/host/doubts-ai-ui.tsx`.
+- Cleaned remaining UI wording (`profile image` in `privacy/page.tsx`, `staged parts cost schedule` in `page.tsx`, `Team hardware cost` / `Chapter shelf` in `sih27-workspace.tsx`).
+- Verified `scripts/build-embeddings.ts` bundles cleanly via `esbuild` (906.5 KB in 20 ms) and re-verified Android (`BUILD SUCCESSFUL in 12s`, zero warnings) and iOS (`swift test` 7/7 + `xcodebuild` zero source warnings) after the final content sync.
+
 ## Noticed but Not Touched
 
-- `mobile-390-landing.png`: landing hero text slightly overflows horizontally on 390 px width (pre-existing layout CSS).
-- `src/content/sih27.ts` / `/sih-27`: contains the pasted SIH'27 planning document's ₹ figures, `"budget"`, and `"spares"` terms (left intact pending owner decision).
-- Android Gradle warns on deprecated `Icons.Filled.MenuBook` in `MemberScreens.kt`.
-- Xcode warns on supported interface orientations in `Info.plist`.
+- `src/content/sih27.ts` / `/sih-27`: preserves the pasted SIH'27 planning document's ₹ figures and planning wording as requested by the owner.
 
 ## Untested
 
-- Real Gemini API requests and `npm run embed:build` execution (no `GEMINI_API_KEY` configured).
+- Real Gemini API requests and `npm run embed:build` execution against Gemini (no `GEMINI_API_KEY` configured; esbuild bundling verified).
 - Physical Android & iPhone device installs and runtime testing.
-- Android/iOS builds after the final 4-string wording re-sync of `aurix-content.json` (`hints.ts`/`quizzes.ts` copy tweaks only).
 - Real-world legal review of `/privacy` and `/terms`.

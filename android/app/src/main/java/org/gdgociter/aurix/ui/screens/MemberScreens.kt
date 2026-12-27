@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -266,7 +267,7 @@ fun MemberHomeScreen(
                     Triple("SIH'27 Plan", "sih27", Icons.Default.RocketLaunch),
                     Triple("Progress", "progress", Icons.Default.EmojiEvents),
                     Triple("Team & Track", "team", Icons.Default.Groups),
-                    Triple("Guide & Rubric", "about", Icons.Default.MenuBook),
+                    Triple("Guide & Rubric", "about", Icons.AutoMirrored.Filled.MenuBook),
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     quickLinks.chunked(2).forEach { pair ->
@@ -1753,7 +1754,7 @@ fun AccountAndAboutScreen(
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { onNavigate("about") }, modifier = Modifier.weight(1f)) {
-                        Icon(Icons.Default.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
                         Text("Programme Guide")
                     }

@@ -74,11 +74,14 @@ async function runLightThemeGate(browser) {
         const bg = getComputedStyle(document.body).backgroundColor;
         const dt = document.documentElement.getAttribute("data-theme");
         const cs = getComputedStyle(document.documentElement).colorScheme;
-        return { bg, dt, cs };
+        const sw = document.documentElement.scrollWidth;
+        const iw = window.innerWidth;
+        return { bg, dt, cs, sw, iw };
       });
-      console.log(`[light] ${vp.name} ${target.path}: bg=${probe.bg} data-theme=${probe.dt} color-scheme=${probe.cs}`);
+      console.log(`[light] ${vp.name} ${target.path}: bg=${probe.bg} data-theme=${probe.dt} color-scheme=${probe.cs} width=${probe.sw}/${probe.iw}`);
       assert.equal(probe.dt, null, `data-theme must not exist on ${target.path}`);
       assert.equal(probe.cs, "light", `color-scheme must be light on ${target.path}`);
+      assert.ok(probe.sw <= probe.iw + 1, `horizontal overflow on ${vp.name} ${target.path}: ${probe.sw} > ${probe.iw}`);
       const rgbMatch = probe.bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
       if (rgbMatch) {
         const [r, g, b] = rgbMatch.slice(1).map(Number);

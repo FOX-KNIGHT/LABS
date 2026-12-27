@@ -18,7 +18,7 @@ export default function PrivacyPage() {
         <LegalSection title="What AURIX keeps, and why">
           <ul>
             <li>
-              <strong>Your Google sign-in.</strong> Your name, email address and profile photo. We use them to know who you are, to show your name to your team and the organisers, and to let you in.
+              <strong>Your Google sign-in.</strong> Your name, email address and profile image. We use them to know who you are, to show your name to your team and the organisers, and to let you in.
             </li>
             <li>
               <strong>Your place in the event.</strong> Your registration number and branch if the organisers had them on their list, your team, and your weekly role in it.

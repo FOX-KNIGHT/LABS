@@ -121,10 +121,11 @@ export default async function Home() {
 
   return (
     <PublicShell right={<ButtonLink href="/signin" variant="soft" size="sm">Sign in</ButtonLink>}>
+      <div className="overflow-x-clip">
       {/* Hero stage */}
-      <section className="cad-grid -mx-4 grid items-center gap-10 rounded-xl border border-line/70 px-4 pb-16 pt-8 sm:mx-0 sm:px-6 sm:pb-24 sm:pt-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14 lg:px-8">
-        <div>
-          <h1 className="max-w-[16ch] text-[2.65rem] leading-[1.01] sm:text-[3.75rem] xl:text-[4.25rem]">
+      <section className="cad-grid grid items-center gap-10 overflow-hidden rounded-xl border border-line/70 px-4 pb-14 pt-8 sm:px-6 sm:pb-24 sm:pt-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14 lg:px-8">
+        <div className="min-w-0">
+          <h1 className="max-w-[16ch] text-[2.2rem] leading-[1.03] sm:text-[3.75rem] xl:text-[4.25rem]">
             Build a working IoT device in four weeks.
           </h1>
           <p className="mt-5 max-w-[48ch] text-lg leading-relaxed text-soft">
@@ -138,22 +139,22 @@ export default async function Home() {
               See the six tracks
             </ButtonLink>
           </div>
-          <dl className="mt-10 grid grid-cols-3 border-t border-line pt-6">
-            <div className="pr-4">
+          <dl className="mt-10 grid grid-cols-1 gap-4 border-t border-line pt-6 sm:grid-cols-3 sm:gap-0">
+            <div className="min-w-0 sm:pr-4">
               <dt className="text-sm font-medium text-muted">Controller</dt>
               <dd className="mt-1 text-base font-bold text-fg">ESP32-WROOM</dd>
             </div>
-            <div className="border-l border-line px-4">
+            <div className="min-w-0 border-t border-line pt-3 sm:border-l sm:border-t-0 sm:px-4 sm:pt-0">
               <dt className="text-sm font-medium text-muted">3D library</dt>
               <dd className="mt-1 text-base font-bold tabular-nums text-fg">19 components</dd>
             </div>
-            <div className="border-l border-line pl-4">
+            <div className="min-w-0 border-t border-line pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
               <dt className="text-sm font-medium text-muted">Tracks</dt>
               <dd className="mt-1 text-base font-bold tabular-nums text-fg">6 tracks, 3 kits</dd>
             </div>
           </dl>
         </div>
-        <div>
+        <div className="min-w-0">
           <HeroStage />
         </div>
       </section>
@@ -266,7 +267,7 @@ export default async function Home() {
           <p className="text-xs font-medium text-blue-t">SIH&apos;27 plan</p>
           <h2 className="mt-1 text-2xl sm:text-3xl">From 4-week workshop kits to SIH 2027 builds</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted">
-            Full 156-problem SIH hardware analysis, 4-tier shared ESP32-S3 / Heltec LoRa / Pi 5 platform specs, 8 ranked project ideas, ITER &amp; GDGoC workshop pair allocations, staged ₹ procurement schedule, and 36-hour hackathon drill.
+            Full 156-problem SIH hardware analysis, 4-tier shared ESP32-S3 / Heltec LoRa / Pi 5 platform specs, 8 ranked project ideas, ITER &amp; GDGoC workshop pair allocations, staged parts cost schedule, and 36-hour hackathon drill.
           </p>
         </div>
         <div className="mt-5 shrink-0 sm:mt-0">
@@ -289,6 +290,7 @@ export default async function Home() {
           </ButtonLink>
         </div>
       </section>
+      </div>
     </PublicShell>
   );
 }

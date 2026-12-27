@@ -38,16 +38,17 @@ export function HostDigestCard({
   );
 
   // First host visit of the day populates meta/ai-digest-<day> if absent.
+  const runDigest = ai.run;
   useEffect(() => {
     if (digest || !aiAvailable || autoTried) return;
     setAutoTried(true);
-    void ai.run({}).then((res) => {
+    void runDigest({}).then((res) => {
       if (res) {
         setDigest(res.digest);
         setGeneratedAt(res.generatedAt);
       }
     });
-  }, [digest, aiAvailable, autoTried, ai]);
+  }, [digest, aiAvailable, autoTried, runDigest]);
 
   const counts = digest?.fallbackCounts ?? fallbackCounts;
   const topTopics = Object.entries(counts.topics).sort((a, b) => b[1] - a[1]).slice(0, 6);

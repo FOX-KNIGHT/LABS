@@ -865,9 +865,9 @@ public struct AccountAndAboutView: View {
 
                     Button("Save Profile") {
                         if member != nil {
-                            _ = store.updateMemberProfile(email: email, name: fullName, regNo: regNo, branch: branch, teamRole: teamRole.isEmpty ? nil : teamRole, teamName: nil)
+                            store.updateMemberProfile(email: email, name: fullName, regNo: regNo, branch: branch, teamRole: teamRole.isEmpty ? nil : teamRole, teamName: nil)
                         } else {
-                            _ = store.updateHostProfile(email: email, name: fullName)
+                            store.updateHostProfile(email: email, name: fullName)
                         }
                         savedBanner = "Profile saved."
                     }
@@ -984,7 +984,7 @@ private struct ProgrammeGuideSheet: View {
                 AurixCard {
                     Text("Global Lab Rules").font(.headline)
                     ForEach(content.globalRules, id: \.self) { rule in
-                        Text("• \(rule)").font(.caption).foregroundStyle(c.soft)
+                        Text("• \(rule.title): \(rule.text)").font(.caption).foregroundStyle(c.soft)
                     }
                 }
             }
