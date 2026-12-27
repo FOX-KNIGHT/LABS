@@ -1,0 +1,129 @@
+# AURIX AI Features & Light-Only Build Progress
+
+Branch: `ai-features-light-only` (branched from `main` at `aee6e64`)
+Prompt saved verbatim at: `docs/BUILD_PROMPT.md`
+
+Status values: `todo`, `doing`, `done`, `skipped` (with reason).
+
+## Phases & Features
+
+### Bootstrap
+- [x] `done` Save prompt unchanged as `docs/BUILD_PROMPT.md`
+- [x] `done` Create branch `ai-features-light-only` from `main` (`aee6e64`)
+- [x] `done` Verify repo layout (19 part guides, Next 16 docs, `gemini-embedding-2` current embedding model, toolchains present)
+- [x] `done` Create `docs/AI_BUILD_PROGRESS.md`
+
+### Phase 1: Remove the AI scanner
+- [ ] `doing` Web: delete scanner API routes, `recognize.ts`, `image.ts`, `scanner.tsx`, `camera.ts`, `lib/client/image.ts`
+- [ ] `todo` Web: delete `reserveScan`/`refundScan`/`scansLeft`/`scanUsage`; move day helpers to `src/lib/domain/day.ts`
+- [ ] `todo` Web: remove `scannerOn`/`scannerLaptop`/`scanLimit` from types, defaults, validation, settings, hosts, actions, host pages
+- [ ] `todo` Web: update Workzone pages & layout to search-first part picker
+- [ ] `todo` Web: remove wiring photo check from `wiring-lab.tsx` and `part-studio.tsx`
+- [ ] `todo` Web: remove `recognitionHints` from `PartGuide` and all 19 part guides; rename I2C scanner sketch wording so gate is clean
+- [ ] `todo` Web: remove scanner wording/logic from remaining pages, SW, manifest, config (`camera=()`), tests
+- [ ] `todo` Android: delete `GeminiVisionClient.kt`, `PartScannerHelper.kt`, scan UI; remove & clear stored `gemini_api_key`; remove CAMERA permission & CameraX deps; remove `recognitionHints` model field (ignore unknown JSON keys)
+- [ ] `todo` iPhone: delete `CameraScannerView.swift`, `GeminiVisionService.swift`, scan UI; remove & clear stored `aurix-gemini-key`; remove `NSCameraUsageDescription`; remove `recognitionHints` model field
+- [ ] `todo` Content sync (`npm run mobile:sync`), Phase 1 grep gate, Web + Android + iOS checks
+
+### Phase 2: Light theme only
+- [ ] `todo` Web: `tokens.css` light only (keep `--code-well` & `--term-fg` in one place); `layout.tsx` light viewport/no themeScript
+- [ ] `todo` Web: remove `ThemeToggle`, `switchTheme`, MoreMenu theme row, `shell.tsx` & `saved/layout.tsx` references
+- [ ] `todo` Web: inspect logos visually, keep light-readable variant only, remove dark file and CSS helpers
+- [ ] `todo` Web: `manifest.ts`, `public/offline.html`, `public/sw.js`, 3D viewers (`PartViewer.tsx`, `SystemViewer3D.tsx`), `design.md`
+- [ ] `todo` Android: remove `values-night/` & night drawables; light `themes.xml` (`forceDarkAllowed=false`, light status/nav bars); light-only `AurixTheme.kt` and callers
+- [ ] `todo` iPhone: remove `darkTheme`/`toggleTheme`; light-only `AurixTheme.swift`, `AurixApp.swift`, `Info.plist` (`UIUserInterfaceStyle=Light`), `Splash.imageset`
+- [ ] `todo` Gate: Playwright dark-emulation screenshots (390 px & 1280 px on `/`, `/w/iot`, `/host`, `/sih-27`), Vitest no-dark test, native grep, WCAG AA contrast script
+
+### Phase 3: Shared AI foundation
+- [ ] `todo` `providers.ts`: `generateText`, `generateJson` (zod + 1 retry), `embedTexts` (`GEMINI_EMBED_MODEL`, 256-dim normalized), mock provider guarded to demo/test
+- [ ] `todo` `src/lib/domain/ai-usage.ts`: per-user/day transactional claim/release, site counter, configurable caps, `midnightNote()`
+- [ ] `todo` `aiOn` lead-only setting + `/host` AI switch & daily count display
+- [ ] `todo` Generalized `aiGuard(req, { feature, audience, capability? })`
+- [ ] `todo` `src/lib/ai/safe.ts`: `scrub` (Indian formats), `untrusted`, `clip`, placeholder restore map
+- [ ] `todo` Shared zod schemas, `renderSafe` Markdown renderer, `<AiNote>` component
+- [ ] `todo` `useAiCall(feature)` client hook
+- [ ] `todo` `meta` cache helper (`ai-briefing-<day>`, `ai-digest-<day>`, `ai-judging-<teamId>`, `ai-report`, `ai-feedback-themes`)
+- [ ] `todo` Unit tests (provider errors, caps, rollover, role matrix, `CountingStore` <=2 reads / <=2 writes, injection fixtures, end-to-end mock route)
+
+### Phase 4: Features
+
+#### Tier A: Pre-made content and rules (zero runtime AI)
+- [ ] `todo` Hint ladder (3 hints per `tryThis` task in all 19 part guides; client-only state)
+- [ ] `todo` Concept quizzes (`src/content/quizzes.ts`, 4 MCQs × 19 parts, 1 write per completed quiz to progress)
+- [ ] `todo` Simple / Technical switch (all 19 part guides `what`/`why`/`how`, client preference)
+- [ ] `todo` Next-step suggestions (`nextSteps(progress, schedule, now)`)
+- [ ] `todo` Power-up checklist (rules triggered by relay/battery/LEDs/track parts)
+- [ ] `todo` Error patterns (`src/content/errors.ts`, >=25 patterns tested against real strings)
+- [ ] `todo` Pin lookups (pure lookups from `pinplans.ts` & `esp32.ts`)
+- [ ] `todo` Better lexical search (synonyms & aliases in command index)
+- [ ] `todo` `docs/REVIEW.md` checklist per content file
+
+#### Tier B: Live learning help (`/w/iot/help` + part guide pages)
+- [ ] `todo` Error explainer (`POST /api/ai/error-explainer`, rules first)
+- [ ] `todo` Ask the guide (`POST /api/ai/ask-guide`, grounded, hint-first reveal)
+- [ ] `todo` Code explainer (`POST /api/ai/code-explainer`, scrubs Wi-Fi/keys)
+- [ ] `todo` Circuit idea helper (`POST /api/ai/circuit-idea`, grounded in `LAB_STOCK` + wiring engine warnings)
+- [ ] `todo` Debug coach (`POST /api/ai/debug-coach`, <=8 turns, client-held history)
+- [ ] `todo` Pin and wiring Q&A (`POST /api/ai/pin-qa`, grounded, GPIO validation)
+- [ ] `todo` Voice questions (web only, `SpeechRecognition`/`webkitSpeechRecognition`, `en-IN`/`hi-IN`)
+- [ ] `todo` Next-step wording (`POST /api/ai/next-step-wording`, cached per team per day)
+
+#### Tier C: Doubts and host tools
+- [ ] `todo` Auto-tags (`after()` background job on doubt creation, closed lists)
+- [ ] `todo` Similar-doubt finder (`POST /api/ai/similar-doubts`, int8 256-dim vectors + lexical fallback)
+- [ ] `todo` First-reply hint (`aiDraft` stripped from all student reads, host edit & post marks `aiAssisted: true`)
+- [ ] `todo` Common-confusions digest (`meta/ai-digest-<day>` + rules fallback)
+- [ ] `todo` Daily briefing (`meta/ai-briefing-<day>`, capability-scoped facts, lead regenerate <=3/day)
+- [ ] `todo` Stuck-team and absence follow-ups (rules + placeholder-only `Draft message`)
+- [ ] `todo` Scoring assistant (`POST /api/ai/scoring-assistant`, bands only, never writes scores)
+- [ ] `todo` Feedback writer (`POST /api/ai/feedback-writer`, 80–120 word draft for edit)
+- [ ] `todo` Announcement drafter (`POST /api/ai/announcement-drafter`, preserves `[DATE]`/`[TIME]`/`[PLACE]`)
+- [ ] `todo` Ask the data (`POST /api/ai/ask-data`, constrained reportId + params + 60s cache)
+
+#### Tier D: Teams, Demo Day, search and event report
+- [ ] `todo` README generator (`POST /api/ai/readme-generator`, pin-plan wiring table + `[TEAM MEMBERS]`)
+- [ ] `todo` Pitch coach (`POST /api/ai/pitch-coach`, structure/timing/questions + <=5 turn practice mode)
+- [ ] `todo` Judging sheet (`meta/ai-judging-<teamId>`, printable + Print all page)
+- [ ] `todo` SIH'27 planner copilot (`POST /api/ai/sih-planner`, signed-in only, rules scope check first)
+- [ ] `todo` Search by meaning (`scripts/build-embeddings.ts`, `npm run embed:build`, graceful lexical fallback)
+- [ ] `todo` Plain-language commands (`POST /api/ai/command-pick`, top-8 role-filtered candidates)
+- [ ] `todo` Event report writer (`POST /api/ai/event-report`, aggregate-only + number check + `meta/ai-report`)
+- [ ] `todo` Student feedback form + Feedback themes (`POST /api/ai/feedback-themes`, quote/count checks + `meta/ai-feedback-themes`)
+
+#### Tier E: Hindi and Odia (optional)
+- [ ] `todo` Simple-layer Hindi (`hi`) and Odia (`or`) translations under `src/content/i18n/` with `machineAssisted: true`, `reviewed: false`
+- [ ] `todo` Font rendering check across Web, Android, and iPhone
+
+#### Native parity
+- [ ] `todo` Export Tier A content via `scripts/export-mobile-content.ts` + shared JSON fixtures in `tests/fixtures/`
+- [ ] `todo` Android Tier A UI & Kotlin rule mirror + unit tests reading shared fixtures
+- [ ] `todo` iPhone Tier A UI & Swift rule mirror + `AurixCoreTests` reading shared fixtures
+- [ ] `todo` Optional authenticated Bearer Firebase ID token path in `aiGuard` + native Ask the guide & Error explainer (separate commit)
+
+### Phase 5: Docs, legal text, CI, wording, Playwright e2e
+- [ ] `todo` Update `README.md`, `docs/launch.md`, `.env.example` (remove Capacitor `mobile/` & scanner text; document AI envs & kill switches)
+- [ ] `todo` Fix `.github/workflows/ci.yml` and `mobile.yml` (remove dead Capacitor `mobile/` jobs, wire Web/Android/AurixCore checks)
+- [ ] `todo` Update `src/content/legal.ts`, `/privacy`, `/terms` (Gemini data notice, browser speech notice, no free/billing/camera/photo)
+- [ ] `todo` Wording fixes across `src/`, `docs/`, `README.md`, Android/iOS strings (`budget`, `reserve`, `spare`, `extra cost`)
+- [ ] `todo` Add `playwright.config.ts`, `e2e/` suite, `npm run e2e` script (cover Phase 4 done criteria + `AI_PROVIDER=off` fallbacks + light theme gate)
+- [ ] `todo` Final verification & `docs/AI_BUILD_REPORT.md`
+
+## Decisions Made
+- Toolchains verified present: Node `v20.20.2`, Swift `6.4.2` + `xcodebuild`, OpenJDK 21 + Android SDK, Playwright `1.65.1`.
+- Gemini embedding docs checked via MCP: current stable model is `gemini-embedding-2` (supports flexible output dimensions 128–3072 including 256). Read model name from `GEMINI_EMBED_MODEL` with default `gemini-embedding-2`.
+- Rename `"I2C scanner"` wording inside `src/content/parts/outputs.ts` to `"I2C address finder"` so the Phase 1 grep gate passes cleanly while preserving the technical tutorial.
+- In `next.config.ts`, Phase 1 sets `camera=()`, and Phase 4 Tier B enables `microphone=(self)` solely for web voice input (`SpeechRecognition` with user tap).
+
+## Needs the owner
+- Add `GEMINI_API_KEY` in Vercel settings and `.env.local`, then run `npm run embed:build` once and commit `src/content/embeddings.json`.
+- Choose final values for `AI_USER_DAILY_CAP` (default `15`), `AI_HOST_DAILY_CAP` (default `40`), and `AI_SITE_DAILY_CAP` (default `800`) after checking Google's current free-tier limits.
+- Have mentors review every item in `docs/REVIEW.md` (hints, quizzes, simple rewrites, translations, error patterns, power-up checklists).
+- Have a person review the updated privacy and terms text (`src/content/legal.ts`, `/privacy`, `/terms`) — **not lawyer-reviewed**.
+- Build and sign the Android release APK and iPhone app (iPhone device install requires an Apple Developer Program membership), and test on real devices.
+- Decide whether the dark code and terminal wells (`--code-well`, `--term-fg`) should also turn light (kept dark per prompt in one place for an easy two-token change).
+
+## Noticed but not touched
+- (none yet)
+
+## Untested
+- (populated as phases execute; real Gemini API calls require `GEMINI_API_KEY`, real device testing requires physical phones)
