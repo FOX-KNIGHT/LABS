@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Search } from "lucide-react";
 import { requireMember } from "@/lib/auth/session";
 import { requiredKit } from "@/lib/domain/kits";
+import { getPathProgress } from "@/lib/domain/path";
+import { db } from "@/lib/store";
 import { CATEGORY_LABEL, getPart } from "@/content/parts";
 import { isPartId } from "@/content/part-types";
 import { planForTrack } from "@/content/pinplans";
@@ -31,6 +33,8 @@ export default async function PartPage({ params, searchParams }: Props) {
   const kit = team ? requiredKit(team) : null;
   const have = kit?.[partId] ?? 0;
   const plans = (team?.trackId ? planForTrack(team.trackId)?.parts.filter((p) => p.partId === partId) : [])?.map((p) => ({ label: p.label, connections: p.connections, options: p.options })) ?? [];
+  const pathProg = team ? await getPathProgress(await db(), team.id) : null;
+  const savedQuiz = pathProg?.quizzes?.[partId] ?? null;
 
   return (
     <>
@@ -54,7 +58,15 @@ export default async function PartPage({ params, searchParams }: Props) {
         </ButtonLink>
       </header>
 
-      <PartStudio partId={partId} plans={plans} yourTrackId={team?.trackId ?? null} initialTab={tab} initialView={view} />
+      <PartStudio
+        partId={partId}
+        plans={plans}
+        yourTrackId={team?.trackId ?? null}
+        teamId={team?.id ?? null}
+        savedQuiz={savedQuiz ? { score: savedQuiz.score, total: savedQuiz.total } : null}
+        initialTab={tab}
+        initialView={view}
+      />
     </>
   );
 }

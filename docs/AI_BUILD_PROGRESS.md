@@ -48,15 +48,15 @@ Status values: `todo`, `doing`, `done`, `skipped` (with reason).
 ### Phase 4: Features
 
 #### Tier A: Pre-made content and rules (zero runtime AI)
-- [ ] `doing` Hint ladder (3 hints per `tryThis` task in all 19 part guides; client-only state)
-- [ ] `todo` Concept quizzes (`src/content/quizzes.ts`, 4 MCQs × 19 parts, 1 write per completed quiz to progress)
-- [ ] `todo` Simple / Technical switch (all 19 part guides `what`/`why`/`how`, client preference)
-- [ ] `todo` Next-step suggestions (`nextSteps(progress, schedule, now)`)
-- [ ] `todo` Power-up checklist (rules triggered by relay/battery/LEDs/track parts)
-- [ ] `todo` Error patterns (`src/content/errors.ts`, >=25 patterns tested against real strings)
-- [ ] `todo` Pin lookups (pure lookups from `pinplans.ts` & `esp32.ts`)
-- [ ] `todo` Better lexical search (synonyms & aliases in command index)
-- [ ] `todo` `docs/REVIEW.md` checklist per content file
+- [x] `done` Hint ladder (3 hints per `tryThis` task in all 19 part guides; client-only state)
+- [x] `done` Concept quizzes (`src/content/quizzes.ts`, 4 MCQs × 19 parts, 1 write per completed quiz to progress, status on `/w/iot/progress`)
+- [x] `done` Simple / Technical switch (`src/content/simple-guides.ts`, all 19 part guides `what`/`why`/`how`, client preference)
+- [x] `done` Next-step suggestions (`src/lib/domain/next-steps.ts` + `tests/fixtures/next-steps.json`)
+- [x] `done` Power-up checklist (`src/content/power-checklist.ts` + `src/lib/domain/power-checklist.ts`)
+- [x] `done` Error patterns (`src/content/errors.ts`, 28 patterns tested against real strings)
+- [x] `done` Pin lookups (`src/lib/domain/pin-lookup.ts`, pure lookups from `pinplans.ts` & `esp32.ts`)
+- [x] `done` Better lexical search (synonyms & aliases in `src/lib/command-index.ts`)
+- [x] `done` `docs/REVIEW.md` checklist per content file
 
 #### Tier B: Live learning help (`/w/iot/help` + part guide pages)
 - [ ] `todo` Error explainer (`POST /api/ai/error-explainer`, rules first)

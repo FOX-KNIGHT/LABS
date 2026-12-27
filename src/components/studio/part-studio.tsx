@@ -7,6 +7,10 @@ import { Box, Cable, Code2, Layers, ShieldAlert, Sliders, type LucideIcon } from
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Connections, PartId } from "@/content/part-types";
 import { getPart } from "@/content/parts";
+import { PART_HINTS } from "@/content/hints";
+import { PART_QUIZZES } from "@/content/quizzes";
+import { SIMPLE_GUIDES } from "@/content/simple-guides";
+import { selectPowerChecklist, needsPowerChecklist } from "@/lib/domain/power-checklist";
 import { checkWiring, isCheckable } from "@/lib/wiring";
 import { mistakeDemos, pinName, type Fix, type MistakeDemo } from "@/lib/wiring/suggest";
 import { hotspotsFor } from "../three/hotspots";
@@ -18,6 +22,7 @@ import { CodePanel } from "./code-panel";
 import { PinList, rowId } from "./pin-list";
 import { ResistorTool } from "./resistor-tool";
 import { Simulator, hasSim } from "./sims";
+import { GuideLevelSwitch, HintLadderButton, PartQuizCard, PowerUpChecklist, useGuideLevel } from "./tier-a-panels";
 import { TAB_IDS, VIEW_IDS, type TabId, type ViewId } from "./tabs";
 import { WiringDiagram } from "./wiring-diagram";
 import { WiringLab, type LabPlan, type Loaded } from "./wiring-lab";
@@ -27,6 +32,8 @@ export interface StudioProps {
   /** wirings from the plan of the student's own track */
   plans: LabPlan[];
   yourTrackId: number | null;
+  teamId?: string | null;
+  savedQuiz?: { score: number; total: number } | null;
   initialTab?: TabId;
   initialView?: ViewId;
 }
@@ -73,8 +80,13 @@ function Segmented<T extends string>({ label, items, value, onChange, idPrefix, 
   );
 }
 
-export function PartStudio({ partId, plans, yourTrackId, initialTab = "guide", initialView = "pinout" }: StudioProps) {
+export function PartStudio({ partId, plans, yourTrackId, teamId = null, savedQuiz = null, initialTab = "guide", initialView = "pinout" }: StudioProps) {
   const part = getPart(partId);
+  const simple = SIMPLE_GUIDES[partId];
+  const hints = PART_HINTS[partId];
+  const quiz = PART_QUIZZES[partId];
+  const powerChecklist = useMemo(() => (needsPowerChecklist([partId]) ? selectPowerChecklist([partId]) : []), [partId]);
+  const [guideLevel, setGuideLevel] = useGuideLevel();
   const hasPins = part.pins.length > 0;
   const canWire = isCheckable(partId) && part.wiring.length > 0;
   const hasCode = part.code.length > 0;
@@ -244,16 +256,23 @@ export function PartStudio({ partId, plans, yourTrackId, initialTab = "guide", i
         <div role="tabpanel" id="studio-tab-panel" aria-labelledby={`studio-tab-${tab}`} tabIndex={-1} className="outline-none">
           {tab === "guide" ? (
             <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-medium text-muted">
+                  {guideLevel === "simple" ? "Plain-English view" : "Standard technical guide"}
+                </span>
+                <GuideLevelSwitch level={guideLevel} onChange={setGuideLevel} />
+              </div>
               <Panel accent="blue">
                 <h2 className="font-sans text-lg font-bold">What it is</h2>
                 <div className="prose-aurix mt-2">
-                  <p>{part.what}</p>
+                  <p>{guideLevel === "simple" ? simple.what : part.what}</p>
+                  {guideLevel === "simple" ? <p className="text-sm text-muted">{simple.comparison}</p> : null}
                 </div>
               </Panel>
               <Panel accent="green">
                 <h2 className="font-sans text-lg font-bold">Why we use it</h2>
                 <div className="prose-aurix mt-2">
-                  <p>{part.why}</p>
+                  <p>{guideLevel === "simple" ? simple.why : part.why}</p>
                 </div>
               </Panel>
               {part.specs.length > 0 ? (
@@ -272,7 +291,7 @@ export function PartStudio({ partId, plans, yourTrackId, initialTab = "guide", i
 
               <SectionTitle title="How to use it" />
               <ol className="grid gap-3">
-                {part.how.map((step, i) => (
+                {(guideLevel === "simple" ? simple.how : part.how).map((step, i) => (
                   <li key={step} className="bento-bay flex gap-4 p-4">
                     <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue/15 text-sm font-bold text-blue-t">
                       {i + 1}
@@ -290,10 +309,13 @@ export function PartStudio({ partId, plans, yourTrackId, initialTab = "guide", i
                       <p className="text-sm font-bold text-muted">{["Easy", "Next", "Harder"][i] ?? `Step ${i + 1}`}</p>
                       <h3 className="mt-1 font-sans text-lg font-bold leading-snug">{t.title}</h3>
                       <p className="mt-2 text-sm leading-relaxed text-soft">{t.task}</p>
+                      {hints[i] ? <HintLadderButton ladder={hints[i]} /> : null}
                     </Panel>
                   </li>
                 ))}
               </ol>
+
+              <PartQuizCard partId={partId} questions={quiz} teamId={teamId} savedScore={savedQuiz} />
             </div>
           ) : null}
 
@@ -366,6 +388,7 @@ export function PartStudio({ partId, plans, yourTrackId, initialTab = "guide", i
 
           {tab === "safety" ? (
             <div className="space-y-4">
+              {powerChecklist.length > 0 ? <PowerUpChecklist items={powerChecklist} /> : null}
               <Panel tone="red">
                 <h2 className="flex items-center gap-2 font-sans text-lg font-bold text-red-t">
                   <ShieldAlert aria-hidden className="h-5 w-5" />

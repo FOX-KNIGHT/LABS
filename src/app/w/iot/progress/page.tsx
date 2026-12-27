@@ -1,10 +1,13 @@
+import Link from "@/components/link";
 import { CalendarCheck, CircleCheck, Flag, Flame, MessageCircleQuestion, Package, Route, Send, Users, type LucideIcon } from "lucide-react";
 import { Badge, Empty, PageTitle, Panel, SectionTitle, Tabs, TONE, TrackChip, cn, type Tone } from "@/components/ui";
 import { BADGES, type BadgeIcon } from "@/content/badges";
+import { PART_IDS, PART_SHORT } from "@/content/part-types";
 import { SESSIONS, WEEKS, currentWeek } from "@/content/schedule";
 import { requireMember } from "@/lib/auth/session";
 import { attendanceSummary } from "@/lib/domain/attendance";
 import { earnedBadges, loadBadgeInputs } from "@/lib/domain/badges";
+import { getPathProgress } from "@/lib/domain/path";
 import { leaderboard } from "@/lib/domain/work";
 import { db, getSettings } from "@/lib/store";
 import { ATTENDANCE_LABEL, C, type AttendanceStatus, type Team, type TeamScore } from "@/lib/types";
@@ -13,7 +16,7 @@ export const metadata = { title: "Progress" };
 export const dynamic = "force-dynamic";
 
 const ICONS: Record<BadgeIcon, LucideIcon> = { users: Users, flag: Flag, package: Package, help: MessageCircleQuestion, check: CircleCheck, send: Send, calendar: CalendarCheck, flame: Flame, route: Route };
-const TABS = ["attendance", "badges", "rankings"] as const;
+const TABS = ["attendance", "quizzes", "badges", "rankings"] as const;
 type Tab = (typeof TABS)[number];
 const STATUS_TONE: Record<AttendanceStatus, Tone> = { present: "green", late: "yellow", absent: "red", excused: "blue" };
 const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" }) : "");
@@ -44,7 +47,13 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
   const q = await searchParams;
   const tab: Tab = (TABS as readonly string[]).includes(q.tab ?? "") ? (q.tab as Tab) : "attendance";
   const s = await db();
-  const [settings, inputs] = await Promise.all([getSettings(s), loadBadgeInputs(s, id.member, id.team)]);
+  const [settings, inputs, pathProg] = await Promise.all([
+    getSettings(s),
+    loadBadgeInputs(s, id.member, id.team),
+    id.team ? getPathProgress(s, id.team.id) : Promise.resolve(null),
+  ]);
+  const quizMap = pathProg?.quizzes ?? {};
+  const quizzesDone = Object.keys(quizMap).length;
   const earned = earnedBadges(inputs);
   const sum = attendanceSummary(inputs.attendance);
   const byS = new Map(inputs.attendance.map((r) => [r.session, r]));
@@ -56,7 +65,12 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
       <Tabs
         base="/w/iot/progress"
         current={tab}
-        tabs={[{ id: "attendance", label: "Attendance" }, { id: "badges", label: "Badges", count: earned.size }, { id: "rankings", label: "Rankings" }]}
+        tabs={[
+          { id: "attendance", label: "Attendance" },
+          { id: "quizzes", label: "Quizzes", count: quizzesDone },
+          { id: "badges", label: "Badges", count: earned.size },
+          { id: "rankings", label: "Rankings" },
+        ]}
       />
 
       {tab === "attendance" ? (
@@ -91,6 +105,33 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
               </div>
             </section>
           ))}
+        </>
+      ) : null}
+
+      {tab === "quizzes" ? (
+        <>
+          <p className="mb-4 text-muted">
+            {quizzesDone} of {PART_IDS.length} part concept checks completed by your team. Quizzes are marked on your device and saved once per part.
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {PART_IDS.map((pid) => {
+              const entry = quizMap[pid];
+              return (
+                <Link key={pid} href={`/w/iot/workzone/${pid}`} className="block transition-transform hover:-translate-y-0.5">
+                  <Panel className="flex items-center justify-between gap-3">
+                    <span className="font-bold text-fg">{PART_SHORT[pid]}</span>
+                    {entry ? (
+                      <Badge tone={entry.score === entry.total ? "green" : "blue"}>
+                        {entry.score}/{entry.total}
+                      </Badge>
+                    ) : (
+                      <Badge tone="neutral">Not taken</Badge>
+                    )}
+                  </Panel>
+                </Link>
+              );
+            })}
+          </div>
         </>
       ) : null}
 

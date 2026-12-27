@@ -20,8 +20,43 @@ export async function setStep(s: Store, actor: Actor, teamId: string, stepId: st
     const next = { ...(cur?.done ?? {}) };
     if (done) next[stepId] = { by: actor.email, byName: actor.name, at: now() };
     else delete next[stepId];
-    tx.set(C.pathProgress, teamId, { teamId, done: next, updatedAt: now() } satisfies PathProgress);
+    const updated: PathProgress = {
+      teamId,
+      done: next,
+      ...(cur?.quizzes ? { quizzes: cur.quizzes } : {}),
+      updatedAt: now(),
+    };
+    tx.set(C.pathProgress, teamId, updated);
     return ok(done ? "Step ticked." : "Step unticked.");
+  });
+}
+
+/** Saves one summary quiz result per part for a team (single write per finished quiz, not per question). */
+export async function saveQuizResult(
+  s: Store,
+  actor: Actor,
+  teamId: string,
+  partId: string,
+  score: number,
+  total: number,
+): Promise<ActionResult> {
+  if (!Number.isInteger(score) || !Number.isInteger(total) || total < 1 || total > 10 || score < 0 || score > total) {
+    throw new Rejected("Invalid quiz score.");
+  }
+  return s.transaction(async (tx) => {
+    const team = await tx.get<Team>(C.teams, teamId);
+    if (!team) throw new Rejected("Team not found.");
+    if (!team.memberEmails.includes(actor.email)) throw new Rejected("Only members of this team can save quiz results.");
+    const cur = await tx.get<PathProgress>(C.pathProgress, teamId);
+    const quizzes = { ...(cur?.quizzes ?? {}), [partId]: { score, total, at: now() } };
+    const updated: PathProgress = {
+      teamId,
+      done: cur?.done ?? {},
+      quizzes,
+      updatedAt: now(),
+    };
+    tx.set(C.pathProgress, teamId, updated);
+    return ok(`Saved quiz score: ${score}/${total}.`);
   });
 }
 
