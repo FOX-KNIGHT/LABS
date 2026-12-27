@@ -12,6 +12,11 @@ import { BADGES } from "../src/content/badges";
 import { PIN_PLANS } from "../src/content/pinplans";
 import { HOTSPOTS } from "../src/components/three/hotspots";
 import { LEGAL_SECTIONS, LEGAL_UPDATED, REPLY_WITHIN, RETENTION } from "../src/content/legal";
+import { PART_HINTS } from "../src/content/hints";
+import { PART_QUIZZES } from "../src/content/quizzes";
+import { SIMPLE_GUIDES } from "../src/content/simple-guides";
+import { ERROR_PATTERNS } from "../src/content/errors";
+import { POWER_CHECK_ITEMS } from "../src/content/power-checklist";
 import {
   BUYING_NOTES,
   CHAPTER_OPERATIONS,
@@ -62,6 +67,11 @@ const bundle = {
   assessmentBlurb: ASSESSMENT_BLURB,
   badges: BADGES,
   pinPlans: PIN_PLANS,
+  hints: PART_HINTS,
+  quizzes: PART_QUIZZES,
+  simpleGuides: SIMPLE_GUIDES,
+  errorPatterns: ERROR_PATTERNS,
+  powerCheckItems: POWER_CHECK_ITEMS,
   legal: {
     updated: LEGAL_UPDATED,
     retention: RETENTION,

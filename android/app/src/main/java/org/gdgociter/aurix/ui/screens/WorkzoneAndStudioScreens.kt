@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,6 +30,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -57,6 +59,7 @@ import org.gdgociter.aurix.domain.SimEngine
 import org.gdgociter.aurix.domain.SystemBenchEngine
 import org.gdgociter.aurix.domain.SystemEnvironment
 import org.gdgociter.aurix.domain.SystemPartInstance
+import org.gdgociter.aurix.domain.TierAEngines
 import org.gdgociter.aurix.domain.WiringAssistEngine
 import org.gdgociter.aurix.domain.WiringChecker
 import org.gdgociter.aurix.domain.WiringSeverity
@@ -214,18 +217,128 @@ fun PartStudioScreen(repo: AurixRepository, partId: String) {
         }
 
         when (activeTab) {
-            0 -> AurixCard {
-                Text(part.what, fontSize = 13.sp, color = c.soft)
-                Text("Why: ${part.why}", fontSize = 12.sp, color = c.muted)
-                if (part.how.isNotEmpty()) {
-                    HorizontalDivider(Modifier.padding(vertical = 6.dp))
-                    Text("Bench Setup", fontWeight = FontWeight.Bold, color = c.fg)
-                    part.how.forEachIndexed { idx, s -> Text("${idx + 1}. $s", fontSize = 12.sp, color = c.soft) }
-                }
-                if (part.tryThis.isNotEmpty()) {
-                    HorizontalDivider(Modifier.padding(vertical = 6.dp))
-                    Text("Try This", fontWeight = FontWeight.Bold, color = c.fg)
-                    part.tryThis.forEach { t -> Text("• ${t.title}: ${t.task}", fontSize = 12.sp, color = c.muted) }
+            0 -> {
+                val context = androidx.compose.ui.platform.LocalContext.current
+                val prefs = remember { context.getSharedPreferences("aurix_tier_a", android.content.Context.MODE_PRIVATE) }
+                var simpleMode by remember { mutableStateOf(prefs.getBoolean("simple_mode", false)) }
+                val simpleGuide = repo.content.simpleGuides[part.id]
+                val hintLadders = repo.content.hints[part.id].orEmpty()
+                val quizItems = repo.content.quizzes[part.id].orEmpty()
+                val powerChecks = remember(part.id) { TierAEngines.powerChecklistForPart(part.id, repo.content) }
+                var hintLevels by remember(part.id) { mutableStateOf<Map<Int, Int>>(emptyMap()) }
+                var quizChoices by remember(part.id) { mutableStateOf<Map<Int, Int>>(emptyMap()) }
+                var quizSubmitted by remember(part.id) { mutableStateOf(false) }
+
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    AurixCard {
+                        if (simpleGuide != null) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                FilterChip(
+                                    selected = !simpleMode,
+                                    onClick = { simpleMode = false; prefs.edit().putBoolean("simple_mode", false).apply() },
+                                    label = { Text("Technical") },
+                                )
+                                FilterChip(
+                                    selected = simpleMode,
+                                    onClick = { simpleMode = true; prefs.edit().putBoolean("simple_mode", true).apply() },
+                                    label = { Text("Simple") },
+                                )
+                            }
+                        }
+                        if (simpleMode && simpleGuide != null) {
+                            Text(simpleGuide.what, fontSize = 13.sp, color = c.soft)
+                            Text("Why: ${simpleGuide.why}", fontSize = 12.sp, color = c.muted)
+                            Text("Think of it like: ${simpleGuide.comparison}", fontSize = 12.sp, color = c.blueText)
+                            if (simpleGuide.how.isNotEmpty()) {
+                                HorizontalDivider(Modifier.padding(vertical = 6.dp))
+                                Text("Quick Steps", fontWeight = FontWeight.Bold, color = c.fg)
+                                simpleGuide.how.forEachIndexed { idx, s -> Text("${idx + 1}. $s", fontSize = 12.sp, color = c.soft) }
+                            }
+                        } else {
+                            Text(part.what, fontSize = 13.sp, color = c.soft)
+                            Text("Why: ${part.why}", fontSize = 12.sp, color = c.muted)
+                            if (part.how.isNotEmpty()) {
+                                HorizontalDivider(Modifier.padding(vertical = 6.dp))
+                                Text("Bench Setup", fontWeight = FontWeight.Bold, color = c.fg)
+                                part.how.forEachIndexed { idx, s -> Text("${idx + 1}. $s", fontSize = 12.sp, color = c.soft) }
+                            }
+                        }
+                        if (part.tryThis.isNotEmpty()) {
+                            HorizontalDivider(Modifier.padding(vertical = 6.dp))
+                            Text("Try This", fontWeight = FontWeight.Bold, color = c.fg)
+                            part.tryThis.forEachIndexed { idx, t ->
+                                val ladder = hintLadders.getOrNull(idx)
+                                val shown = hintLevels[idx] ?: 0
+                                Column(Modifier.padding(top = 6.dp)) {
+                                    Text("• ${t.title}: ${t.task}", fontSize = 12.sp, color = c.muted)
+                                    if (ladder != null && ladder.hints.isNotEmpty()) {
+                                        repeat(shown) { h ->
+                                            Text("Hint ${h + 1}: ${ladder.hints[h]}", fontSize = 11.sp, color = c.blueText, modifier = Modifier.padding(start = 8.dp, top = 2.dp))
+                                        }
+                                        if (shown < ladder.hints.size) {
+                                            TextButton(
+                                                onClick = { hintLevels = hintLevels + (idx to (shown + 1)) },
+                                                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
+                                            ) { Text(if (shown == 0) "Need a hint?" else "Next hint (${shown + 1}/${ladder.hints.size})", fontSize = 11.sp) }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if (powerChecks.isNotEmpty()) {
+                        AurixCard {
+                            Text("Power-Up Safety Checklist", fontWeight = FontWeight.Bold, color = c.fg)
+                            powerChecks.forEach { chk ->
+                                Text("☐ ${chk.title}: ${chk.detail}", fontSize = 11.sp, color = c.soft)
+                            }
+                        }
+                    }
+
+                    if (quizItems.isNotEmpty()) {
+                        val savedBest = prefs.getInt("quiz_${part.id}", -1)
+                        AurixCard {
+                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                                Text("Concept Quiz", fontWeight = FontWeight.Bold, color = c.fg, modifier = Modifier.weight(1f))
+                                if (savedBest >= 0) AurixBadge("Best $savedBest/${quizItems.size}", BadgeTone.GREEN)
+                            }
+                            quizItems.forEachIndexed { qIdx, q ->
+                                Column(Modifier.padding(top = 6.dp)) {
+                                    Text("${qIdx + 1}. ${q.q}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = c.fg)
+                                    q.options.forEachIndexed { oIdx, opt ->
+                                        val picked = quizChoices[qIdx] == oIdx
+                                        FilterChip(
+                                            selected = picked,
+                                            onClick = { if (!quizSubmitted) quizChoices = quizChoices + (qIdx to oIdx) },
+                                            label = { Text(opt, fontSize = 11.sp) },
+                                        )
+                                    }
+                                    if (quizSubmitted) {
+                                        val ok = quizChoices[qIdx] == q.answer
+                                        Text(
+                                            if (ok) "Correct — ${q.explain}" else "Answer: ${q.options[q.answer]} — ${q.explain}",
+                                            fontSize = 11.sp,
+                                            color = if (ok) c.greenText else c.redText,
+                                        )
+                                    }
+                                }
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
+                                Button(
+                                    enabled = quizChoices.size == quizItems.size && !quizSubmitted,
+                                    onClick = {
+                                        quizSubmitted = true
+                                        val score = quizItems.indices.count { quizChoices[it] == quizItems[it].answer }
+                                        if (score > savedBest) prefs.edit().putInt("quiz_${part.id}", score).apply()
+                                    },
+                                ) { Text("Check quiz") }
+                                if (quizSubmitted) {
+                                    OutlinedButton(onClick = { quizChoices = emptyMap(); quizSubmitted = false }) { Text("Retry") }
+                                }
+                            }
+                        }
+                    }
                 }
             }
 

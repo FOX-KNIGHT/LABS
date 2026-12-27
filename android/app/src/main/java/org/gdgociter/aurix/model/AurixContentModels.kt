@@ -41,6 +41,11 @@ data class AurixContentBundle(
     val pinPlans: List<TrackPinPlan>,
     val legal: LegalInfo,
     val sih27: Sih27Data,
+    val hints: Map<String, List<HintLadder>> = emptyMap(),
+    val quizzes: Map<String, List<QuizQuestion>> = emptyMap(),
+    val simpleGuides: Map<String, SimpleGuide> = emptyMap(),
+    val errorPatterns: List<ErrorPattern> = emptyList(),
+    val powerCheckItems: Map<String, PowerCheckItem> = emptyMap(),
 ) {
     companion object {
         fun parse(raw: String): AurixContentBundle = AurixJson.decodeFromString(raw)
@@ -388,5 +393,45 @@ data class Sih27Data(
     val buyingNotes: SihBuyingNotes,
     val riskRegister: List<SihRiskEntry>,
     val trustCaveats: List<SihTrustCaveat>,
+)
+
+@Serializable
+data class HintLadder(
+    val taskTitle: String,
+    val hints: List<String> = emptyList(),
+)
+
+@Serializable
+data class QuizQuestion(
+    val q: String,
+    val options: List<String> = emptyList(),
+    val answer: Int = 0,
+    val explain: String = "",
+)
+
+@Serializable
+data class SimpleGuide(
+    val what: String,
+    val why: String,
+    val comparison: String,
+    val how: List<String> = emptyList(),
+)
+
+@Serializable
+data class ErrorPattern(
+    val id: String,
+    val stage: String,
+    val title: String,
+    val match: String,
+    val cause: String,
+    val fixes: List<String> = emptyList(),
+    val partIds: List<String> = emptyList(),
+)
+
+@Serializable
+data class PowerCheckItem(
+    val id: String,
+    val title: String,
+    val detail: String,
 )
 

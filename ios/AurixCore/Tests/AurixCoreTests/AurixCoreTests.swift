@@ -145,3 +145,33 @@ private func loadRepoContent() throws -> AurixContentBundle {
     #expect(parsed.error == nil)
     #expect(parsed.rows.first?.email == "riya@soa.ac.in")
 }
+
+@Test func tierAContentAndNextStepsMatchSharedFixtures() throws {
+    let c = try loadRepoContent()
+    #expect(c.hints.count == 19)
+    #expect(c.quizzes.count == 19)
+    #expect(c.simpleGuides.count == 19)
+    #expect(c.errorPatterns.count >= 25)
+    #expect(c.powerCheckItems["no-mains"] != nil)
+    #expect(TierAEngines.matchErrorPattern("Brownout detector was triggered", content: c)?.id == "serial-brownout")
+    #expect(TierAEngines.powerChecklistForPart("relay", content: c).contains { $0.id == "no-mains" })
+
+    struct FixtureCase: Decodable {
+        let name: String
+        let input: NextStepsInput
+        let expectedReasons: [String]
+    }
+    let here = URL(fileURLWithPath: #filePath)
+    let fixtureUrl = here
+        .deletingLastPathComponent() // AurixCoreTests
+        .deletingLastPathComponent() // Tests
+        .deletingLastPathComponent() // AurixCore
+        .deletingLastPathComponent() // ios
+        .deletingLastPathComponent() // repo root
+        .appendingPathComponent("tests/fixtures/next-steps.json")
+    let cases = try JSONDecoder().decode([FixtureCase].self, from: Data(contentsOf: fixtureUrl))
+    for fx in cases {
+        let got = TierAEngines.nextSteps(fx.input).map(\.reason)
+        #expect(got == fx.expectedReasons, "Fixture \(fx.name) mismatch: \(got) != \(fx.expectedReasons)")
+    }
+}

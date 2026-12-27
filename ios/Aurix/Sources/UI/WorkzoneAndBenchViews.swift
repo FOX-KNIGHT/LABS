@@ -232,34 +232,7 @@ public struct PartStudioView: View {
 
             switch studioTab {
             case "about":
-                AurixCard {
-                    Text(part.what).font(.subheadline).foregroundStyle(c.soft)
-                    Text("Why use it: \(part.why)").font(.caption).foregroundStyle(c.muted)
-                    if !part.how.isEmpty {
-                        Divider()
-                        Text("Bench Setup Steps").font(.subheadline.weight(.bold))
-                        ForEach(Array(part.how.enumerated()), id: \.offset) { idx, step in
-                            Text("\(idx + 1). \(step)").font(.caption).foregroundStyle(c.soft)
-                        }
-                    }
-                    if !part.specs.isEmpty {
-                        Divider()
-                        ForEach(part.specs, id: \.label) { sp in
-                            HStack {
-                                Text(sp.label).font(.caption).foregroundStyle(c.muted)
-                                Spacer()
-                                Text(sp.value).font(.caption.weight(.bold))
-                            }
-                        }
-                    }
-                    if !part.tryThis.isEmpty {
-                        Divider()
-                        Text("Try This Checklist").font(.subheadline.weight(.bold))
-                        ForEach(part.tryThis, id: \.title) { t in
-                            Text("• \(t.title): \(t.task)").font(.caption2).foregroundStyle(c.soft)
-                        }
-                    }
-                }
+                TierAAboutSection(part: part, content: store.content)
 
             case "wire":
                 AurixCard {
@@ -763,5 +736,159 @@ public struct SystemBenchView: View {
 private extension Array {
     subscript(safe index: Int) -> Element? {
         indices.contains(index) ? self[index] : nil
+    }
+}
+
+private struct TierAAboutSection: View {
+    let part: PartGuide
+    let content: AurixContentBundle
+    @AppStorage("aurix-simple-mode") private var simpleMode = false
+    @State private var hintLevels: [Int: Int] = [:]
+    @State private var quizChoices: [Int: Int] = [:]
+    @State private var quizSubmitted = false
+    private let c = AurixPalette.lightPrecision
+
+    var body: some View {
+        let simple = content.simpleGuides[part.id]
+        let ladders = content.hints[part.id] ?? []
+        let quizItems = content.quizzes[part.id] ?? []
+        let powerChecks = TierAEngines.powerChecklistForPart(part.id, content: content)
+        let bestKey = "aurix-quiz-\(part.id)"
+        let savedBest = UserDefaults.standard.object(forKey: bestKey) as? Int
+
+        VStack(spacing: 12) {
+            AurixCard {
+                if simple != nil {
+                    Picker("Reading level", selection: $simpleMode) {
+                        Text("Technical").tag(false)
+                        Text("Simple").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                }
+
+                if simpleMode, let s = simple {
+                    Text(s.what).font(.subheadline).foregroundStyle(c.soft)
+                    Text("Why use it: \(s.why)").font(.caption).foregroundStyle(c.muted)
+                    Text("Think of it like: \(s.comparison)").font(.caption).foregroundStyle(c.accent)
+                    if !s.how.isEmpty {
+                        Divider()
+                        Text("Quick Steps").font(.subheadline.weight(.bold))
+                        ForEach(Array(s.how.enumerated()), id: \.offset) { idx, step in
+                            Text("\(idx + 1). \(step)").font(.caption).foregroundStyle(c.soft)
+                        }
+                    }
+                } else {
+                    Text(part.what).font(.subheadline).foregroundStyle(c.soft)
+                    Text("Why use it: \(part.why)").font(.caption).foregroundStyle(c.muted)
+                    if !part.how.isEmpty {
+                        Divider()
+                        Text("Bench Setup Steps").font(.subheadline.weight(.bold))
+                        ForEach(Array(part.how.enumerated()), id: \.offset) { idx, step in
+                            Text("\(idx + 1). \(step)").font(.caption).foregroundStyle(c.soft)
+                        }
+                    }
+                }
+
+                if !part.specs.isEmpty {
+                    Divider()
+                    ForEach(part.specs, id: \.label) { sp in
+                        HStack {
+                            Text(sp.label).font(.caption).foregroundStyle(c.muted)
+                            Spacer()
+                            Text(sp.value).font(.caption.weight(.bold))
+                        }
+                    }
+                }
+
+                if !part.tryThis.isEmpty {
+                    Divider()
+                    Text("Try This Checklist").font(.subheadline.weight(.bold))
+                    ForEach(Array(part.tryThis.enumerated()), id: \.offset) { idx, t in
+                        let ladder = ladders[safe: idx]
+                        let shown = hintLevels[idx] ?? 0
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("• \(t.title): \(t.task)").font(.caption2).foregroundStyle(c.soft)
+                            if let l = ladder, !l.hints.isEmpty {
+                                ForEach(0..<min(shown, l.hints.count), id: \.self) { h in
+                                    Text("Hint \(h + 1): \(l.hints[h])").font(.caption2).foregroundStyle(c.accent)
+                                        .padding(.leading, 8)
+                                }
+                                if shown < l.hints.count {
+                                    Button(shown == 0 ? "Need a hint?" : "Next hint (\(shown + 1)/\(l.hints.count))") {
+                                        hintLevels[idx] = shown + 1
+                                    }
+                                    .font(.caption2.bold())
+                                    .foregroundStyle(c.accent)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if !powerChecks.isEmpty {
+                AurixCard {
+                    Text("Power-Up Safety Checklist").font(.subheadline.weight(.bold))
+                    ForEach(powerChecks) { chk in
+                        Text("☐ \(chk.title): \(chk.detail)").font(.caption2).foregroundStyle(c.soft)
+                    }
+                }
+            }
+
+            if !quizItems.isEmpty {
+                AurixCard {
+                    HStack {
+                        Text("Concept Quiz").font(.subheadline.weight(.bold))
+                        Spacer()
+                        if let best = savedBest {
+                            AurixPill(text: "Best \(best)/\(quizItems.count)", tint: c.green)
+                        }
+                    }
+                    ForEach(Array(quizItems.enumerated()), id: \.offset) { qIdx, item in
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("\(qIdx + 1). \(item.q)").font(.caption.bold())
+                            ForEach(Array(item.options.enumerated()), id: \.offset) { oIdx, opt in
+                                Button {
+                                    if !quizSubmitted { quizChoices[qIdx] = oIdx }
+                                } label: {
+                                    HStack {
+                                        Image(systemName: quizChoices[qIdx] == oIdx ? "largecircle.fill.circle" : "circle")
+                                        Text(opt).font(.caption2)
+                                        Spacer()
+                                    }
+                                    .padding(.vertical, 2)
+                                    .foregroundStyle(quizChoices[qIdx] == oIdx ? c.accent : c.soft)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                            if quizSubmitted {
+                                let ok = quizChoices[qIdx] == item.answer
+                                Text(ok ? "Correct — \(item.explain)" : "Answer: \(item.options[safe: item.answer] ?? "") — \(item.explain)")
+                                    .font(.caption2)
+                                    .foregroundStyle(ok ? c.green : c.red)
+                            }
+                        }
+                    }
+                    HStack {
+                        Button("Check quiz") {
+                            quizSubmitted = true
+                            let score = quizItems.indices.filter { quizChoices[$0] == quizItems[$0].answer }.count
+                            if score > (savedBest ?? -1) {
+                                UserDefaults.standard.set(score, forKey: bestKey)
+                            }
+                        }
+                        .disabled(quizChoices.count < quizItems.count || quizSubmitted)
+                        .buttonStyle(.borderedProminent)
+                        if quizSubmitted {
+                            Button("Retry") {
+                                quizChoices = [:]
+                                quizSubmitted = false
+                            }
+                            .buttonStyle(.bordered)
+                        }
+                    }
+                }
+            }
+        }
     }
 }

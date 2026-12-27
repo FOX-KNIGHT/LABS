@@ -146,5 +146,59 @@ class AurixDomainTests {
         assertEquals(null, err)
         assertEquals("riya@soa.ac.in", rows.first().email)
     }
+
+    @Test
+    fun `tier A content and nextSteps match shared fixtures`() {
+        val c = loadBundle()
+        assertEquals(19, c.hints.size)
+        assertEquals(19, c.quizzes.size)
+        assertEquals(19, c.simpleGuides.size)
+        assertTrue(c.errorPatterns.size >= 25)
+        assertTrue(c.powerCheckItems.containsKey("no-mains"))
+        assertEquals("serial-brownout", TierAEngines.matchErrorPattern("Brownout detector was triggered", c)?.id)
+        assertTrue(TierAEngines.powerChecklistForPart("relay", c).any { it.id == "no-mains" })
+
+        val fixtureFile = listOf(
+            File("../tests/fixtures/next-steps.json"),
+            File("../../tests/fixtures/next-steps.json"),
+        ).firstOrNull { it.exists() } ?: error("Could not locate tests/fixtures/next-steps.json")
+        val cases = kotlinx.serialization.json.Json.parseToJsonElement(fixtureFile.readText())
+            as kotlinx.serialization.json.JsonArray
+        for (el in cases) {
+            val obj = el as kotlinx.serialization.json.JsonObject
+            val inp = obj["input"] as kotlinx.serialization.json.JsonObject
+            val expected = (obj["expectedReasons"] as kotlinx.serialization.json.JsonArray)
+                .map { it.toString().trim('"') }
+            val stepObj = inp["nextStep"] as? kotlinx.serialization.json.JsonObject
+            val msObj = inp["nextMilestone"] as? kotlinx.serialization.json.JsonObject
+            val quizObj = inp["pendingQuizPart"] as? kotlinx.serialization.json.JsonObject
+            val got = TierAEngines.nextSteps(
+                NextStepsInput(
+                    nextStep = stepObj?.let {
+                        NextStepRef(
+                            it["week"]!!.toString().toInt(),
+                            it["title"]!!.toString().trim('"'),
+                            it["href"]!!.toString().trim('"'),
+                        )
+                    },
+                    nextMilestone = msObj?.let {
+                        NextMilestoneRef(
+                            it["code"]!!.toString().trim('"'),
+                            it["title"]!!.toString().trim('"'),
+                            it["due"]?.toString()?.trim('"')?.takeIf { d -> d != "null" },
+                            it["submitted"]!!.toString().toBoolean(),
+                        )
+                    },
+                    openDoubts = inp["openDoubts"]!!.toString().toInt(),
+                    missedSessions = inp["missedSessions"]!!.toString().toInt(),
+                    pendingQuizPart = quizObj?.let {
+                        PendingQuizRef(it["id"]!!.toString().trim('"'), it["name"]!!.toString().trim('"'))
+                    },
+                    todayIso = inp["todayIso"]!!.toString().trim('"'),
+                ),
+            ).map { it.reason }
+            assertEquals("Fixture ${obj["name"]}", expected, got)
+        }
+    }
 }
 
