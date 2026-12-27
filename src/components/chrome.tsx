@@ -13,14 +13,11 @@ import {
   LogOut,
   Megaphone,
   MessageCircleQuestion,
-  Moon,
   Package,
   Route,
-  ScanLine,
   Send,
   ShieldCheck,
   SlidersHorizontal,
-  Sun,
   Trophy,
   UserCheck,
   UserRound,
@@ -34,31 +31,6 @@ import { useEffect, useRef, useState } from "react";
 import { isNativeApp, nativeGoogleSignOut } from "@/lib/client/native";
 import { cn } from "./styles";
 import { Avatar } from "./ui";
-
-export function ThemeToggle({ className }: { className?: string }) {
-  return (
-    <button
-      type="button"
-      aria-label="Toggle theme"
-      title="Switch theme"
-      className={cn("inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-line bg-paper-2 text-soft transition-colors hover:border-line-strong hover:bg-paper-3 hover:text-fg", className)}
-      onClick={switchTheme}
-    >
-      <Sun aria-hidden className="when-dark h-[18px] w-[18px]" />
-      <Moon aria-hidden className="when-light h-[18px] w-[18px]" />
-    </button>
-  );
-}
-
-function switchTheme() {
-  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-  document.documentElement.dataset.theme = next;
-  try {
-    localStorage.setItem("aurix-theme", next);
-  } catch {
-    /* private browsing still switches theme for this session */
-  }
-}
 
 async function signOut(): Promise<boolean> {
   try {
@@ -116,7 +88,7 @@ const BASE = "/w/iot";
 const HOME: NavItem = { href: BASE, label: "Home", icon: House };
 const TEAM: NavItem = { href: `${BASE}/team`, label: "Team", icon: Users };
 const PATH: NavItem = { href: `${BASE}/path`, label: "Path", icon: Route };
-const WORKZONE: NavItem = { href: `${BASE}/workzone`, label: "Workzone", icon: ScanLine };
+const WORKZONE: NavItem = { href: `${BASE}/workzone`, label: "Workzone", icon: Boxes };
 const SUBMIT: NavItem = { href: `${BASE}/submission`, label: "Submit", icon: Send };
 const DOUBTS: NavItem = { href: `${BASE}/doubts`, label: "Doubts", icon: MessageCircleQuestion };
 const PROGRESS: NavItem = { href: `${BASE}/progress`, label: "Progress", icon: Trophy };
@@ -182,8 +154,7 @@ export function MemberBottomNav({ doubtBadge }: { doubtBadge?: number }) {
               <Link href={it.href} aria-current={active ? "page" : undefined} className="flex min-h-16 flex-col items-center justify-end gap-1 pb-2 text-[11px] font-medium">
                 {centre ? (
                   <span className={cn("-mt-6 flex h-12 w-12 items-center justify-center rounded-xl border border-accent-hi bg-accent text-accent-ink ring-4 ring-paper transition-colors")}>
-                    <ScanLine aria-hidden className="touch-only h-6 w-6" />
-                    <Boxes aria-hidden className="fine-only h-6 w-6" />
+                    <Boxes aria-hidden className="h-6 w-6" />
                   </span>
                 ) : (
                   <it.icon aria-hidden className={cn("h-[20px] w-[20px] transition-colors", active ? "text-blue-t" : "text-muted")} />
@@ -201,7 +172,7 @@ export function MemberBottomNav({ doubtBadge }: { doubtBadge?: number }) {
   );
 }
 
-/** Mobile overflow menu sheet for secondary routes and theme switch. */
+/** Mobile overflow menu sheet for secondary routes. */
 export function MoreMenu({ name, teamName }: { name: string; teamName: string | null }) {
   const ref = useRef<HTMLDialogElement>(null);
   const path = usePathname();
@@ -248,14 +219,6 @@ export function MoreMenu({ name, teamName }: { name: string; teamName: string | 
                 </li>
               );
             })}
-            <li>
-              <button type="button" className={row} onClick={switchTheme}>
-                <Sun aria-hidden className="when-dark h-5 w-5 text-blue-t" />
-                <Moon aria-hidden className="when-light h-5 w-5 text-blue-t" />
-                <span className="when-dark whitespace-nowrap">Light theme</span>
-                <span className="when-light whitespace-nowrap">Dark theme</span>
-              </button>
-            </li>
             <li>
               <button
                 type="button"

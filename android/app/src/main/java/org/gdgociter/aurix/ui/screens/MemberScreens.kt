@@ -1596,7 +1596,6 @@ fun ProgressAndLeaderboardScreen(
 fun AccountAndAboutScreen(
     repo: AurixRepository,
     identity: ActiveIdentity,
-    darkTheme: Boolean,
     onNavigate: (String) -> Unit,
 ) {
     val c = LocalAurixColors.current
@@ -1744,20 +1743,6 @@ fun AccountAndAboutScreen(
                         Spacer(Modifier.width(6.dp))
                         Text("Sign Out")
                     }
-                }
-            }
-        }
-
-        item {
-            AurixCard(modifier = Modifier.fillMaxWidth()) {
-                Text("App & AI Settings", style = MaterialTheme.typography.titleMedium, color = c.fg)
-                Spacer(Modifier.height(8.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Dark Obsidian Theme", style = MaterialTheme.typography.bodyMedium, color = c.fg)
-                        Text("Switch between precision light mode and studio dark mode", style = MaterialTheme.typography.labelMedium, color = c.muted)
-                    }
-                    Switch(checked = darkTheme, onCheckedChange = { if (it != darkTheme) repo.toggleTheme() })
                 }
             }
         }

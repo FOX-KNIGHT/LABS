@@ -276,15 +276,13 @@ export function softShadow(): THREE.CanvasTexture {
 }
 
 /** A faint centimetre grid that fades out towards the edge. `cells` is the width of the floor in cm. */
-export function gridFloor(cells: number, lightTheme = false): THREE.CanvasTexture {
-  return make(`grid:${cells}:${lightTheme ? "l" : "d"}`, 1024, 1024, (g, w, h) => {
+export function gridFloor(cells: number): THREE.CanvasTexture {
+  return make(`grid:${cells}:l`, 1024, 1024, (g, w, h) => {
     g.clearRect(0, 0, w, h);
     const step = w / cells;
     for (let i = 0; i <= cells; i++) {
       const major = i % 5 === 0;
-      g.strokeStyle = lightTheme
-        ? major ? "rgba(37,99,235,0.22)" : "rgba(37,99,235,0.09)"
-        : major ? "rgba(66,133,244,0.36)" : "rgba(66,133,244,0.15)";
+      g.strokeStyle = major ? "rgba(37,99,235,0.22)" : "rgba(37,99,235,0.09)";
       g.lineWidth = major ? 2 : 1;
       g.beginPath();
       g.moveTo(i * step, 0);

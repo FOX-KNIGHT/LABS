@@ -23,11 +23,9 @@ import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.CompassCalibration
-import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Memory
@@ -92,7 +90,6 @@ fun AurixRootApp(
     repo: AurixRepository,
     usbBridge: UsbSerialBridge,
 ) {
-    val darkTheme by repo.darkTheme.collectAsState()
     val sessionEmail by repo.sessionEmail.collectAsState()
     val eventState by repo.eventState.collectAsState()
     val identity = repo.resolveIdentity(sessionEmail, eventState)
@@ -116,7 +113,7 @@ fun AurixRootApp(
         route = dest
     }
 
-    AurixTheme(darkTheme = darkTheme) {
+    AurixTheme {
         val c = LocalAurixColors.current
         CadGridBackground {
             if (identity is ActiveIdentity.SignedOut && !showPublicSih27) {
@@ -141,9 +138,6 @@ fun AurixRootApp(
                         actions = {
                             IconButton(onClick = { showSearch = true }) {
                                 Icon(Icons.Default.Search, contentDescription = "Quick Search", tint = c.blueText)
-                            }
-                            IconButton(onClick = { repo.toggleTheme() }) {
-                                Icon(if (darkTheme) Icons.Default.LightMode else Icons.Default.DarkMode, contentDescription = "Toggle theme", tint = c.soft)
                             }
                             if (!showPublicSih27 && (identity is ActiveIdentity.Member || identity is ActiveIdentity.Host)) {
                                 val displayName = when (identity) {
@@ -265,7 +259,6 @@ fun AurixRootApp(
                                 AccountAndAboutScreen(
                                     repo = repo,
                                     identity = identity,
-                                    darkTheme = darkTheme,
                                     onNavigate = ::navigateTo,
                                 )
                             }

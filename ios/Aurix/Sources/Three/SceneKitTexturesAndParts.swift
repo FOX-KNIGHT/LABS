@@ -4,17 +4,17 @@ import SwiftUI
 import UIKit
 
 enum SceneKitAssetBuilder {
-    static func makeGridImage(darkTheme: Bool, sizeCm: Int, showGrid: Bool) -> UIImage {
+    static func makeGridImage(sizeCm: Int, showGrid: Bool) -> UIImage {
         let px = 512
         let renderer = UIGraphicsImageRenderer(size: CGSize(width: px, height: px))
         return renderer.image { ctx in
-            let bg = darkTheme ? UIColor(red: 0.068, green: 0.088, blue: 0.130, alpha: 1) : UIColor(red: 0.90, green: 0.92, blue: 0.95, alpha: 1)
+            let bg = UIColor(red: 0.90, green: 0.92, blue: 0.95, alpha: 1)
             bg.setFill()
             ctx.fill(CGRect(x: 0, y: 0, width: px, height: px))
             guard showGrid else { return }
 
-            let minorCol = darkTheme ? UIColor(red: 0.13, green: 0.17, blue: 0.25, alpha: 1) : UIColor(red: 0.80, green: 0.84, blue: 0.90, alpha: 1)
-            let majorCol = darkTheme ? UIColor(red: 0.22, green: 0.30, blue: 0.44, alpha: 1) : UIColor(red: 0.65, green: 0.72, blue: 0.82, alpha: 1)
+            let minorCol = UIColor(red: 0.80, green: 0.84, blue: 0.90, alpha: 1)
+            let majorCol = UIColor(red: 0.65, green: 0.72, blue: 0.82, alpha: 1)
 
             let cg = ctx.cgContext
             let step = Double(px) / Double(max(4, sizeCm))

@@ -1,5 +1,5 @@
 import Link from "@/components/link";
-import { ArrowRight, Boxes, Cpu, MessageCircleQuestion, ScanLine } from "lucide-react";
+import { ArrowRight, Boxes, Cpu, MessageCircleQuestion } from "lucide-react";
 import { Live, liveStart } from "@/components/live";
 import { requireMember } from "@/lib/auth/session";
 import { db, getSettings } from "@/lib/store";
@@ -132,18 +132,11 @@ export default async function WorkshopHome() {
           <div className="grid gap-3 sm:grid-cols-3">
             <Link href="/w/iot/workzone" className={tile}>
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line bg-paper-3 text-blue-t">
-                <ScanLine aria-hidden className="touch-only h-5 w-5" />
-                <Boxes aria-hidden className="fine-only h-5 w-5" />
+                <Boxes aria-hidden className="h-5 w-5" />
               </span>
               <span className="min-w-0">
-                <span className="block truncate font-medium text-fg">
-                  <span className="touch-only">Scan a part</span>
-                  <span className="fine-only">3D parts library</span>
-                </span>
-                <span className="block truncate text-xs text-muted">
-                  <span className="touch-only">Identify and check wiring</span>
-                  <span className="fine-only">Pinouts and starter code</span>
-                </span>
+                <span className="block truncate font-medium text-fg">3D parts library</span>
+                <span className="block truncate text-xs text-muted">Pinouts and starter code</span>
               </span>
             </Link>
             <Link href={team?.trackId ? `/w/iot/workzone/bench?track=${team.trackId}` : "/w/iot/workzone/bench"} className={tile}>

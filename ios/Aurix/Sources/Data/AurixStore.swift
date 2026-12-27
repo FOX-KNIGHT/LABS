@@ -29,9 +29,6 @@ private struct PersistedBlob: Codable {
 @MainActor
 public final class AurixStore {
     public let content: AurixContentBundle
-    public var darkTheme: Bool {
-        didSet { UserDefaults.standard.set(darkTheme, forKey: "aurix-dark-theme") }
-    }
     public var sessionEmail: String? {
         didSet { UserDefaults.standard.set(sessionEmail ?? "", forKey: "aurix-session-email") }
     }
@@ -50,11 +47,7 @@ public final class AurixStore {
     public init() {
         let loaded = (try? AurixContentBundle.loadFromBundle()) ?? AurixContentBundle.emptyFallback()
         self.content = loaded
-        if UserDefaults.standard.object(forKey: "aurix-dark-theme") != nil {
-            self.darkTheme = UserDefaults.standard.bool(forKey: "aurix-dark-theme")
-        } else {
-            self.darkTheme = true
-        }
+        UserDefaults.standard.removeObject(forKey: "aurix-dark-theme")
         let savedEmail = UserDefaults.standard.string(forKey: "aurix-session-email")
         if let savedEmail {
             self.sessionEmail = savedEmail.isEmpty ? nil : savedEmail
@@ -101,7 +94,6 @@ public final class AurixStore {
         return .unregistered(email: raw, name: p?.name ?? raw.components(separatedBy: "@").first ?? "Student")
     }
 
-    public func toggleTheme() { darkTheme.toggle() }
     public func signInAs(_ email: String) { sessionEmail = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
     public func signOut() { sessionEmail = nil }
 

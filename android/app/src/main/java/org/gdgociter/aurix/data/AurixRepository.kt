@@ -33,7 +33,6 @@ import org.gdgociter.aurix.model.TeamRecord
 import java.time.Instant
 
 private const val PREF_NAME = "aurix_prefs"
-private const val KEY_DARK_THEME = "dark_theme"
 private const val KEY_SESSION_EMAIL = "session_email"
 
 sealed interface ActiveIdentity {
@@ -62,9 +61,6 @@ class AurixRepository(
     val firebase = FirebaseSyncBridge(appContext)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
-
-    private val _darkTheme = MutableStateFlow(true)
-    val darkTheme: StateFlow<Boolean> = _darkTheme.asStateFlow()
 
     private val _sessionEmail = MutableStateFlow<String?>("aarav@demo.aurix.test")
     val sessionEmail: StateFlow<String?> = _sessionEmail.asStateFlow()
@@ -109,7 +105,7 @@ class AurixRepository(
     }
 
     init {
-        _darkTheme.value = prefs.getBoolean(KEY_DARK_THEME, true)
+        prefs.edit().remove("dark_theme").apply()
         if (prefs.contains(KEY_SESSION_EMAIL)) {
             _sessionEmail.value = prefs.getString(KEY_SESSION_EMAIL, "")?.ifBlank { null }
         }
@@ -150,12 +146,6 @@ class AurixRepository(
         }
         val p = DemoPersonas.all.firstOrNull { it.email == e }
         return ActiveIdentity.Unregistered(e, p?.name ?: e.substringBefore("@"))
-    }
-
-    fun toggleTheme() {
-        val next = !_darkTheme.value
-        _darkTheme.value = next
-        prefs.edit().putBoolean(KEY_DARK_THEME, next).apply()
     }
 
     fun signInAs(email: String) {

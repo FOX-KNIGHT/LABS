@@ -1,4 +1,4 @@
-/* Hallmark · theme: custom · genre: modern-minimal · axes: dark/geometric-sans/cool · modes: light+dark · posture: restrained · v2.0.0 */
+/* Hallmark · theme: custom · genre: modern-minimal · axes: light/geometric-sans/cool · modes: light · posture: restrained · v2.0.0 */
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./base.css" layer(base);

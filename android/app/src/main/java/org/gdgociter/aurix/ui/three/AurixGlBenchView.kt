@@ -581,7 +581,6 @@ private class AurixGlRenderer(
     @Volatile var showBreadboard = false
     @Volatile var showPulses = true
     @Volatile var selectedMarkerId: String? = null
-    @Volatile var darkBg = true
     @Volatile var showGrid = true
     @Volatile var showDualEsp32 = false
     @Volatile var singlePartConnections: Map<String, String> = emptyMap()
@@ -760,9 +759,9 @@ private class AurixGlRenderer(
         targetY += (wantTargetY - targetY) * smooth
         targetZ += (wantTargetZ - targetZ) * smooth
 
-        val bgR = if (darkBg) 0.043f else 0.945f
-        val bgG = if (darkBg) 0.055f else 0.958f
-        val bgB = if (darkBg) 0.082f else 0.980f
+        val bgR = 0.945f
+        val bgG = 0.958f
+        val bgB = 0.980f
         GLES20.glClearColor(bgR, bgG, bgB, 1f)
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
 
@@ -782,7 +781,7 @@ private class AurixGlRenderer(
         val singleMat = singlePartId != null && !showDualEsp32
         val matSize = if (singleMat) 16f else 28f
         drawPrim(
-            box(0f, -0.04f, 0f, matSize, 0.06f, matSize, if (darkBg) 0.075f else 0.88f, if (darkBg) 0.095f else 0.90f, if (darkBg) 0.135f else 0.94f, 0.03f, 8f),
+            box(0f, -0.04f, 0f, matSize, 0.06f, matSize, 0.88f, 0.90f, 0.94f, 0.03f, 8f),
         )
 
         if (showGrid) {
@@ -793,7 +792,7 @@ private class AurixGlRenderer(
             val mCnt = if (singleMat) minorGridSingleVerts else minorGridVerts
             mBuf.position(0)
             GLES20.glVertexAttribPointer(lPos, 3, GLES20.GL_FLOAT, false, 12, mBuf)
-            GLES20.glUniform3f(lColor, if (darkBg) 0.12f else 0.80f, if (darkBg) 0.16f else 0.84f, if (darkBg) 0.23f else 0.89f)
+            GLES20.glUniform3f(lColor, 0.80f, 0.84f, 0.89f)
             GLES20.glLineWidth(1.0f)
             GLES20.glDrawArrays(GLES20.GL_LINES, 0, mCnt)
 
@@ -801,7 +800,7 @@ private class AurixGlRenderer(
             val jCnt = if (singleMat) majorGridSingleVerts else majorGridVerts
             jBuf.position(0)
             GLES20.glVertexAttribPointer(lPos, 3, GLES20.GL_FLOAT, false, 12, jBuf)
-            GLES20.glUniform3f(lColor, if (darkBg) 0.18f else 0.70f, if (darkBg) 0.24f else 0.75f, if (darkBg) 0.36f else 0.82f)
+            GLES20.glUniform3f(lColor, 0.70f, 0.75f, 0.82f)
             GLES20.glLineWidth(1.5f)
             GLES20.glDrawArrays(GLES20.GL_LINES, 0, jCnt)
             GLES20.glDisableVertexAttribArray(lPos)
@@ -1328,7 +1327,6 @@ private class AurixGlRenderer(
 @Composable
 fun Aurix3DViewport(
     modifier: Modifier = Modifier,
-    darkTheme: Boolean,
     singlePartId: String? = null,
     singleHotspots: List<PartHotspot> = emptyList(),
     singlePartConnections: Map<String, String> = emptyMap(),
@@ -1358,7 +1356,6 @@ fun Aurix3DViewport(
     var expanded by remember { mutableStateOf(false) }
     val renderer = remember { AurixGlRenderer { projected -> markers = projected } }
 
-    renderer.darkBg = darkTheme
     renderer.singlePartId = singlePartId
     renderer.singleHotspots = singleHotspots
     renderer.singlePartConnections = singlePartConnections
@@ -1507,7 +1504,7 @@ fun Aurix3DViewport(
         BoxWithConstraints(
             modifier = boxModifier
                 .clip(RoundedCornerShape(14.dp))
-                .border(1.dp, if (darkTheme) Color(0xFF283244) else Color(0xFFD0D7E2), RoundedCornerShape(14.dp)),
+                .border(1.dp, Color(0xFFD0D7E2), RoundedCornerShape(14.dp)),
         ) {
             val wPx = constraints.maxWidth
             val hPx = constraints.maxHeight
@@ -1585,9 +1582,9 @@ fun Aurix3DViewport(
                 }
             }
 
-            val pillBg = if (darkTheme) Color(0xBB0B0E14) else Color(0xDDF5F7FA)
-            val pillBorder = if (darkTheme) Color(0xFF283244) else Color(0xFFD0D7E2)
-            val txtColor = if (darkTheme) Color(0xFFCBD5E1) else Color(0xFF334155)
+            val pillBg = Color(0xDDF5F7FA)
+            val pillBorder = Color(0xFFD0D7E2)
+            val txtColor = Color(0xFF334155)
 
             // Top-left camera presets + optional breadboard & focus
             Row(
@@ -1757,10 +1754,10 @@ fun Aurix3DViewport(
                         else -> "3D CAD • Drag orbit • 2-finger pan • Pinch zoom"
                     },
                     fontSize = 9.sp,
-                    color = if (pendingTapSource != null) Color.Cyan else if (darkTheme) Color(0xFF94A3B8) else Color(0xFF475569),
+                    color = if (pendingTapSource != null) Color(0xFF0284C7) else Color(0xFF475569),
                     modifier = Modifier
                         .clip(RoundedCornerShape(6.dp))
-                        .background(if (darkTheme) Color(0xAA0B0E14) else Color(0xCCF5F7FA))
+                        .background(Color(0xCCF5F7FA))
                         .padding(horizontal = 8.dp, vertical = 3.dp),
                 )
             }

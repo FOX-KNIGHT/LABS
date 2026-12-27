@@ -137,7 +137,6 @@ fun PartStudioScreen(repo: AurixRepository, partId: String) {
     val c = LocalAurixColors.current
     val ctx = LocalContext.current
     val clipboard = LocalClipboardManager.current
-    val darkTheme by repo.darkTheme.collectAsState()
 
     val part = repo.content.parts.firstOrNull { it.id == partId } ?: repo.content.parts.first()
     val hotspots = repo.content.hotspots[part.id].orEmpty()
@@ -169,7 +168,6 @@ fun PartStudioScreen(repo: AurixRepository, partId: String) {
         Text(part.name, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.fg)
         Aurix3DViewport(
             modifier = Modifier.fillMaxWidth().height(300.dp),
-            darkTheme = darkTheme,
             singlePartId = part.id,
             singleHotspots = hotspots,
             singlePartConnections = connections,
@@ -388,7 +386,6 @@ fun PartStudioScreen(repo: AurixRepository, partId: String) {
 fun SystemBenchScreen(repo: AurixRepository, initialTrackId: Int?) {
     val c = LocalAurixColors.current
     val clipboard = LocalClipboardManager.current
-    val darkTheme by repo.darkTheme.collectAsState()
     val snapshots by repo.snapshots.collectAsState()
     val guideMap = remember { repo.content.parts.associateBy { it.id } }
 
@@ -417,7 +414,6 @@ fun SystemBenchScreen(repo: AurixRepository, initialTrackId: Int?) {
         SectionHeading("3D System Bench", "Connect multiple parts, breadboard rails & divider resistors")
         Aurix3DViewport(
             modifier = Modifier.fillMaxWidth().height(320.dp),
-            darkTheme = darkTheme,
             benchParts = parts,
             benchResult = result,
             partGuides = guideMap,

@@ -22,7 +22,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.Typography
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -42,7 +41,6 @@ import androidx.core.content.FileProvider
 import java.io.File
 
 data class AurixPalette(
-    val dark: Boolean,
     val paper: Color,
     val paper2: Color,
     val paper3: Color,
@@ -65,32 +63,7 @@ data class AurixPalette(
     val purpleText: Color,
 )
 
-val DarkObsidianPalette = AurixPalette(
-    dark = true,
-    paper = Color(0xFF0B0E14),
-    paper2 = Color(0xFF131823),
-    paper3 = Color(0xFF1B2231),
-    fg = Color(0xFFF2F5FA),
-    soft = Color(0xFFC8D1E0),
-    muted = Color(0xFF8C99AE),
-    line = Color(0xFF263042),
-    lineStrong = Color(0xFF3E4C64),
-    accent = Color(0xFF2F6FE8),
-    accentInk = Color(0xFFFAFCFF),
-    blue = Color(0xFF2F6FE8),
-    blueText = Color(0xFF79AEFF),
-    red = Color(0xFFDA3E38),
-    redText = Color(0xFFF8877E),
-    yellow = Color(0xFFE5B526),
-    yellowText = Color(0xFFF0CB57),
-    green = Color(0xFF2FA866),
-    greenText = Color(0xFF63D998),
-    purple = Color(0xFF9159DF),
-    purpleText = Color(0xFFC29BFF),
-)
-
 val LightPrecisionPalette = AurixPalette(
-    dark = false,
     paper = Color(0xFFF5F7FA),
     paper2 = Color(0xFFECEFF4),
     paper3 = Color(0xFFE2E7EF),
@@ -113,36 +86,22 @@ val LightPrecisionPalette = AurixPalette(
     purpleText = Color(0xFF6D28D9),
 )
 
-val LocalAurixColors = staticCompositionLocalOf { DarkObsidianPalette }
+val LocalAurixColors = staticCompositionLocalOf { LightPrecisionPalette }
 
 @Composable
-fun AurixTheme(darkTheme: Boolean, content: @Composable () -> Unit) {
-    val palette = if (darkTheme) DarkObsidianPalette else LightPrecisionPalette
-    val scheme = if (darkTheme) {
-        darkColorScheme(
-            primary = palette.accent,
-            onPrimary = palette.accentInk,
-            background = palette.paper,
-            onBackground = palette.fg,
-            surface = palette.paper2,
-            onSurface = palette.fg,
-            surfaceVariant = palette.paper3,
-            outline = palette.line,
-            error = palette.red,
-        )
-    } else {
-        lightColorScheme(
-            primary = palette.accent,
-            onPrimary = palette.accentInk,
-            background = palette.paper,
-            onBackground = palette.fg,
-            surface = palette.paper2,
-            onSurface = palette.fg,
-            surfaceVariant = palette.paper3,
-            outline = palette.line,
-            error = palette.red,
-        )
-    }
+fun AurixTheme(content: @Composable () -> Unit) {
+    val palette = LightPrecisionPalette
+    val scheme = lightColorScheme(
+        primary = palette.accent,
+        onPrimary = palette.accentInk,
+        background = palette.paper,
+        onBackground = palette.fg,
+        surface = palette.paper2,
+        onSurface = palette.fg,
+        surfaceVariant = palette.paper3,
+        outline = palette.line,
+        error = palette.red,
+    )
 
     val typography = Typography(
         headlineMedium = TextStyle(fontWeight = FontWeight.Bold, fontSize = 26.sp, letterSpacing = (-0.5).sp),

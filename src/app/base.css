@@ -1,4 +1,4 @@
-/* Hallmark · theme: custom · genre: modern-minimal · axes: dark/geometric-sans/cool · modes: light+dark · posture: restrained · v2.0.0 */
+/* Hallmark · theme: custom · genre: modern-minimal · axes: light/geometric-sans/cool · modes: light · posture: restrained · v2.0.0 */
 
 html {
   -webkit-text-size-adjust: 100%;
@@ -67,16 +67,6 @@ a[href]:active {
 
 [aria-busy="true"] {
   cursor: progress;
-}
-
-[data-theme="dark"] .logo-light,
-[data-theme="light"] .logo-dark {
-  display: none;
-}
-
-[data-theme="light"] .when-dark,
-[data-theme="dark"] .when-light {
-  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -171,22 +161,6 @@ dialog.sheet[open] {
   to {
     transform: none;
     opacity: 1;
-  }
-}
-
-/* Touch vs desktop pointer scanning visibility (controlled by lead host setting data-laptop-scan="1"). */
-@media (pointer: coarse) {
-  .fine-only {
-    display: none !important;
-  }
-}
-@media (pointer: fine) {
-  body:not(:has([data-laptop-scan="1"])) .touch-only,
-  body:not(:has([data-laptop-scan="1"])) .vf > i.touch-frame {
-    display: none !important;
-  }
-  body:has([data-laptop-scan="1"]) .fine-only {
-    display: none !important;
   }
 }
 

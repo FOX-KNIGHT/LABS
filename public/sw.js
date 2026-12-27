@@ -5,13 +5,13 @@
 // The saved guides (/saved) hold nothing personal: the same pages, 3D models and simulations for everyone. They are written by the page
 // (src/lib/client/offline.ts) into a cache named aurix-saved-<time>; the newest one that has the marker entry is the copy that is used.
 
-const VERSION = "aurix-v3";
+const VERSION = "aurix-v4";
 const STATIC = `${VERSION}-static`;
 const SAVED_PREFIX = "aurix-saved-";
 const MARKER = "/__aurix_saved__";
 const OFFLINE_URL = "/offline.html";
 const SAVED_HOME = "/saved";
-const PRECACHE = [OFFLINE_URL, "/icons/icon-192.png", "/brand/gdg-dark.png", "/brand/soa-dark.png"];
+const PRECACHE = [OFFLINE_URL, "/icons/icon-192.png", "/brand/gdg-light.png", "/brand/soa-light.png"];
 // a guide that has not answered after this long is taken from the saved copy, when there is one (a weak connection is worse than none)
 const GUIDE_WAIT_MS = 8000;
 

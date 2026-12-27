@@ -876,14 +876,6 @@ public struct AccountAndAboutView: View {
                 }
 
                 AurixCard {
-                    Text("Appearance").font(.headline)
-                    Toggle("Dark Theme", isOn: Binding(
-                        get: { store.darkTheme },
-                        set: { _ in store.toggleTheme() }
-                    ))
-                }
-
-                AurixCard {
                     Text("Programme & Legal").font(.headline)
                     Button { showGuide = true } label: {
                         Label("Programme Guide & /100 Rubric", systemImage: "book.pages")

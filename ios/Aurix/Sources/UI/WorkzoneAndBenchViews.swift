@@ -187,7 +187,6 @@ public struct PartStudioView: View {
 
         VStack(alignment: .leading, spacing: 12) {
             AurixSceneKitView(
-                darkTheme: store.darkTheme,
                 singlePartId: part.id,
                 singleHotspots: hotspots,
                 singlePartPins: part.pins,
@@ -503,7 +502,6 @@ public struct SystemBenchView: View {
 
         VStack(alignment: .leading, spacing: 12) {
             AurixSceneKitView(
-                darkTheme: store.darkTheme,
                 benchParts: benchParts,
                 benchResult: result,
                 benchPartGuides: guideMap,
