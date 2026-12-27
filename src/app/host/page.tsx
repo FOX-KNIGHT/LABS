@@ -1,11 +1,15 @@
 import Link from "@/components/link";
 import { Activity, ArrowRight, ClipboardList, FileDown, Inbox, Megaphone, Package, ShieldCheck, SlidersHorizontal, Trophy, UserCheck, Users, type LucideIcon } from "lucide-react";
 import { requireHost } from "@/lib/auth/session";
+import { readAiStatus } from "@/lib/domain/ai-usage";
+import { aiProvider } from "@/lib/env";
 import { can } from "@/lib/permissions";
 import { db } from "@/lib/store";
 import { hostOverview } from "@/lib/domain/overview";
 import { HOST_LEVEL_HELP, HOST_LEVEL_LABEL, type Capability, type PickMode } from "@/lib/types";
 import { fmtDate } from "@/content/schedule";
+import { QuickForm } from "@/components/forms";
+import { setAiOnAction } from "@/actions/host-ops";
 import { Badge, Notice, PageTitle, Panel, SectionTitle, Stat, TONE, cn, type Tone } from "@/components/ui";
 
 export const metadata = { title: "Overview" };
@@ -46,7 +50,16 @@ function weekText(week: number | null): string {
 export default async function HostHome() {
   const { host } = await requireHost();
   const level = host.level;
-  const o = await hostOverview(await db());
+  const store = await db();
+  const [o, aiStatus] = await Promise.all([hostOverview(store), readAiStatus(store)]);
+  const envProvider = (() => {
+    try {
+      return aiProvider();
+    } catch {
+      return "off";
+    }
+  })();
+  const isLead = can(level, "hosts.manage");
   const first = host.name.split(" ")[0] || host.name;
 
   const todo: { n: number; label: string; href: string; tone: Tone }[] = [];
@@ -98,6 +111,28 @@ export default async function HostHome() {
             <Stat label="Kits not started" value={o.kitsNotStarted} />
           </div>
         ) : null}
+        <Panel className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="font-sans text-sm font-bold text-fg">Live AI help</p>
+              <Badge tone={envProvider === "off" || !aiStatus.aiOn ? "neutral" : "green"}>
+                {envProvider === "off" ? "Switched off by server" : aiStatus.aiOn ? `On (${envProvider})` : "Off"}
+              </Badge>
+            </div>
+            <p className="mt-0.5 text-xs tabular-nums text-muted">
+              Used today: {aiStatus.siteTotal} of {aiStatus.siteCap} calls across the event.
+            </p>
+          </div>
+          {isLead ? (
+            <QuickForm
+              action={setAiOnAction}
+              fields={{ aiOn: aiStatus.aiOn ? "" : "on" }}
+              variant={aiStatus.aiOn ? "soft" : "primary"}
+            >
+              {aiStatus.aiOn ? "Switch AI off" : "Switch AI on"}
+            </QuickForm>
+          ) : null}
+        </Panel>
       </section>
 
       <SectionTitle title="Needs you now" />

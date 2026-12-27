@@ -13,6 +13,7 @@ import { issueFullKit, moveParts, returnAll, type Move } from "@/lib/domain/kits
 import { addHost, createHostCode, revokeHostCode, setHostActive, setHostLevel } from "@/lib/domain/hosts";
 import { updateHostProfile } from "@/lib/domain/account";
 import { updateSettings } from "@/lib/domain/settings";
+import { setAiOn } from "@/lib/domain/ai-usage";
 import { makeEventCode, setJoinMode } from "@/lib/domain/join";
 import { flag, int, run, str } from "./util";
 
@@ -246,5 +247,12 @@ export async function updateMyHostProfileAction(_prev: FormState, fd: FormData):
   return run(async () => {
     const id = await actionHost();
     return updateHostProfile(await db(), id.host, { name: str(fd, "name", 60) });
+  });
+}
+
+export async function setAiOnAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  return run(async () => {
+    const id = await actionHost("hosts.manage");
+    return setAiOn(await db(), actorOf(id), flag(fd, "aiOn"));
   });
 }

@@ -1,8 +1,10 @@
 // Calls the AI provider with plain fetch (no SDK). Gemini is the default, Anthropic is optional.
-// Every structured reply is parsed as JSON and validated by the caller before anything reaches a user.
-
-import { aiProvider, type AiProviderName } from "@/lib/env";
+// Mock mode is strictly limited to demo mode and automated tests.
+import type { z } from "zod";
+import { aiProvider, geminiEmbedModel, type AiProviderName } from "@/lib/env";
 import { nextQuotaReset, resetLabel } from "@/lib/quota-time";
+import { mockJson, mockText } from "./mock";
+import { mockEmbed, normalizeVec } from "./schemas";
 
 export type AiErrorKind = "off" | "config" | "model" | "quota" | "blocked" | "unavailable" | "output";
 
@@ -21,12 +23,26 @@ export class AiError extends Error {
   }
 }
 
+export interface TextRequest {
+  system: string;
+  user: string;
+  maxOutputTokens?: number;
+  temperature?: number;
+}
+
 export interface JsonRequest {
   system: string;
   user: string;
   schema: Record<string, unknown>;
   toolName: string;
   maxOutputTokens?: number;
+  temperature?: number;
+}
+
+export interface ValidatedJsonRequest<T> extends JsonRequest {
+  validate: z.ZodType<T>;
+  /** Optional extra server-side grounding check; return error message string to trigger one retry. */
+  check?: (value: T) => string | null;
 }
 
 const TIMEOUT_MS = 25_000;
@@ -86,13 +102,20 @@ export function activeModel(): string | null {
   const p = aiProvider();
   if (p === "gemini") return workingGemini ?? geminiModels()[0];
   if (p === "anthropic") return anthropicModel();
+  if (p === "mock") return "mock";
   return null;
 }
 
 async function post(url: string, headers: Record<string, string>, body: unknown): Promise<{ status: number; json: unknown; text: string }> {
   let res: Response;
   try {
-    res = await fetch(url, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body), signal: AbortSignal.timeout(TIMEOUT_MS), cache: "no-store" });
+    res = await fetch(url, {
+      method: "POST",
+      headers: { "content-type": "application/json", ...headers },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+      cache: "no-store",
+    });
   } catch (e) {
     const timedOut = e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError");
     throw new AiError("unavailable", timedOut ? "AI help took too long to answer. Try again." : "AI help could not be reached. Try again in a moment.", e instanceof Error ? e.message : String(e));
@@ -135,13 +158,13 @@ export function extractJson(text: string): unknown {
   throw new AiError("output", "AI help gave an answer that could not be read. Try again.", text.slice(0, 300));
 }
 
-async function geminiJson(req: JsonRequest): Promise<unknown> {
+async function callGeminiGenerate(system: string, user: string, generationConfig: Record<string, unknown>): Promise<string> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new AiError("config", "AI help is not set up yet.");
   const body = {
-    system_instruction: { parts: [{ text: req.system }] },
-    contents: [{ role: "user", parts: [{ text: `${req.user}\n\nAnswer with JSON only. It must match this JSON Schema:\n${JSON.stringify(req.schema)}` }] }],
-    generationConfig: { temperature: 0, responseMimeType: "application/json", maxOutputTokens: req.maxOutputTokens ?? 2048 },
+    system_instruction: { parts: [{ text: system }] },
+    contents: [{ role: "user", parts: [{ text: user }] }],
+    generationConfig,
   };
   let last: AiError | null = null;
   let quota: AiError | null = null;
@@ -177,9 +200,36 @@ async function geminiJson(req: JsonRequest): Promise<unknown> {
     if (j?.promptFeedback?.blockReason) throw new AiError("blocked", "AI help could not process that text. Rephrase it and try again.", j.promptFeedback.blockReason);
     const text = (j?.candidates?.[0]?.content?.parts ?? []).filter((p) => !p.thought).map((p) => p.text ?? "").join("");
     if (!text.trim()) throw new AiError("output", "AI help did not answer. Try again.", JSON.stringify(j?.candidates?.[0]?.finishReason ?? ""));
-    return extractJson(text);
+    return text;
   }
   throw quota ?? last ?? new AiError("model", "The AI model is not available. Tell an organiser.");
+}
+
+async function geminiJson(req: JsonRequest): Promise<unknown> {
+  const text = await callGeminiGenerate(
+    req.system,
+    `${req.user}\n\nAnswer with JSON only. It must match this JSON Schema:\n${JSON.stringify(req.schema)}`,
+    { temperature: req.temperature ?? 0, responseMimeType: "application/json", maxOutputTokens: req.maxOutputTokens ?? 2048 },
+  );
+  return extractJson(text);
+}
+
+async function anthropicText(req: TextRequest): Promise<string> {
+  const key = process.env.ANTHROPIC_API_KEY;
+  if (!key) throw new AiError("config", "AI help is not set up yet.");
+  const body = {
+    model: anthropicModel(),
+    max_tokens: req.maxOutputTokens ?? 1200,
+    temperature: req.temperature ?? 0,
+    system: req.system,
+    messages: [{ role: "user", content: [{ type: "text", text: req.user }] }],
+  };
+  const r = await post("https://api.anthropic.com/v1/messages", { "x-api-key": key, "anthropic-version": "2023-06-01" }, body);
+  if (r.status !== 200) throw httpError(r.status, r.text);
+  const blocks = ((r.json as { content?: { type: string; text?: string }[] } | null)?.content ?? []);
+  const text = blocks.filter((b) => b.type === "text").map((b) => b.text ?? "").join("");
+  if (!text.trim()) throw new AiError("output", "AI help did not answer. Try again.", r.text.slice(0, 300));
+  return text;
 }
 
 async function anthropicJson(req: JsonRequest): Promise<unknown> {
@@ -201,9 +251,80 @@ async function anthropicJson(req: JsonRequest): Promise<unknown> {
   return tool.input;
 }
 
+export async function generateText(req: TextRequest): Promise<string> {
+  const p = aiProvider();
+  if (p === "mock") return mockText(req);
+  if (p === "gemini") return callGeminiGenerate(req.system, req.user, { temperature: req.temperature ?? 0.2, maxOutputTokens: req.maxOutputTokens ?? 1500 });
+  if (p === "anthropic") return anthropicText(req);
+  throw new AiError("off", "AI help is switched off right now.");
+}
+
 export async function providerJson(req: JsonRequest): Promise<unknown> {
   const p = aiProvider();
+  if (p === "mock") return mockJson(req);
   if (p === "gemini") return geminiJson(req);
   if (p === "anthropic") return anthropicJson(req);
   throw new AiError("off", "AI help is switched off right now.");
+}
+
+/**
+ * Generates structured JSON validated by Zod (and optional grounding check).
+ * Retries once on validation or grounding failure with error feedback, then throws AiError("output").
+ */
+export async function generateJson<T>(req: ValidatedJsonRequest<T>): Promise<T> {
+  let lastDetail = "";
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const userPrompt = attempt === 0 ? req.user : `${req.user}\n\nYour previous reply failed validation (${lastDetail}). Return corrected JSON strictly matching the schema and rules.`;
+    let raw: unknown;
+    try {
+      raw = await providerJson({ ...req, user: userPrompt });
+    } catch (e) {
+      if (attempt === 0 && e instanceof AiError && e.kind === "output") {
+        lastDetail = e.detail || e.message;
+        continue;
+      }
+      throw e;
+    }
+    const parsed = req.validate.safeParse(raw);
+    if (!parsed.success) {
+      lastDetail = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ").slice(0, 260);
+      continue;
+    }
+    if (req.check) {
+      const problem = req.check(parsed.data);
+      if (problem) {
+        lastDetail = problem.slice(0, 260);
+        continue;
+      }
+    }
+    return parsed.data;
+  }
+  throw new AiError("output", "AI help gave an answer that did not pass our checks. Try again.", lastDetail);
+}
+
+/**
+ * Embeds one or more strings into normalized 256-dimension vectors using the model in GEMINI_EMBED_MODEL
+ * (default `gemini-embedding-2`). Uses deterministic mock vectors strictly in demo/test mode.
+ */
+export async function embedTexts(texts: string[], dims = 256): Promise<number[][]> {
+  if (texts.length === 0) return [];
+  const p = aiProvider();
+  if (p === "mock") return texts.map((t) => mockEmbed(t, dims));
+  if (p !== "gemini") throw new AiError("off", "Search by meaning is switched off right now.");
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) throw new AiError("config", "AI help is not set up yet.");
+  const model = geminiEmbedModel();
+  const requests = texts.map((text) => ({
+    model: `models/${model}`,
+    content: { parts: [{ text }] },
+    outputDimensionality: dims,
+  }));
+  const r = await post(`${geminiBase()}/v1beta/models/${encodeURIComponent(model)}:batchEmbedContents`, { "x-goog-api-key": key }, { requests });
+  if (r.status !== 200) throw httpError(r.status, r.text);
+  const embeddings = ((r.json as { embeddings?: { values?: number[] }[] } | null)?.embeddings ?? []);
+  if (embeddings.length !== texts.length) throw new AiError("output", "Embedding response length mismatch.");
+  return embeddings.map((e) => {
+    if (!Array.isArray(e.values) || e.values.length === 0) throw new AiError("output", "Embedding vector missing.");
+    return normalizeVec(e.values.slice(0, dims));
+  });
 }

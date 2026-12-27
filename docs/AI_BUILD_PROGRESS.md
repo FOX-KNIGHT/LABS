@@ -26,29 +26,29 @@ Status values: `todo`, `doing`, `done`, `skipped` (with reason).
 - [x] `done` Content sync (`npm run mobile:sync`), Phase 1 grep gate, Web + Android + iOS checks
 
 ### Phase 2: Light theme only
-- [ ] `doing` Web: `tokens.css` light only (keep `--code-well` & `--term-fg` in one place); `layout.tsx` light viewport/no themeScript
-- [ ] `todo` Web: remove `ThemeToggle`, `switchTheme`, MoreMenu theme row, `shell.tsx` & `saved/layout.tsx` references
-- [ ] `todo` Web: inspect logos visually, keep light-readable variant only, remove dark file and CSS helpers
-- [ ] `todo` Web: `manifest.ts`, `public/offline.html`, `public/sw.js`, 3D viewers (`PartViewer.tsx`, `SystemViewer3D.tsx`), `design.md`
-- [ ] `todo` Android: remove `values-night/` & night drawables; light `themes.xml` (`forceDarkAllowed=false`, light status/nav bars); light-only `AurixTheme.kt` and callers
-- [ ] `todo` iPhone: remove `darkTheme`/`toggleTheme`; light-only `AurixTheme.swift`, `AurixApp.swift`, `Info.plist` (`UIUserInterfaceStyle=Light`), `Splash.imageset`
-- [ ] `todo` Gate: Playwright dark-emulation screenshots (390 px & 1280 px on `/`, `/w/iot`, `/host`, `/sih-27`), Vitest no-dark test, native grep, WCAG AA contrast script
+- [x] `done` Web: `tokens.css` light only (keep `--code-well` & `--term-fg` in one place); `layout.tsx` light viewport/no themeScript
+- [x] `done` Web: remove `ThemeToggle`, `switchTheme`, MoreMenu theme row, `shell.tsx` & `saved/layout.tsx` references, leftover `ScanLine`/touch-only home card
+- [x] `done` Web: inspected logos visually, kept `-light.png` (black text on light bg), deleted `-dark.png` & CSS helpers
+- [x] `done` Web: `manifest.ts`, `public/offline.html`, `public/sw.js` (`aurix-v4`), 3D viewers (`PartViewer.tsx`, `SystemViewer3D.tsx`, `textures.ts`), `design.md`
+- [x] `done` Android: removed `values-night/` & night drawables; light `themes.xml` (`forceDarkAllowed=false`, light status/nav bars); light-only `AurixTheme.kt` and callers; regenerated light splash PNGs
+- [x] `done` iPhone: removed `darkTheme`/`toggleTheme`; light-only `AurixTheme.swift`, `AurixApp.swift`, `Info.plist` (`UIUserInterfaceStyle=Light`), `Splash.imageset`; regenerated light splash PNGs
+- [x] `done` Gate: Playwright dark-emulation screenshots (390 px & 1280 px on `/`, `/w/iot`, `/host`, `/sih-27` — visually inspected), `tests/light-theme.test.ts`, native grep, WCAG AA contrast check (all pairs >= 5.29:1)
 
 ### Phase 3: Shared AI foundation
-- [ ] `todo` `providers.ts`: `generateText`, `generateJson` (zod + 1 retry), `embedTexts` (`GEMINI_EMBED_MODEL`, 256-dim normalized), mock provider guarded to demo/test
-- [ ] `todo` `src/lib/domain/ai-usage.ts`: per-user/day transactional claim/release, site counter, configurable caps, `midnightNote()`
-- [ ] `todo` `aiOn` lead-only setting + `/host` AI switch & daily count display
-- [ ] `todo` Generalized `aiGuard(req, { feature, audience, capability? })`
-- [ ] `todo` `src/lib/ai/safe.ts`: `scrub` (Indian formats), `untrusted`, `clip`, placeholder restore map
-- [ ] `todo` Shared zod schemas, `renderSafe` Markdown renderer, `<AiNote>` component
-- [ ] `todo` `useAiCall(feature)` client hook
-- [ ] `todo` `meta` cache helper (`ai-briefing-<day>`, `ai-digest-<day>`, `ai-judging-<teamId>`, `ai-report`, `ai-feedback-themes`)
-- [ ] `todo` Unit tests (provider errors, caps, rollover, role matrix, `CountingStore` <=2 reads / <=2 writes, injection fixtures, end-to-end mock route)
+- [x] `done` `providers.ts`: `generateText`, `generateJson` (zod + 1 retry + grounding check), `embedTexts` (`GEMINI_EMBED_MODEL` default `gemini-embedding-2`, 256-dim normalized), mock provider strictly guarded to demo/test
+- [x] `done` `src/lib/domain/ai-usage.ts`: per-user/day transactional claim/release, `meta/ai-control` shared switch + site counter, configurable caps, `midnightNote()`
+- [x] `done` `aiOn` lead-only setting + `/host` AI switch & daily site count display
+- [x] `done` Generalized `aiGuard(req, { feature, audience, capability? })`
+- [x] `done` `src/lib/ai/safe.ts`: `scrub` (Indian formats), `untrusted`, `clip`, placeholder restore map
+- [x] `done` Shared schemas (`src/lib/ai/schemas.ts`), `renderSafe` Markdown renderer (`src/lib/ai/markdown.tsx`), `<AiNote>` (`src/components/ai-note.tsx`)
+- [x] `done` `useAiCall(feature)` client hook (`src/components/use-ai-call.ts`)
+- [x] `done` `meta` cache helper (`src/lib/ai/cache.ts`)
+- [x] `done` Unit tests (`tests/ai-foundation.test.ts`: provider retry/mock guard, embeddings, caps, rollover, role matrix, `CountingStore` 2 reads / 2 writes, injection fixtures, end-to-end mock route)
 
 ### Phase 4: Features
 
 #### Tier A: Pre-made content and rules (zero runtime AI)
-- [ ] `todo` Hint ladder (3 hints per `tryThis` task in all 19 part guides; client-only state)
+- [ ] `doing` Hint ladder (3 hints per `tryThis` task in all 19 part guides; client-only state)
 - [ ] `todo` Concept quizzes (`src/content/quizzes.ts`, 4 MCQs × 19 parts, 1 write per completed quiz to progress)
 - [ ] `todo` Simple / Technical switch (all 19 part guides `what`/`why`/`how`, client preference)
 - [ ] `todo` Next-step suggestions (`nextSteps(progress, schedule, now)`)
@@ -123,7 +123,10 @@ Status values: `todo`, `doing`, `done`, `skipped` (with reason).
 - Decide whether the dark code and terminal wells (`--code-well`, `--term-fg`) should also turn light (kept dark per prompt in one place for an easy two-token change).
 
 ## Noticed but not touched
-- (none yet)
+- `mobile-390-landing.png`: landing hero text slightly overflows horizontally on 390 px viewport width (pre-existing layout CSS outside Phase 2 scope).
+- `desktop-1280-sih27.png`: `/sih-27` displays the pasted SIH'27 planning doc's rupee figures, "budget", and "spares" wording (flagged for Phase 5 wording audit / owner decision).
+- Android Gradle warns on deprecated `Icons.Filled.MenuBook` in `AurixAppScaffold.kt` and `MemberScreens.kt` (cosmetic; untouched).
+- Xcode warns "All interface orientations must be supported unless the app requires full screen" (pre-existing Info.plist setting; untouched).
 
 ## Untested
 - (populated as phases execute; real Gemini API calls require `GEMINI_API_KEY`, real device testing requires physical phones)
