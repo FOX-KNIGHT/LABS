@@ -266,7 +266,6 @@ fun MemberHomeScreen(
                     Triple("SIH'27 Plan", "sih27", Icons.Default.RocketLaunch),
                     Triple("Progress", "progress", Icons.Default.EmojiEvents),
                     Triple("Team & Track", "team", Icons.Default.Groups),
-                    Triple("Part Scanner", "scanner", Icons.Default.QrCodeScanner),
                     Triple("Guide & Rubric", "about", Icons.Default.MenuBook),
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1621,9 +1620,6 @@ fun AccountAndAboutScreen(
     var regDraft by remember(email, initialReg) { mutableStateOf(initialReg) }
     var roleDraft by remember(email, initialRole) { mutableStateOf(initialRole) }
 
-    val savedGeminiKey by repo.geminiKey.collectAsState()
-    var geminiDraft by remember(savedGeminiKey) { mutableStateOf(savedGeminiKey) }
-    var showGeminiKey by remember { mutableStateOf(false) }
     var statusBanner by remember { mutableStateOf<String?>(null) }
 
     var showDeleteDialog by remember { mutableStateOf(false) }
@@ -1763,25 +1759,6 @@ fun AccountAndAboutScreen(
                     }
                     Switch(checked = darkTheme, onCheckedChange = { if (it != darkTheme) repo.toggleTheme() })
                 }
-                Spacer(Modifier.height(10.dp))
-                OutlinedTextField(
-                    value = geminiDraft,
-                    onValueChange = { geminiDraft = it },
-                    label = { Text("Gemini Vision API Key (Optional)") },
-                    visualTransformation = if (showGeminiKey) VisualTransformation.None else PasswordVisualTransformation(),
-                    trailingIcon = {
-                        IconButton(onClick = { showGeminiKey = !showGeminiKey }) {
-                            Icon(if (showGeminiKey) Icons.Default.VisibilityOff else Icons.Default.Visibility, contentDescription = null)
-                        }
-                    },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Spacer(Modifier.height(8.dp))
-                Button(onClick = {
-                    repo.setGeminiKey(geminiDraft)
-                    statusBanner = "Gemini API key saved securely on device."
-                }) { Text("Save Gemini Key") }
             }
         }
 
@@ -1812,7 +1789,7 @@ fun AccountAndAboutScreen(
                 Spacer(Modifier.height(8.dp))
                 val legalDocs = repo.content.legal.sections
                 if (legalDocs.isEmpty()) {
-                    Text("AURIX stores your local progress and only transmits photos when Gemini Vision scan is requested.", style = MaterialTheme.typography.bodyMedium, color = c.muted)
+                    Text("AURIX stores your local progress on this device.", style = MaterialTheme.typography.bodyMedium, color = c.muted)
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         legalDocs.forEach { sec ->

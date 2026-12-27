@@ -254,11 +254,6 @@ struct AurixApp: App {
             workzoneMode = .serial
             memberTab = .workzone
             hostTab = .workzone
-        case "scanner":
-            selectedPartId = nil
-            workzoneMode = .scanner
-            memberTab = .workzone
-            hostTab = .workzone
         case "gpio":
             selectedPartId = nil
             workzoneMode = .gpio

@@ -22,8 +22,6 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
-	<key>NSCameraUsageDescription</key>
-	<string>Used to scan and identify hardware parts in the Workzone.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Connects to ESP32 Bluetooth Low Energy (UART) boards for live serial telemetry.</string>
 	<key>NSLocalNetworkUsageDescription</key>

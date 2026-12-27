@@ -845,9 +845,6 @@ extension AurixStore {
         allowedDomainsCsv: String,
         seatsPerTrack: Int,
         maxTeamSize: Int,
-        scanLimit: Int,
-        scannerOn: Bool,
-        scannerLaptop: Bool,
         selfFormation: Bool,
         swapRequestsEnabled: Bool,
         showLeaderboard: Bool,
@@ -868,9 +865,6 @@ extension AurixStore {
         state.allowedDomains = allowedDomainsCsv.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces).lowercased() }.filter { !$0.isEmpty }
         state.seatsPerTrack = max(1, min(seatsPerTrack, 6))
         state.maxTeamSize = max(2, min(maxTeamSize, 8))
-        state.scanLimit = max(0, min(scanLimit, 50))
-        state.scannerOn = scannerOn
-        state.scannerLaptop = scannerLaptop
         state.selfFormation = selfFormation
         state.swapRequestsEnabled = swapRequestsEnabled
         state.showLeaderboard = showLeaderboard

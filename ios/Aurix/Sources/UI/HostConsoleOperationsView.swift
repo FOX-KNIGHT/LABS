@@ -208,7 +208,6 @@ public struct HostGovernanceSections: View {
     @State private var joinMode = "code"
     @State private var seatsPerTrack = 2
     @State private var maxTeamSize = 5
-    @State private var scannerOn = true
     @State private var selfFormation = true
     @State private var swapEnabled = true
     @State private var leaderboardOn = true
@@ -296,7 +295,6 @@ public struct HostGovernanceSections: View {
                     Stepper("Max Team Size: \(maxTeamSize)", value: $maxTeamSize, in: 2...8)
                     Toggle("Self-service Team Formation", isOn: $selfFormation)
                     Toggle("Swap/Move Requests Open", isOn: $swapEnabled)
-                    Toggle("AI Camera Scanner Enabled", isOn: $scannerOn)
                     Toggle("Public Leaderboard Visible", isOn: $leaderboardOn)
                     Toggle("Pause Event (Resting Banner)", isOn: $eventPaused)
 
@@ -309,9 +307,6 @@ public struct HostGovernanceSections: View {
                                 allowedDomainsCsv: store.state.allowedDomains.joined(separator: ", "),
                                 seatsPerTrack: seatsPerTrack,
                                 maxTeamSize: maxTeamSize,
-                                scanLimit: store.state.scanLimit,
-                                scannerOn: scannerOn,
-                                scannerLaptop: store.state.scannerLaptop,
                                 selfFormation: selfFormation,
                                 swapRequestsEnabled: swapEnabled,
                                 showLeaderboard: leaderboardOn,
@@ -334,7 +329,6 @@ public struct HostGovernanceSections: View {
                         joinMode = store.state.joinMode
                         seatsPerTrack = store.state.seatsPerTrack
                         maxTeamSize = store.state.maxTeamSize
-                        scannerOn = store.state.scannerOn
                         selfFormation = store.state.selfFormation
                         swapEnabled = store.state.swapRequestsEnabled
                         leaderboardOn = store.state.showLeaderboard

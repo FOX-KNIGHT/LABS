@@ -22,14 +22,14 @@ Everything here uses your own accounts. **Never paste a key into a chat or commi
 
 ```
 Phone app or browser ──► Vercel (Mumbai, bom1) ──► Firebase (Mumbai, asia-south1): Google sign-in + Firestore
-                         pages + server code   └──► Google Gemini: reads the scanner photos
+                         pages + server code   └──► Google Gemini: server-side AI helpers
 ```
 
 | Piece | Where it runs | Account | Plan |
 | --- | --- | --- | --- |
 | Website and server code | Vercel | GitHub + Vercel | Hobby |
 | Sign-in and database | Firebase | Google | Spark |
-| Scanner AI | Google Gemini | Google AI Studio | free tier |
+| Server AI | Google Gemini | Google AI Studio | free tier |
 | Android app build | GitHub Actions | GitHub | free |
 | iPhone app build | GitHub Actions (a Mac in the cloud) | GitHub + Apple | **Apple Developer Program is a paid yearly membership**; it is the only thing here that needs a card |
 
@@ -58,9 +58,9 @@ It depends on whether you mean *at the same moment* or *in one day*.
 
 These are estimates worked out from the measured page costs, not measurements of a real crowd. Costs grow with the data (more doubts, attendance records and teams). Open pages that check for news cost reads too: about 500 reads an hour for each running server copy, and a host page re-reads itself when something it shows changes. Firebase console > Firestore > **Usage** shows the real count; use the rehearsal (step 7) to see how your own use compares.
 
-When it runs out, AURIX shows a "resting" page, keeps the saved part guides open, loses nothing, and starts again by itself at midnight Pacific time (about **1:30 pm India time** in winter, 12:30 pm in summer). The scanner has its own allowance too: Google decides it per project and shows it in AI Studio under Rate limits. At 5 scans a person, 500 people would be 2,500 scans a day, which a free key will very likely not allow.
+When it runs out, AURIX shows a "resting" page, keeps the saved part guides open, loses nothing, and starts again by itself at midnight Pacific time (about **1:30 pm India time** in winter, 12:30 pm in summer). The AI layer has its own allowance too: Google decides it per project and shows it in AI Studio under Rate limits.
 
-**So what you chose fits in this way: 60 at once is comfortable, and up to about 150 people in a day fits when each opens about ten pages or fewer.** A day on which everyone opens many pages can reach the allowance; if that looks likely, switch off "Update pages by themselves" for the day and ask hosts to close pages they are not using. For 500 or more in a day, change these (none needs new code): move Firestore to Firebase's pay-as-you-go plan (it includes the same free allowance and charges for use beyond it; it needs a card, and you should set a spending alert), lower the scans per person or use an AI key on a paid project, and read "Growing" below.
+**So what you chose fits in this way: 60 at once is comfortable, and up to about 150 people in a day fits when each opens about ten pages or fewer.** A day on which everyone opens many pages can reach the allowance; if that looks likely, switch off "Update pages by themselves" for the day and ask hosts to close pages they are not using. For 500 or more in a day, change these (none needs new code): move Firestore to Firebase's pay-as-you-go plan (it includes the same free allowance and charges for use beyond it; it needs a card, and you should set a spending alert), lower daily AI usage caps or use an AI key on a paid project, and read "Growing" below.
 
 **Is it ready for the whole world?**
 It will work for anyone with a phone and a Google account, from anywhere. The server and database are in Mumbai, which is right for an event at ITER; someone far away gets a slower first page (a fraction of a second more) because every request travels to India. It is in English only. It runs one event at a time: one roster, one set of teams. Running many clubs or events on one site, with their own hosts, would need every record to carry an event id. That is not built, and it is the main thing to add before calling it a product.
@@ -104,7 +104,7 @@ It will work for anyone with a phone and a Google account, from anywhere. The se
 1. aistudio.google.com > **Get API key** > create a key. Keep it private.
 2. In AI Studio, open the page that shows **Rate limits** for your project and note the per-minute number for the models. You will use it as `AI_RPM`. Google does not publish fixed numbers, so this page is the only reliable source.
 
-AURIX tries `gemini-3.1-flash-lite` first and `gemini-3.5-flash` next, and moves to the next one by itself when a model has used up its allowance. Model names change over time: if "Test the scanner" later says a model was not found, look up the current names in AI Studio and set `GEMINI_MODELS`.
+AURIX tries its configured Gemini models in order, and moves to the next one by itself when a model has used up its allowance. Model names change over time: if AI calls later say a model was not found, look up the current names in AI Studio and set `GEMINI_MODELS`.
 
 ## 4. Vercel
 
@@ -135,9 +135,8 @@ Firebase > **Authentication > Settings > Authorized domains > Add domain**: your
 
 1. Open the site on your laptop and sign in with a lead email from `BOOTSTRAP_LEAD_EMAILS`. You land in the host console.
 2. **Tracks and event > Joining.** The event code is already there, because the site makes one the first time it is used with your database. It looks like `K7M2-QX4P`. Press **Copy code**. Press **Make a new code** only if you want a different one: people already in stay in, and everyone else needs the new code. Leave "Anyone with the event code" selected and press **Save how people join**.
-3. Same page, **Event settings**: the event name, the date of the Monday of Week 1, scans per person per day (default 5), and the switches. Press **Save settings**.
-4. Same page, **Scanner check > Test the scanner.** It must answer. If it does not, see "If something goes wrong".
-5. **Hosts and codes**: add the mentors and lab volunteers by email and level, or make invite codes for them.
+3. Same page, **Event settings**: the event name, the date of the Monday of Week 1, and the switches. Press **Save settings**.
+4. **Hosts and codes**: add the mentors and lab volunteers by email and level, or make invite codes for them.
 6. **Teams > Add people**: use **Import a roster** if you have one (name, email, registration number, branch, team, section). People on it are members from their first sign-in. Without a roster, students join with the event code.
 7. **Announcements**: post a welcome.
 
@@ -146,7 +145,7 @@ Firebase > **Authentication > Settings > Authorized domains > Add domain**: your
 Do this with two or three people on their own phones, on mobile data (not your Wi-Fi), a day before.
 
 1. Each signs in with Google, types the event code, makes or joins a team, picks a track.
-2. On a phone: Workzone > **Scan**, photograph a real kit part. It should name the part and show how many scans are left today.
+2. On a phone: open Workzone and search for a kit part to view its 3D guide.
 3. Ask a doubt. As host, answer it. Check the phone shows the answer within about two minutes without reloading.
 4. As host: **Parts desk** (issue and return one part), **Attendance**, and download one file from **Reports**.
 5. Open Firebase > Firestore > **Usage** and note how many reads and writes the rehearsal used. This is the real number for your own use; compare it with 50,000 and 20,000.
@@ -162,7 +161,7 @@ This rehearsal is also the first time AURIX talks to a real Firebase project. Th
 1. Open the link in **Chrome or Safari**, not inside Instagram, Facebook, WhatsApp or another app's built-in browser. Google refuses sign-in in many of those.
 2. Sign in with Google.
 3. Type the event code.
-4. Find your team. On a phone, use Scan in Workzone for any part.
+4. Find your team and open Workzone to search for your kit parts.
 
 **Watching.** Reads are what run out first. If the day is heavy, a lead can switch off "Update pages by themselves" under Tracks and event > Event settings to cut the polling. Hosts' pages cost the most reads, so close host pages you are not using.
 
@@ -171,9 +170,9 @@ This rehearsal is also the first time AURIX talks to a real Firebase project. Th
 | What ran out | What people see | When it ends | What you can do |
 | --- | --- | --- | --- |
 | Database reads or writes for the day | "AURIX is resting for now." The saved part guides still open. Actions say the daily limit was reached | midnight Pacific, about 1:30 pm India time in winter | wait; or move Firestore to pay-as-you-go, which lifts it at once |
-| The AI service, per minute | The scanner waits a few seconds and tries again by itself | seconds | lower `AI_RPM` if it keeps happening |
-| The AI service, per day | The scanner says the daily limit was reached. Everything else works, and every part has a guide in the Workzone library | midnight Pacific | use the library; raise the limits in AI Studio |
-| One person's scans | They see how many they used and when it resets | midnight India time | raise "Scans per person per day" (0 means no limit) |
+| The AI service, per minute | The AI helper waits briefly or falls back | seconds | lower `AI_RPM` if it keeps happening |
+| The AI service, per day | AI helpers show their fallback until reset. Everything else works, and every part has a guide in the Workzone library | midnight Pacific | use the library; raise the limits in AI Studio |
+| One person's AI calls | They see the reset time | midnight India time | adjust the daily cap env vars |
 | Vercel's monthly limits | Vercel may lock the feature for up to 30 days | up to 30 days | look at Vercel's Usage page; move to a paid plan before you reach it |
 
 ## The phone apps
@@ -190,7 +189,7 @@ Read `mobile/README.md` start to finish before you begin. In short:
 | You want | What to change |
 | --- | --- |
 | More than about 150 people a day | Firestore to pay-as-you-go (Firebase console > Upgrade), and a spending alert in Google Cloud. No code change |
-| More scans a day | Put the Gemini key on a paid project, or lower the scans per person. Then re-read the privacy notice's paragraph about scanner photos, because the terms differ for paid projects |
+| More AI calls a day | Put the Gemini key on a paid project, or lower the per-user daily caps |
 | Charge for it, or serve other organisations | A paid Vercel plan (see Vercel's terms), and the multi-event work below |
 | The server next to the database, off Vercel | Cloud Run in Mumbai from the `Dockerfile` |
 | Users in many countries | A second server region needs a paid Vercel plan. The database location was fixed in step 2, so a different location means a new database |
@@ -209,19 +208,19 @@ Read `mobile/README.md` start to finish before you begin. In short:
 
 Tested where the code was written:
 
-- More than 450 automated tests: the rules for teams, tracks, kit issue and return, attendance, joining, scan limits and refunds, account deletion, and the daily-limit behaviour (using a database that pretends to be out of reads and writes).
+- More than 450 automated tests: the rules for teams, tracks, kit issue and return, attendance, joining, account deletion, and the daily-limit behaviour (using a database that pretends to be out of reads and writes).
 - The tests run on a strict test database that refuses what Firestore refuses (a date object, a list inside a list, a dotted field name, an `undefined` value, a transaction of more than 500 writes) and that runs every transaction twice, the way Firestore does when two changes collide. That is how mistakes that would only show up on Firestore were looked for.
 - The code that talks to Firestore (`src/lib/store/firestore.ts`) was run against a stand-in that follows Firestore's rules: which queries it accepts, reads before writes in a transaction, a retried transaction, counting, batches of at most 400 deletes, and the daily-limit error. The stand-in is not Firestore.
 - Walk-throughs in a real browser (Chromium): member and host screens at phone and laptop size, the resting page, scanning, deleting an account, the privacy, terms and Get the app pages.
 - A production build, and the standalone server build used for containers, which started and answered.
 - Reads per page, measured on demo data of event size and of 150 people, on the production build (the figures above). The day totals are estimates from those numbers, not measurements of a real crowd.
 - Speed of a page, measured on the demo on a small 2-core computer: about 10 to 15 milliseconds of server work, and every page answered with 500 virtual people on one process (slowly). The demo makes no network calls to a database, so it says nothing about Vercel or Firestore.
-- The AI scanner's logic (daily limit, retries, switching models) against a local stand-in for Gemini.
+- The AI provider logic (retries, switching models) against a local stand-in for Gemini.
 
 **Not tested, because it needs your accounts or machines:**
 
 - A real Firebase project: sign-in, the real Firestore connection, your rules. The Firestore code was only run against the stand-in described above, so treat step 7 as its first real test.
-- Real Gemini answers. How well the scanner recognises your kit parts is unknown until you try it: use **Test the scanner** and photograph the actual parts.
+- Real Gemini answers. Test your configured key and models before the event.
 - A real crowd. Nobody has loaded a deployed copy with hundreds of people.
 - The Android and iPhone builds, the Docker image, and the GitHub workflows. The two workflow files were checked against GitHub's workflow schema and the action versions in them were checked to exist, but no workflow has run on GitHub.
 - The privacy notice and terms are written in plain language, not by a lawyer. Ask the college to read them before you launch.
@@ -236,9 +235,8 @@ Tested where the code was written:
 | You sign in but do not get the host console | Your exact Google email must be in `BOOTSTRAP_LEAD_EMAILS` (no spaces, comma separated). Redeploy after changing it |
 | Students type the event code and it is refused | Check the code on Tracks and event. A new code replaces the old one, and "Joining" must be set to the event code |
 | The page says it could not reach the database | `FIREBASE_PRIVATE_KEY` is pasted wrongly (keep the `\n` characters), or the project id does not match. Vercel's Logs name the error |
-| "Test the scanner" says a model was not found | Open AI Studio for the current model names and set `GEMINI_MODELS` |
-| "Test the scanner" says the key was refused or is missing | `GEMINI_API_KEY` is missing or wrong. Redeploy after fixing it |
-| The scanner says busy again and again | Lower `AI_RPM` to the per-minute limit AI Studio shows for your model |
-| The camera does not open on a phone | The site must be on `https://`, and the camera permission must be allowed for the browser or the app |
+| AI calls say a model was not found | Open AI Studio for the current model names and set `GEMINI_MODELS` |
+| AI calls say the key was refused or is missing | `GEMINI_API_KEY` is missing or wrong. Redeploy after fixing it |
+| AI calls say busy again and again | Lower `AI_RPM` to the per-minute limit AI Studio shows for your model |
 | Everything says "resting" | The database's daily allowance ran out. It starts again by itself (see the table above) |
 | The allowance runs out far sooner than the numbers above | The event code may have reached people outside your event. Anyone with it can join and open pages, and every page costs reads. Make a new code (Tracks and event > Joining), then use **Delete** beside anyone you do not know on Teams. For a closed event, set joining to "Only people you add" and import your roster. Vercel's firewall settings may also let you rate-limit a site: check what your plan allows |

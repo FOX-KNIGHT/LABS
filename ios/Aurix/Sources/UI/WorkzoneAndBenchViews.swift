@@ -1,5 +1,4 @@
 import AurixCore
-import PhotosUI
 import SwiftUI
 import UIKit
 
@@ -9,7 +8,6 @@ public enum WorkzoneMode: String, CaseIterable, Identifiable {
     case resistor = "Resistors"
     case gpio = "GPIO Pins"
     case serial = "BLE/TCP Serial"
-    case scanner = "Scanner"
     public var id: String { rawValue }
 }
 
@@ -68,11 +66,6 @@ public struct WorkzoneRootView: View {
                             GpioAtlasView(store: store)
                         case .serial:
                             BleTcpSerialView()
-                        case .scanner:
-                            CameraScannerView(store: store) { pid in
-                                selectedPartId = pid
-                                mode = .library
-                            }
                         }
                     }
                 }
@@ -154,7 +147,7 @@ private struct PartLibraryView: View {
     }
 }
 
-// MARK: - 6-Tab Part Studio (with Simulators, Dual-ESP32 3D, 2D Vector PNG, Dynamic Code Pins, Auto-Fix, AI Photo Review)
+// MARK: - 6-Tab Part Studio (with Simulators, Dual-ESP32 3D, 2D Vector PNG, Dynamic Code Pins, Auto-Fix)
 public struct PartStudioView: View {
     @Environment(\.aurix) private var c
     public let store: AurixStore
@@ -170,11 +163,6 @@ public struct PartStudioView: View {
     @State private var options: [String: Bool] = [:]
     @State private var selectedCodeIdx = 0
     @State private var copied = false
-
-    @State private var wiringPhotoItem: PhotosPickerItem?
-    @State private var wiringReview: GeminiWiringReview?
-    @State private var wiringReviewError: String?
-    @State private var reviewingPhoto = false
 
     public init(store: AurixStore, part: PartGuide, onBack: @escaping () -> Void) {
         self.store = store
@@ -339,29 +327,6 @@ public struct PartStudioView: View {
                     PartWiringDiagram2DView(part: part, connections: connections, pinStatus: checkResult.pinStatus, options: options)
                 }
 
-                AurixCard {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("AI Photo Wiring Review").font(.subheadline.weight(.bold))
-                            Text("Upload your breadboard photo to verify 5V vs 3.3V & GND").font(.caption2).foregroundStyle(c.muted)
-                        }
-                        Spacer()
-                        PhotosPicker(selection: $wiringPhotoItem, matching: .images) {
-                            Label(reviewingPhoto ? "Checking..." : "Check Photo", systemImage: "photo.badge.checkmark")
-                                .font(.caption.weight(.bold))
-                        }
-                        .buttonStyle(.bordered)
-                    }
-                    if let wr = wiringReview {
-                        Text("Verdict: \(wr.verdict) — \(wr.summary)").font(.caption.bold()).foregroundStyle(c.accent)
-                        ForEach(wr.issues, id: \.self) { iss in Text("• \(iss)").font(.caption2).foregroundStyle(c.red) }
-                        ForEach(wr.okPoints, id: \.self) { ok in Text("✓ \(ok)").font(.caption2).foregroundStyle(c.green) }
-                    }
-                    if let wiringReviewError {
-                        Text(wiringReviewError).font(.caption2).foregroundStyle(c.yellow)
-                    }
-                }
-
             case "sim":
                 PartSimulatorView(partId: part.id)
 
@@ -487,23 +452,6 @@ public struct PartStudioView: View {
             }
         }
         .onAppear { initDefaultsIfNeeded() }
-        .onChange(of: wiringPhotoItem) { _, item in
-            guard let item else { return }
-            Task {
-                reviewingPhoto = true
-                wiringReviewError = nil
-                if let data = try? await item.loadTransferable(type: Data.self) {
-                    do {
-                        wiringReview = try await GeminiVisionService.reviewWiringPhoto(
-                            imageData: data, apiKey: store.geminiApiKey, part: part, connections: connections
-                        )
-                    } catch {
-                        wiringReviewError = error.localizedDescription
-                    }
-                }
-                reviewingPhoto = false
-            }
-        }
     }
 
     private func tabChip(_ id: String, _ title: String) -> some View {

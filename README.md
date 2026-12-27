@@ -40,7 +40,7 @@ Browser / Capacitor App (Android & iOS)
   │      ├── Production: Firebase Auth + Cloud Firestore (asia-south1 / Mumbai)
   │      └── Demo Mode:  In-memory MemoStore + JSON LocalStore (.data/db.json or /tmp)
   │
-  └──► Optical AI Part & Wiring Scanner (src/lib/ai/)
+  └──► Server AI Provider Layer (src/lib/ai/)
          └── Gemini (free-tier fallback chain) | Anthropic | Mock (Demo)
 ```
 
@@ -63,7 +63,7 @@ Browser / Capacitor App (Android & iOS)
 ### Backend, Data & AI
 - **Validation & Parsing:** `zod` `4.6.7`, `papaparse` `5.7.1`
 - **Database & Auth:** `firebase` `13.3.0`, `firebase-admin` `14.5.1` (lazy-loaded on demand in `src/lib/auth/admin.ts` and `src/lib/store/index.ts`), strict `firestore.rules` denying all direct client reads/writes
-- **AI Scanner Providers:** Google Gemini (`gemini-3.1-flash-lite` -> `gemini-3.5-flash` fallback), Anthropic (`claude-sonnet-5-5`), and zero-key `mock` mode for local/public demos with per-minute throttling (`AI_RPM`) and daily scan quotas
+- **AI Layer:** Google Gemini, Anthropic, and zero-key `mock` mode for local/public demos with per-minute throttling (`AI_RPM`)
 
 ### Native Mobile & Offline PWA
 - **Native Shell:** Capacitor `8.6.2` (`@capacitor/core`, `@capacitor/android`, `@capacitor/ios`), `@capacitor-firebase/authentication` `8.6.0`, `@capacitor/assets` `4.0.0`
@@ -95,11 +95,9 @@ Browser / Capacitor App (Android & iOS)
     - **Live Code Sync:** Automatically generates synchronized Arduino C++ sketch pin mappings matching your wired 3D bench.
 - **Interactive 3D Part Studio (`/w/iot/workzone/[partId]`):**
   - Guides for all **19 hardware items** (`esp32`, `breadboard`, `jumpers`, `usb-cable`, `hcsr04`, `ir-obstacle`, `sg90`, `buzzer`, `rc522`, `keypad4x4`, `pir`, `dht11`, `ldr`, `mq2`, `relay`, `oled`, `storage-box`, `basic-kit`, `multimeter`).
-  - Tabs per part: **3D guide**, **Try it** (interactive circuit simulation), **Pinout and wiring** (pin table, SVG diagram, live wiring validator, breadboard photo review), **Starter code** (copies with your custom pin numbers), **Safety and mistakes** (including intentional wrong-wiring 3D demos), and **Used in tracks**.
+  - Tabs per part: **3D guide**, **Try it** (interactive circuit simulation), **Pinout and wiring** (pin table, SVG diagram, live wiring validator), **Starter code** (copies with your custom pin numbers), **Safety and mistakes** (including intentional wrong-wiring 3D demos), and **Used in tracks**.
 - **4-Band Resistor Color-Code & Divider Calculator (`src/components/studio/resistor-tool.tsx`):**
   - Mounted in **Workzone -> Hardware lab tools**, **5 V parts (`hcsr04`, `mq2`)**, and `/saved/bench`. Decodes 4-band resistor stripes via live SVG and checks `5V -> 3.3V` voltage-divider pairs (e.g. `1kΩ + 2kΩ`).
-- **Optical Part & Wiring Scanner (`src/components/scanner.tsx`):**
-  - Mobile camera viewfinder with auto-capture stability detection, flashlight toggle, front/rear camera switching, and instant redirect to the identified part's 3D studio.
 - **Global `⌘K` Command Palette (`src/components/command-palette.tsx`):**
   - Keyboard-driven quick launcher indexing all parts, GPIO pin rules, resistor/serial tools, and role-scoped routes (`src/lib/command-index.ts`).
 - **Four-Week Build Path, Team, Submissions, Doubts & Progress:**
@@ -115,7 +113,7 @@ Role-gated access for **Lead Hosts**, **Mentors**, and **Lab Volunteers** (`src/
 - **Checkpoint Submissions (`/host/submissions`):** Review milestone deliverables, approve or request revisions with feedback notes.
 - **Doubts Queue (`/host/doubts`):** Filter by status (`open`, `answered`, `resolved`) and track, post replies pushed to teams via live pulse.
 - **Rubric Scoring & Leaderboard (`/host/scores`):** Team rubric scoring + individual viva marks and leaderboard visibility toggle.
-- **Tracks, Event Settings & Hosts (`/host/tracks`, `/host/hosts`, `/host/announcements`, `/host/reports`, `/host/activity`, `/api/host/export`):** Event code management, join policy (`event-code`, `college-email`, `roster`), AI scanner test tool, CSV data exports, and paginated host audit log.
+- **Tracks, Event Settings & Hosts (`/host/tracks`, `/host/hosts`, `/host/announcements`, `/host/reports`, `/host/activity`, `/api/host/export`):** Event code management, join policy (`event-code`, `college-email`, `roster`), CSV data exports, and paginated host audit log.
 
 ---
 
@@ -127,13 +125,13 @@ Role-gated access for **Lead Hosts**, **Mentors**, and **Lab Volunteers** (`src/
 | `/signin`, `/join` | Firebase Google auth / demo persona picker & event code team onboarding | Public |
 | `/app`, `/privacy`, `/terms`, `/resting` | Mobile app install guide, legal notices, Firestore daily quota fallback | Public |
 | `/w/iot` | Participant home (current week, announcements, team summary) | Member |
-| `/w/iot/workzone` | Camera scanner, team kit, 19-part library, Resistor Color & Divider Lab | Member |
+| `/w/iot/workzone` | Search-first part picker, team kit, 19-part library, Resistor Color & Divider Lab | Member |
 | `/w/iot/workzone/[partId]` | Interactive 3D Part Studio (guide, sim, pinout/wiring check, code, safety) | Member |
 | `/w/iot/workzone/bench` | Full 3D Multi-Component Bench + Web Serial Monitor + BOM + GPIO Atlas | Member |
 | `/w/iot/path`, `/submission`, `/team`, `/doubts`, `/progress`, `/about`, `/account` | Build path, milestone submit, kit plan, Q&A, badges/ranks, GDPR self-delete | Member |
 | `/saved`, `/saved/[partId]`, `/saved/bench` | Service-worker cached offline part guides + offline 3D Bench twin | Signed-in (cached offline) |
 | `/host/*` | Host Overview, Desk, Attendance, Submissions, Doubts, Scores, Teams, Tracks, Announcements, Hosts, Reports, Activity | Host (`lead` / `mentor` / `volunteer`) |
-| `/api/*` | `/api/session`, `/api/demo/signin`, `/api/pulse`, `/api/ai/recognize`, `/api/ai/wiring-review`, `/api/host/export`, `/api/dev/*` | Server API |
+| `/api/*` | `/api/session`, `/api/demo/signin`, `/api/pulse`, `/api/host/export`, `/api/dev/*` | Server API |
 
 ---
 
@@ -149,7 +147,7 @@ aurix/
 │   │   ├── studio/           # PartStudio, SystemBench, CodePanel, WiringLab, ResistorTool, SerialMonitor, Sims
 │   │   ├── host/             # AttendanceBoard, IssueDesk, RosterImport, Host widgets
 │   │   ├── path/             # PathBoard & ThisWeekCard
-│   │   └── *.tsx             # Shells, Chrome, Scanner, CommandPalette, HeroStage, PWA/Offline hooks
+│   │   └── *.tsx             # Shells, Chrome, CommandPalette, HeroStage, PWA/Offline hooks
 │   ├── content/              # Static curriculum (19 parts, 6 tracks, 3 kits, pinplans, build path, rubric, schedule)
 │   └── lib/                  # Domain logic, wiring & system validators, serial patterns, AI providers, Firestore/LocalStore
 ├── mobile/                   # Capacitor 8 Android & iOS native wrapper shells, obsidian CAD icons/splashes, prepare scripts
@@ -208,7 +206,7 @@ Copy [`.env.example`](.env.example) to `.env.local` locally or set variables in 
 | `BOOTSTRAP_LEAD_EMAILS` | Comma-separated Google emails promoted to Lead Host on first sign-in |
 | `ALLOWED_EMAIL_DOMAINS` | Optional college email domain whitelist when "College email accounts" join mode is active |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Public club support email displayed on `/privacy`, `/terms`, and `/w/iot/about` |
-| `AI_PROVIDER`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_MODELS`, `AI_RPM`, `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | Camera scanner AI provider configuration and per-minute rate limit |
+| `AI_PROVIDER`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_MODELS`, `AI_RPM`, `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | Server AI provider configuration and per-minute rate limit |
 | `NEXT_PUBLIC_ANDROID_APK_URL`, `NEXT_PUBLIC_IPHONE_APP_URL` | Optional store / APK / TestFlight links shown on `/app` |
 | `NEXT_PUBLIC_EVENT_TZ` | Time zone for midnight daily scan reset (default `Asia/Kolkata`) |
 | `AURIX_STANDALONE` | `1` outputs `.next/standalone` (used automatically inside `Dockerfile`) |
@@ -290,4 +288,4 @@ GitHub Actions automatically runs `lint`, `test`, `build`, and `mobile` checks o
 ## Security & Quota Guardrails
 
 - **Strict Server-Only Firestore:** [`firestore.rules`](firestore.rules) blocks all direct client reads and writes (`allow read, write: if false`). Every mutation executes inside authenticated Server Actions / API handlers via `firebase-admin`.
-- **Quota & Cost Protection:** No automatic `<Link prefetch>` preloading on portal links (`tests/hygiene.test.ts`), transactional write locking for race conditions (team joins, track seats, kit issues), daily Firestore quota detection routing cleanly to `/resting` while preserving cached `/saved` & `/saved/bench` access, and per-member daily camera scan caps.
+- **Quota & Cost Protection:** No automatic `<Link prefetch>` preloading on portal links (`tests/hygiene.test.ts`), transactional write locking for race conditions (team joins, track seats, kit issues), and daily Firestore quota detection routing cleanly to `/resting` while preserving cached `/saved` & `/saved/bench` access.

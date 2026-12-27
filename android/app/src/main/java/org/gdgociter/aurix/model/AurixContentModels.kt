@@ -145,7 +145,6 @@ data class PartGuide(
     val safety: List<String> = emptyList(),
     val mistakes: List<PartMistake> = emptyList(),
     val usedIn: List<TrackUse> = emptyList(),
-    val recognitionHints: String = "",
 )
 
 @Serializable

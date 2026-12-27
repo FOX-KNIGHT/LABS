@@ -631,7 +631,6 @@ fun HostSettingsAndActivityTab(
             var joinMode by remember(eventState.joinMode) { mutableStateOf(eventState.joinMode) }
             var seats by remember(eventState.seatsPerTrack) { mutableIntStateOf(eventState.seatsPerTrack) }
             var maxSize by remember(eventState.maxTeamSize) { mutableIntStateOf(eventState.maxTeamSize) }
-            var scannerOn by remember(eventState.scannerOn) { mutableStateOf(eventState.scannerOn) }
             var selfForm by remember(eventState.selfFormation) { mutableStateOf(eventState.selfFormation) }
             var swapsOn by remember(eventState.swapRequestsEnabled) { mutableStateOf(eventState.swapRequestsEnabled) }
             var showBoard by remember(eventState.showLeaderboard) { mutableStateOf(eventState.showLeaderboard) }
@@ -677,10 +676,6 @@ fun HostSettingsAndActivityTab(
                             Switch(checked = showBoard, onCheckedChange = { showBoard = it })
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text("Camera Part Scanner Enabled", style = MaterialTheme.typography.bodyMedium, color = c.fg)
-                            Switch(checked = scannerOn, onCheckedChange = { scannerOn = it })
-                        }
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Text("Seats per Track: $seats", style = MaterialTheme.typography.bodyMedium, color = c.fg)
                             Row {
                                 OutlinedButton(onClick = { if (seats > 1) seats-- }) { Text("-") }
@@ -706,7 +701,6 @@ fun HostSettingsAndActivityTab(
                                         joinMode = joinMode,
                                         seatsPerTrack = seats,
                                         maxTeamSize = maxSize,
-                                        scannerOn = scannerOn,
                                         selfFormation = selfForm,
                                         swapRequestsEnabled = swapsOn,
                                         showLeaderboard = showBoard,

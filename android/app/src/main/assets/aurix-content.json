@@ -1840,8 +1840,7 @@
           "trackId": 6,
           "role": "The controller that reads the sensors, makes the decisions, drives the outputs and sends data over Wi-Fi."
         }
-      ],
-      "recognitionHints": "A black rectangular board about 5 cm by 2.8 cm. One end has a silver metal shield (the WROOM-32 module) with a printed zigzag antenna strip beyond it. The other end has a micro-USB socket and two small push buttons marked EN and BOOT. Two rows of 15 pin holes are labelled D2, D4, VIN, 3V3, GND and so on. Do not confuse it with an Arduino Uno (bigger, with a full-size USB-B socket) or a NodeMCU ESP8266 (similar shape, but it says NodeMCU and has a smaller metal shield)."
+      ]
     },
     {
       "id": "breadboard",
@@ -1953,8 +1952,7 @@
           "trackId": 6,
           "role": "The base for the circuit and for the wires between parts."
         }
-      ],
-      "recognitionHints": "A white or ivory plastic rectangle about 16.5 cm by 5.5 cm covered with a grid of small square holes, with a groove down the middle and red and blue lines along the long edges. It has numbers and letters printed on the sides. Do not confuse it with a protoboard (a green PCB with copper pads and no groove)."
+      ]
     },
     {
       "id": "jumpers",
@@ -2058,8 +2056,7 @@
           "trackId": 6,
           "role": "Joins the ESP32, the breadboard and every sensor or output."
         }
-      ],
-      "recognitionHints": "A bundle of thin coloured wires (red, black, yellow, green and more) about 10 to 20 cm long, each with a small black plastic housing at the ends. Male ends show a metal pin, female ends show a small square socket. Sold as a ribbon or a loose set."
+      ]
     },
     {
       "id": "usb-cable",
@@ -2163,8 +2160,7 @@
           "trackId": 6,
           "role": "Powers the board and uploads your code."
         }
-      ],
-      "recognitionHints": "A black or white cable about 0.5 to 1 m long with a flat rectangular USB-A plug at one end and a small trapezoid micro-USB plug at the other. Do not confuse it with a USB-C cable (smaller, oval plug) or a power-only charging lead (looks identical, so the port test is the only way to tell)."
+      ]
     },
     {
       "id": "hcsr04",
@@ -2382,8 +2378,7 @@
           "trackId": 2,
           "role": "Placed across the door width, it confirms that a body (not a bag or an arm) crossed the doorway."
         }
-      ],
-      "recognitionHints": "A blue PCB about 45 x 20 mm with two large silver metal cylinders at the front that look like eyes, one marked T (transmitter) and one marked R (receiver). A small crystal and a chip sit on the back. Four header pins labelled VCC, Trig, Echo and GND. Easily confused with a PIR sensor (white dome) and the IR obstacle sensor (small board with a clear LED and a black LED)."
+      ]
     },
     {
       "id": "ir-obstacle",
@@ -2560,8 +2555,7 @@
           "trackId": 2,
           "role": "Two sensors about 15 cm apart across the doorway. The order in which the beams break gives the direction."
         }
-      ],
-      "recognitionHints": "A small board about 3 x 1.5 cm, usually blue or green. Two LEDs face forward: one clear (the transmitter) and one dark (the receiver). A small blue box potentiometer with a brass screw, a small LM393 chip, two tiny indicator LEDs and a 3-pin header (VCC, GND, OUT). Easily confused with the LDR module (it has a flat disc with a wavy track) and with the sound sensor."
+      ]
     },
     {
       "id": "sg90",
@@ -2750,8 +2744,7 @@
           "trackId": 4,
           "role": "Moves the latch bolt for 20 seconds, then locks again. The latch must fail secure."
         }
-      ],
-      "recognitionHints": "A small blue (or black) plastic box about 23 x 12 x 29 mm with a white plastic output spindle on top and a cable of three wires (brown, red and orange or yellow) ending in a 3-pin female connector. It is often packed with white plastic horns (a single arm, a double arm, a cross) and tiny screws. Easily confused with a DC motor or a stepper motor, which have two or five wires."
+      ]
     },
     {
       "id": "buzzer",
@@ -2935,8 +2928,7 @@
           "trackId": 6,
           "role": "Plays a short warning before the load switches off."
         }
-      ],
-      "recognitionHints": "A black plastic cylinder about 12 mm across and 9 mm high with a small hole on top, often covered by a sticker, and two legs underneath with one longer than the other. A + sign is printed on top next to the long leg. An active buzzer has a sealed black back, while a passive one shows a green circuit board underneath. Easily confused with a small electrolytic capacitor, which is taller, and with a flat piezo disc."
+      ]
     },
     {
       "id": "rc522",
@@ -3157,8 +3149,7 @@
           "trackId": 4,
           "role": "Two different authorised tags within 10 seconds unlock the cabinet. The 2 supplied tags stand in for two staff members."
         }
-      ],
-      "recognitionHints": "A blue or red PCB about 6 x 4 cm with a printed square coil (a white rectangle outline) covering most of the front, a small silver crystal and a chip, and an 8-pin header along one edge labelled SDA, SCK, MOSI, MISO, IRQ, GND, RST and 3.3V. It comes with a white credit-card-sized card and a key fob (often blue). Easily confused with a PN532 NFC board."
+      ]
     },
     {
       "id": "keypad4x4",
@@ -3369,8 +3360,7 @@
           "trackId": 4,
           "role": "Takes the second person's PIN after a card tap in a two-person unlock."
         }
-      ],
-      "recognitionHints": "A flat, thin plastic membrane keypad about 7 x 7 cm with 16 flat keys in a 4 by 4 grid (the digits 0 to 9, the letters A B C D, a star and a hash) and a ribbon cable at the bottom ending in an 8-pin connector. No components on it. Usually it has a sticky back. Easily confused with a calculator or a phone dial pad. This one has the A to D keys and a ribbon cable."
+      ]
     },
     {
       "id": "pir",
@@ -3547,8 +3537,7 @@
           "trackId": 6,
           "role": "Tracks presence in the room. Any movement resets the timer before the load switches off."
         }
-      ],
-      "recognitionHints": "A white semi-transparent dome (a Fresnel lens) about 23 mm across, on a green rectangular PCB about 32 x 24 mm. Two orange adjustment knobs, a 3-pin header (GND, OUT, VCC) and a 3-pin jumper block. A metal can with a small window sits under the dome. Easily confused with a gas sensor (metal mesh cap) and the ultrasonic sensor (two silver cylinders)."
+      ]
     },
     {
       "id": "dht11",
@@ -3723,8 +3712,7 @@
           "trackId": 6,
           "role": "Turns the fan on only when someone is present and the temperature is above the setpoint."
         }
-      ],
-      "recognitionHints": "A small blue plastic block about 15 x 12 x 5 mm with a grid of slots on the front, usually mounted on a small blue or green PCB with three pins marked + / OUT / − or VCC / DATA / GND, with a small resistor on the board. The look-alike DHT22 has a white body and is larger. Easily confused with the DHT22 and with other small sensor modules."
+      ]
     },
     {
       "id": "ldr",
@@ -3909,8 +3897,7 @@
           "trackId": 6,
           "role": "Allows the lights to switch on only when the room is dark."
         }
-      ],
-      "recognitionHints": "A small blue or green PCB about 3 x 1.5 cm. At the front is a flat round light-dependent resistor (a tiny disc, orange or brown, with a wavy snake-like track on top). A blue potentiometer with a brass screw, an LM393 chip, two tiny LEDs and a 4-pin header marked VCC, GND, DO, AO. Looks like the IR obstacle module and the sound sensor, but the disc with the wavy track is the sign."
+      ]
     },
     {
       "id": "mq2",
@@ -4123,8 +4110,7 @@
           "trackId": 5,
           "role": "Detects smoke in the cabinet. It needs a warm-up, a clean-air calibration and a divider on its analog output."
         }
-      ],
-      "recognitionHints": "A blue PCB about 3.2 x 2.2 cm with a large silver metal mesh cap on top (a cylinder about 1 cm across with fine stainless mesh and a plastic base). A blue potentiometer with a brass screw, an LM393 chip, two small LEDs and a 4-pin header marked VCC, GND, DO, AO. Easily confused with the LDR module, but the metal mesh cap is the sign. Other MQ sensors look the same with a different label on the cap."
+      ]
     },
     {
       "id": "relay",
@@ -4319,8 +4305,7 @@
           "trackId": 6,
           "role": "Switches a 5 V fan or lamp when the room is empty or occupied."
         }
-      ],
-      "recognitionHints": "A blue (or green or black) PCB about 5 x 4 cm with a large blue cube-shaped relay in the middle, marked SRD-05VDC-SL-C with 10A 250VAC. A green or blue 3-way screw terminal block (COM, NO, NC) on one side, a 3-pin header (VCC, GND, IN) on the other side, a red power LED and a second LED for the relay. Easily confused with a motor driver or a power supply module. The big blue cube is the sign."
+      ]
     },
     {
       "id": "oled",
@@ -4344,7 +4329,7 @@
         "Wire VCC to 3V3, GND to GND, SDA to GPIO 21 and SCL to GPIO 22.",
         "Install two libraries from the Library Manager: Adafruit SSD1306 and Adafruit GFX Library.",
         "Upload the hello sketch. The word AURIX should appear on the screen.",
-        "If the screen stays blank, upload the I2C scanner sketch. It prints the address of the display, usually 0x3C.",
+        "If the screen stays blank, upload the I2C address finder sketch. It prints the address of the display, usually 0x3C.",
         "Keep the text short and large. Symbols and numbers can be read at a glance."
       ],
       "tryThis": [
@@ -4467,9 +4452,9 @@
           ]
         },
         {
-          "id": "scanner",
-          "title": "I2C scanner: find the address",
-          "filename": "i2c_scanner.ino",
+          "id": "i2c-finder",
+          "title": "I2C address finder: find the address",
+          "filename": "i2c_finder.ino",
           "libraries": [],
           "code": "#include <Wire.h>\n\nvoid setup() {\n  Serial.begin(115200);\n  Wire.begin(21, 22);\n  Serial.println(\"Scanning...\");\n  for (byte address = 1; address < 127; address++) {\n    Wire.beginTransmission(address);\n    if (Wire.endTransmission() == 0) {\n      Serial.print(\"Found a device at 0x\");\n      Serial.println(address, HEX);\n    }\n  }\n  Serial.println(\"Done\");\n}\n\nvoid loop() {\n}\n",
           "explain": [
@@ -4499,7 +4484,7 @@
         },
         {
           "mistake": "The sketch says OLED not found.",
-          "fix": "Run the I2C scanner and use the address it prints, which may be 0x3D."
+          "fix": "Run the I2C address finder and use the address it prints, which may be 0x3D."
         },
         {
           "mistake": "VCC on VIN.",
@@ -4515,8 +4500,7 @@
           "trackId": 6,
           "role": "Shows the room state (Empty, Entering, Present, Lingering) and the timer."
         }
-      ],
-      "recognitionHints": "A very small module about 27 x 27 mm, usually a blue or black PCB with a black glass rectangle of about 0.96 inch (128 x 64 pixels) that glows white, blue or yellow and blue when on. A 4-pin header along one edge labelled GND, VCC, SCL, SDA. A thin ribbon joins the glass to the board. Easily confused with a 16x2 character LCD (much bigger, 16 pins) and a 1.3 inch OLED."
+      ]
     },
     {
       "id": "storage-box",
@@ -4616,8 +4600,7 @@
           "trackId": 6,
           "role": "Keeps the team's kit safe and holds the finished unit."
         }
-      ],
-      "recognitionHints": "A clear or light grey plastic box with a hinged lid and many small compartments inside, about the size of a paperback book. Often used for screws or fishing tackle."
+      ]
     },
     {
       "id": "basic-kit",
@@ -4698,8 +4681,7 @@
           "fix": "Return it at the end of each session so other teams can use it."
         }
       ],
-      "usedIn": [],
-      "recognitionHints": "A small tray or bag with 5 mm LEDs in red, green, yellow and blue, many small beige resistors with coloured bands, and small black square push buttons with four legs. Not to be confused with the sensor modules: these parts have no board, only legs."
+      "usedIn": []
     },
     {
       "id": "multimeter",
@@ -4775,8 +4757,7 @@
           "fix": "Start at the highest DC range and step down."
         }
       ],
-      "usedIn": [],
-      "recognitionHints": "A handheld digital multimeter: a yellow or black plastic body with a small LCD screen, a large round dial with a ring of symbols and three input sockets at the bottom, with a red and a black cable ending in pointed probes."
+      "usedIn": []
     }
   ],
   "hotspots": {
@@ -8283,12 +8264,6 @@
         "body": "Sign-in name and email, registration number and branch, team membership and role, build path progress, doubts and replies, checkpoint links, hardware issue/return ledger, attendance marks, and viva/rubric marks."
       },
       {
-        "id": "priv-photos",
-        "doc": "privacy",
-        "title": "Photos you scan",
-        "body": "Part scanner and wiring check photos are sent transiently for recognition and never stored on AURIX servers. Keep faces, ID cards, and screens out of the camera frame."
-      },
-      {
         "id": "priv-delete",
         "doc": "privacy",
         "title": "Retention & Delete Account",
@@ -8298,13 +8273,13 @@
         "id": "terms-use",
         "doc": "terms",
         "title": "Account & Lab Rules",
-        "body": "Use your own account, keep event/host invite codes private, submit only your team's work, respect daily scanner limits, and follow lab electrical safety rules (no mains work, use 5V->3.3V dividers on ECHO/MQ-2)."
+        "body": "Use your own account, keep event/host invite codes private, submit only your team's work, respect daily usage limits, and follow lab electrical safety rules (no mains work, use 5V->3.3V dividers on ECHO/MQ-2)."
       },
       {
         "id": "terms-guides",
         "doc": "terms",
-        "title": "Scanner & Teaching Material",
-        "body": "Camera part recognition is advisory only — always verify part markings, pinouts, and polarity with the guide or a mentor before powering circuits via USB or external supplies."
+        "title": "Teaching Material & Guides",
+        "body": "Always verify part markings, pinouts, and polarity with the guide or a mentor before powering circuits via USB or external supplies."
       },
       {
         "id": "terms-kits",

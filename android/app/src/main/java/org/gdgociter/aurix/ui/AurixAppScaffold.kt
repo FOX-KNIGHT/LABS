@@ -22,7 +22,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.CompassCalibration
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.EmojiEvents
@@ -64,7 +63,6 @@ import org.gdgociter.aurix.data.ActiveIdentity
 import org.gdgociter.aurix.data.AurixRepository
 import org.gdgociter.aurix.hardware.UsbSerialBridge
 import org.gdgociter.aurix.ui.screens.AccountAndAboutScreen
-import org.gdgociter.aurix.ui.screens.CameraScannerScreen
 import org.gdgociter.aurix.ui.screens.CommandSearchSheet
 import org.gdgociter.aurix.ui.screens.DoubtsScreen
 import org.gdgociter.aurix.ui.screens.GpioAtlasScreen
@@ -195,7 +193,7 @@ fun AurixRootApp(
                                 Triple("doubts", "Doubts", Icons.AutoMirrored.Filled.HelpOutline),
                             ).forEach { (id, label, icon) ->
                                 NavigationBarItem(
-                                    selected = route == id || (id == "workzone" && (route.startsWith("part/") || route == "bench" || route == "resistor" || route == "gpio" || route == "serial" || route == "scanner")),
+                                    selected = route == id || (id == "workzone" && (route.startsWith("part/") || route == "bench" || route == "resistor" || route == "gpio" || route == "serial")),
                                     onClick = { navigateTo(id) },
                                     icon = { Icon(icon, contentDescription = label) },
                                     label = { Text(label, maxLines = 1) },
@@ -261,7 +259,6 @@ fun AurixRootApp(
                             route == "resistor" -> ResistorAndDividerScreen()
                             route == "gpio" -> GpioAtlasScreen(repo)
                             route == "serial" -> UsbSerialMonitorScreen(usbBridge)
-                            route == "scanner" -> CameraScannerScreen(repo, onOpenPart = { navigateTo("part/$it") })
                             route == "sih27" -> Sih27Screen(repo, onOpenPart = { navigateTo("part/$it") }, onOpenBench = { navigateTo("bench") })
                             route == "about" -> ProgrammeGuideScreen(repo, ::navigateTo)
                             route == "account" -> {
@@ -303,7 +300,6 @@ fun AurixRootApp(
                             add(Triple("sih27", "SIH'27 Hardware Plan", Icons.Default.CompassCalibration))
                             add(Triple("bench", "3D Multi-Part Bench", Icons.Default.Memory))
                             add(Triple("serial", "USB-OTG Serial Monitor", Icons.Default.Usb))
-                            add(Triple("scanner", "Camera Part Scanner", Icons.Default.CameraAlt))
                             add(Triple("resistor", "Resistor & 5V Divider Lab", Icons.Default.Tune))
                             add(Triple("gpio", "ESP32 GPIO Atlas", Icons.Default.Memory))
                             if (identity is ActiveIdentity.Member) {

@@ -196,7 +196,6 @@ public struct PartGuide: Codable, Sendable, Identifiable, Hashable {
     public let safety: [String]
     public let mistakes: [PartMistake]
     public let usedIn: [TrackUse]
-    public let recognitionHints: String
 }
 
 public struct PartHotspot: Codable, Sendable, Identifiable, Hashable {

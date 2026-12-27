@@ -14,19 +14,19 @@ Status values: `todo`, `doing`, `done`, `skipped` (with reason).
 - [x] `done` Create `docs/AI_BUILD_PROGRESS.md`
 
 ### Phase 1: Remove the AI scanner
-- [ ] `doing` Web: delete scanner API routes, `recognize.ts`, `image.ts`, `scanner.tsx`, `camera.ts`, `lib/client/image.ts`
-- [ ] `todo` Web: delete `reserveScan`/`refundScan`/`scansLeft`/`scanUsage`; move day helpers to `src/lib/domain/day.ts`
-- [ ] `todo` Web: remove `scannerOn`/`scannerLaptop`/`scanLimit` from types, defaults, validation, settings, hosts, actions, host pages
-- [ ] `todo` Web: update Workzone pages & layout to search-first part picker
-- [ ] `todo` Web: remove wiring photo check from `wiring-lab.tsx` and `part-studio.tsx`
-- [ ] `todo` Web: remove `recognitionHints` from `PartGuide` and all 19 part guides; rename I2C scanner sketch wording so gate is clean
-- [ ] `todo` Web: remove scanner wording/logic from remaining pages, SW, manifest, config (`camera=()`), tests
-- [ ] `todo` Android: delete `GeminiVisionClient.kt`, `PartScannerHelper.kt`, scan UI; remove & clear stored `gemini_api_key`; remove CAMERA permission & CameraX deps; remove `recognitionHints` model field (ignore unknown JSON keys)
-- [ ] `todo` iPhone: delete `CameraScannerView.swift`, `GeminiVisionService.swift`, scan UI; remove & clear stored `aurix-gemini-key`; remove `NSCameraUsageDescription`; remove `recognitionHints` model field
-- [ ] `todo` Content sync (`npm run mobile:sync`), Phase 1 grep gate, Web + Android + iOS checks
+- [x] `done` Web: delete scanner API routes, `recognize.ts`, `image.ts`, `scanner.tsx`, `camera.ts`, `lib/client/image.ts`
+- [x] `done` Web: delete `reserveScan`/`refundScan`/`scansLeft`/`scanUsage`; move day helpers to `src/lib/domain/day.ts`
+- [x] `done` Web: remove `scannerOn`/`scannerLaptop`/`scanLimit` from types, defaults, validation, settings, hosts, actions, host pages
+- [x] `done` Web: update Workzone pages & layout to search-first part picker
+- [x] `done` Web: remove wiring photo check from `wiring-lab.tsx` and `part-studio.tsx`
+- [x] `done` Web: remove `recognitionHints` from `PartGuide` and all 19 part guides; rename I2C scanner sketch wording so gate is clean
+- [x] `done` Web: remove scanner wording/logic from remaining pages, SW, manifest, config (`camera=()`), tests, `public/offline.html`, `README.md`, `docs/launch.md`, `.env.example`
+- [x] `done` Android: delete `GeminiVisionClient.kt`, `PartScannerHelper.kt`, scan UI; remove & clear stored `gemini_api_key`; remove CAMERA permission & CameraX deps; remove `recognitionHints` model field (ignore unknown JSON keys); remove scanner privacy fallback text
+- [x] `done` iPhone: delete `CameraScannerView.swift`, `GeminiVisionService.swift`, scan UI; remove & clear stored `aurix-gemini-key`; remove `NSCameraUsageDescription`; remove `recognitionHints` model field
+- [x] `done` Content sync (`npm run mobile:sync`), Phase 1 grep gate, Web + Android + iOS checks
 
 ### Phase 2: Light theme only
-- [ ] `todo` Web: `tokens.css` light only (keep `--code-well` & `--term-fg` in one place); `layout.tsx` light viewport/no themeScript
+- [ ] `doing` Web: `tokens.css` light only (keep `--code-well` & `--term-fg` in one place); `layout.tsx` light viewport/no themeScript
 - [ ] `todo` Web: remove `ThemeToggle`, `switchTheme`, MoreMenu theme row, `shell.tsx` & `saved/layout.tsx` references
 - [ ] `todo` Web: inspect logos visually, keep light-readable variant only, remove dark file and CSS helpers
 - [ ] `todo` Web: `manifest.ts`, `public/offline.html`, `public/sw.js`, 3D viewers (`PartViewer.tsx`, `SystemViewer3D.tsx`), `design.md`

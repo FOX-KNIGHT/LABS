@@ -60,8 +60,6 @@ import org.gdgociter.aurix.domain.SystemPartInstance
 import org.gdgociter.aurix.domain.WiringAssistEngine
 import org.gdgociter.aurix.domain.WiringChecker
 import org.gdgociter.aurix.domain.WiringSeverity
-import org.gdgociter.aurix.hardware.GeminiVisionClient
-import org.gdgociter.aurix.hardware.GeminiWiringReview
 import org.gdgociter.aurix.model.TeamRecord
 import org.gdgociter.aurix.ui.theme.AurixBadge
 import org.gdgociter.aurix.ui.theme.AurixCard
@@ -93,14 +91,13 @@ fun WorkzoneScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        SectionHeading("Workzone", "19 hardware parts, 3D system bench, simulators & AI vision")
+        SectionHeading("Workzone", "19 hardware parts, 3D system bench & simulators")
         AurixCard {
             Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { onNavigate("bench") }) { Text("3D System Bench") }
                 OutlinedButton(onClick = { onNavigate("resistor") }) { Text("Resistor & Divider") }
                 OutlinedButton(onClick = { onNavigate("gpio") }) { Text("30-Pin GPIO Atlas") }
                 OutlinedButton(onClick = { onNavigate("serial") }) { Text("USB-OTG Serial") }
-                OutlinedButton(onClick = { onNavigate("scanner") }) { Text("Camera AI Scanner") }
             }
         }
         AurixCard {
@@ -141,8 +138,6 @@ fun PartStudioScreen(repo: AurixRepository, partId: String) {
     val ctx = LocalContext.current
     val clipboard = LocalClipboardManager.current
     val darkTheme by repo.darkTheme.collectAsState()
-    val geminiKey by repo.geminiKey.collectAsState()
-    val scope = rememberCoroutineScope()
 
     val part = repo.content.parts.firstOrNull { it.id == partId } ?: repo.content.parts.first()
     val hotspots = repo.content.hotspots[part.id].orEmpty()
@@ -158,26 +153,6 @@ fun PartStudioScreen(repo: AurixRepository, partId: String) {
     var connections by remember(part.id) { mutableStateOf(initialEx?.connections.orEmpty()) }
     var options by remember(part.id) { mutableStateOf(initialEx?.options.orEmpty()) }
     var codeSampleIdx by remember(part.id) { mutableIntStateOf(0) }
-
-    var wiringReview by remember { mutableStateOf<GeminiWiringReview?>(null) }
-    var reviewError by remember { mutableStateOf<String?>(null) }
-    var reviewingPhoto by remember { mutableStateOf(false) }
-
-    val photoLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        if (uri != null) {
-            scope.launch {
-                reviewingPhoto = true
-                reviewError = null
-                val bytes = runCatching { ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull()
-                if (bytes != null) {
-                    GeminiVisionClient.reviewWiringPhoto(bytes, geminiKey, part, connections)
-                        .onSuccess { wiringReview = it }
-                        .onFailure { reviewError = it.localizedMessage }
-                }
-                reviewingPhoto = false
-            }
-        }
-    }
 
     val checkResult = WiringChecker.check(part, connections, options, repo.content)
     val errRefs = checkResult.findings.filter { it.severity == WiringSeverity.ERROR }.mapNotNull { it.esp32Pin ?: it.pinId }.toSet()
@@ -325,23 +300,6 @@ fun PartStudioScreen(repo: AurixRepository, partId: String) {
                 }
                 AurixCard {
                     PartWiringDiagram2DPanel(part, connections, checkResult.pinStatus, options)
-                }
-                AurixCard {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text("AI Photo Wiring Review", fontWeight = FontWeight.Bold, color = c.fg)
-                            Text("Pick a breadboard photo to verify 5V vs 3.3V & GND", fontSize = 11.sp, color = c.muted)
-                        }
-                        OutlinedButton(onClick = { photoLauncher.launch("image/*") }, enabled = !reviewingPhoto) {
-                            Text(if (reviewingPhoto) "Checking..." else "Check Photo")
-                        }
-                    }
-                    wiringReview?.let { wr ->
-                        Text("${wr.verdict}: ${wr.summary}", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = c.blueText)
-                        wr.issues.forEach { Text("• $it", fontSize = 11.sp, color = c.redText) }
-                        wr.okPoints.forEach { Text("✓ $it", fontSize = 11.sp, color = c.greenText) }
-                    }
-                    reviewError?.let { Text(it, fontSize = 11.sp, color = c.yellowText) }
                 }
             }
 

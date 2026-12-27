@@ -821,7 +821,6 @@ public struct AccountAndAboutView: View {
     @State private var regNo = ""
     @State private var branch = ""
     @State private var teamRole = ""
-    @State private var geminiKey = ""
     @State private var savedBanner: String?
     @State private var showGuide = false
     @State private var showLegal = false
@@ -877,14 +876,7 @@ public struct AccountAndAboutView: View {
                 }
 
                 AurixCard {
-                    Text("Gemini AI & Appearance").font(.headline)
-                    SecureField("Gemini API key (for live camera & photo wiring review)", text: $geminiKey)
-                        .textFieldStyle(.roundedBorder)
-                    Button("Save API Key") {
-                        store.geminiApiKey = geminiKey.trimmingCharacters(in: .whitespacesAndNewlines)
-                        savedBanner = "Gemini key updated."
-                    }
-                    .buttonStyle(.bordered)
+                    Text("Appearance").font(.headline)
                     Toggle("Dark Theme", isOn: Binding(
                         get: { store.darkTheme },
                         set: { _ in store.toggleTheme() }
@@ -922,7 +914,6 @@ public struct AccountAndAboutView: View {
             regNo = member?.regNo ?? ""
             branch = member?.branch ?? ""
             teamRole = team?.roles[email] ?? ""
-            geminiKey = store.geminiApiKey
         }
         .sheet(isPresented: $showGuide) {
             NavigationStack {
