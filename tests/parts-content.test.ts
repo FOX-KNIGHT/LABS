@@ -24,7 +24,6 @@ function prose(p: PartGuide): string[] {
     ...p.safety,
     ...p.mistakes.flatMap((m) => [m.mistake, m.fix]),
     ...p.usedIn.map((u) => u.role),
-    p.recognitionHints,
   ];
 }
 
@@ -54,7 +53,6 @@ describe("part library", () => {
     expect(p.specs.length).toBeGreaterThanOrEqual(3);
     expect(p.safety.length).toBeGreaterThanOrEqual(2);
     expect(p.mistakes.length).toBeGreaterThanOrEqual(3);
-    expect(p.recognitionHints.length).toBeGreaterThan(60);
   });
 
   it.each(PART_IDS.map((id) => [id]))("%s pin guides match the shared pin ids", (id) => {

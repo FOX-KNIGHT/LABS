@@ -107,7 +107,7 @@ a[href]:active {
   box-shadow: var(--inset-edge);
 }
 
-/* Precision optical corner ticks on hardware instrumentation stages and camera viewfinders. */
+/* Precision optical corner ticks on hardware instrumentation stages. */
 .ticks {
   position: relative;
 }
@@ -140,69 +140,6 @@ a[href]:active {
 .gbar {
   height: 2px;
   background: linear-gradient(90deg, var(--blue) 0 25%, var(--red) 25% 50%, var(--yellow) 50% 75%, var(--green) 75% 100%);
-}
-
-/* Scanner viewfinder corner brackets and GPU-composited optical sweep. */
-.vf {
-  position: relative;
-}
-.vf > i {
-  position: absolute;
-  width: 24px;
-  height: 24px;
-  border: 0 solid;
-  pointer-events: none;
-  z-index: 2;
-}
-.vf > i:nth-child(1) {
-  top: 12px;
-  left: 12px;
-  border-top-width: 3px;
-  border-left-width: 3px;
-  border-color: var(--blue);
-  border-top-left-radius: 6px;
-}
-.vf > i:nth-child(2) {
-  top: 12px;
-  right: 12px;
-  border-top-width: 3px;
-  border-right-width: 3px;
-  border-color: var(--red);
-  border-top-right-radius: 6px;
-}
-.vf > i:nth-child(3) {
-  bottom: 12px;
-  left: 12px;
-  border-bottom-width: 3px;
-  border-left-width: 3px;
-  border-color: var(--yellow);
-  border-bottom-left-radius: 6px;
-}
-.vf > i:nth-child(4) {
-  bottom: 12px;
-  right: 12px;
-  border-bottom-width: 3px;
-  border-right-width: 3px;
-  border-color: var(--green);
-  border-bottom-right-radius: 6px;
-}
-.vf-sweep {
-  position: absolute;
-  top: 16px;
-  left: 16px;
-  right: 16px;
-  height: 2px;
-  z-index: 3;
-  background: linear-gradient(90deg, transparent, var(--blue-t), transparent);
-  animation: vf-sweep 1.8s var(--ease-in-out) infinite alternate;
-}
-@keyframes vf-sweep {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(220px);
-  }
 }
 
 .pb-nav {

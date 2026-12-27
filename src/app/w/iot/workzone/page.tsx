@@ -1,9 +1,6 @@
 import Link from "@/components/link";
 import { Boxes, Cpu, Search, X } from "lucide-react";
 import { requireMember } from "@/lib/auth/session";
-import { scansLeft } from "@/lib/domain/scans";
-import { aiProvider } from "@/lib/env";
-import { db, getSettings } from "@/lib/store";
 import { requiredKit } from "@/lib/domain/kits";
 import { PARTS, CATEGORY_LABEL, searchParts } from "@/content/parts";
 import { tracksUsing } from "@/content/tracks";
@@ -11,7 +8,6 @@ import type { PartGuide } from "@/content/part-types";
 import { InstallApp } from "@/components/pwa";
 import { SaveOffline } from "@/components/offline";
 import { TouchOnly } from "@/components/device";
-import { Scanner } from "@/components/scanner";
 import { Collapsible } from "@/components/collapsible";
 import { PartCard } from "@/components/part-thumb";
 import { ResistorTool } from "@/components/studio/resistor-tool";
@@ -20,19 +16,14 @@ import { Empty, PageTitle, SectionTitle, cn } from "@/components/ui";
 export const metadata = { title: "Workzone" };
 export const dynamic = "force-dynamic";
 
-/** Your kit on a phone is a row you swipe through; from tablet width it is a grid. */
 const KIT_ROW = "-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-8 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4";
 const GRID = "grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4";
 
 export default async function WorkzonePage({ searchParams }: { searchParams: Promise<{ q?: string; cat?: string }> }) {
-  const { team, member } = await requireMember();
+  const { team } = await requireMember();
   const sp = await searchParams;
   const q = (sp.q ?? "").trim().slice(0, 60);
   const cat = Object.keys(CATEGORY_LABEL).includes(sp.cat ?? "") ? (sp.cat as PartGuide["category"]) : null;
-  const settings = await getSettings(await db());
-  const provider = aiProvider();
-  const scanner = !settings.scannerOn || provider === "off" ? "off" : provider === "mock" ? "demo" : "on";
-  const left = scanner === "on" ? await scansLeft(await db(), member.email, settings.scanLimit) : null;
 
   const kit = team ? requiredKit(team) : null;
   const inKit = (p: PartGuide) => !!kit && (kit[p.id] ?? 0) > 0;
@@ -75,19 +66,41 @@ export default async function WorkzonePage({ searchParams }: { searchParams: Pro
           </Link>
         }
       >
-        <span className="touch-only">Scan a part or connect multiple components on the 3D ESP32 bench to verify pins, bus sharing, and power headroom ({PARTS.length} lab parts).</span>
-        <span className="fine-only">Pick a part for its 3D guide, or mount multiple components in 3D to check GPIO usability and power headroom ({PARTS.length} lab parts).</span>
+        Search any part to open its 3D guide, pinout, and starter code, or combine components on the 3D ESP32 bench ({PARTS.length} lab parts).
       </PageTitle>
 
       <TouchOnly>
         <InstallApp variant="banner" />
       </TouchOnly>
 
-      <div className="mb-8">
-        <Collapsible title="Part identification scanner & IC matcher" hint={scanner === "on" ? "Camera + offline IC lookup" : "Offline IC lookup & photo upload"}>
-          <Scanner state={scanner} left={left} />
-        </Collapsible>
-      </div>
+      <section aria-labelledby="quick-part-picker" className="bento-bay plate mb-8 p-4 sm:p-5">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="quick-part-picker" className="font-sans text-base font-bold text-fg">
+            Find a part guide
+          </h2>
+          <span className="text-xs text-muted">Type a name, marking, or category (for example ultrasonic, 0x3C, or servo)</span>
+        </div>
+        <form action="/w/iot/workzone" method="get" className="flex gap-2" role="search">
+          {cat ? <input type="hidden" name="cat" value={cat} /> : null}
+          <label className="sr-only" htmlFor="part-search">Search parts</label>
+          <div className="relative flex-1">
+            <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+            <input id="part-search" name="q" defaultValue={q} placeholder="Search parts, markings, or pins" className={cn("field rounded-full pl-10", q && "pr-10")} />
+            {q ? (
+              <Link href={href({ q: "" })} aria-label="Clear search" title="Clear search" className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-muted transition hover:bg-fg/8 hover:text-fg">
+                <X aria-hidden className="h-4 w-4" />
+              </Link>
+            ) : null}
+          </div>
+          <button type="submit" className="h-11 cursor-pointer rounded-full bg-blue/12 px-5 font-bold text-blue-t transition hover:bg-blue/20">Search</button>
+        </form>
+        <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+          <Link href={href({ cat: null })} className={pill(!cat)}>All</Link>
+          {cats.map((c) => (
+            <Link key={c} href={href({ cat: c })} className={pill(cat === c)}>{CATEGORY_LABEL[c]}</Link>
+          ))}
+        </div>
+      </section>
 
       <div className="cad-grid plate ticks mb-8 flex flex-wrap items-center justify-between gap-4 rounded-[10px] border border-line border-t-2 border-t-blue p-4 sm:p-5">
         <div className="flex min-w-0 items-start gap-3.5">
@@ -97,7 +110,7 @@ export default async function WorkzonePage({ searchParams }: { searchParams: Pro
           <div className="min-w-0">
             <h2 className="font-sans text-base font-bold text-fg">3D multi-component system bench</h2>
             <p className="mt-0.5 max-w-2xl text-sm text-muted">
-              Assemble multiple sensors and actuators around a live 3D ESP32 board, click pins in 3D to connect jumper wires, and catch GPIO collisions, Wi-Fi ADC2 clashes, and 500 mA USB limits.
+              Assemble multiple sensors and actuators around a live 3D ESP32 board, click pins in 3D to connect jumper wires, and catch GPIO collisions, Wi-Fi ADC2 clashes, and 500 mA USB current limits.
             </p>
           </div>
         </div>
@@ -130,27 +143,7 @@ export default async function WorkzonePage({ searchParams }: { searchParams: Pro
         <h2 id="library-title" className="sr-only">
           Part library
         </h2>
-        <Collapsible title={searching ? "Search results" : kitParts.length > 0 ? "Other parts in the lab" : "All parts"} hint={`${library.length} ${library.length === 1 ? "part" : "parts"}`} forceOpen={searching}>
-          <form action="/w/iot/workzone" method="get" className="mb-4 flex gap-2" role="search">
-            {cat ? <input type="hidden" name="cat" value={cat} /> : null}
-            <label className="sr-only" htmlFor="part-search">Search parts</label>
-            <div className="relative flex-1">
-              <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-              <input id="part-search" name="q" defaultValue={q} placeholder="Search, for example ultrasonic or servo" className={cn("field rounded-full pl-10", q && "pr-10")} />
-              {q ? (
-                <Link href={href({ q: "" })} aria-label="Clear search" title="Clear search" className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-muted transition hover:bg-fg/8 hover:text-fg">
-                  <X aria-hidden className="h-4 w-4" />
-                </Link>
-              ) : null}
-            </div>
-            <button type="submit" className="h-11 cursor-pointer rounded-full bg-blue/12 px-5 font-bold text-blue-t transition hover:bg-blue/20">Search</button>
-          </form>
-          <div className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
-            <Link href={href({ cat: null })} className={pill(!cat)}>All</Link>
-            {cats.map((c) => (
-              <Link key={c} href={href({ cat: c })} className={pill(cat === c)}>{CATEGORY_LABEL[c]}</Link>
-            ))}
-          </div>
+        <Collapsible title={searching ? "Search results" : kitParts.length > 0 ? "Other parts in the lab" : "All parts"} hint={`${library.length} ${library.length === 1 ? "part" : "parts"}`} forceOpen={true}>
           {library.length === 0 ? (
             <Empty title="No part matches that" action={<Link href="/w/iot/workzone#library" className="font-bold text-blue-t hover:underline">Show all parts</Link>}>Try a shorter word, such as servo, distance or display.</Empty>
           ) : (

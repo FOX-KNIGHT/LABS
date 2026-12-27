@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { LocalStore } from "@/lib/store/local";
-import { ALL_COLLECTIONS, C, defaultSettings, type ActivityEntry, type AttendanceRecord, type Doubt, type Member, type PathProgress, type ScanUsage, type Submission, type SwapRequest, type Team, type TeamScore } from "@/lib/types";
+import { ALL_COLLECTIONS, C, defaultSettings, type ActivityEntry, type AttendanceRecord, type Doubt, type Member, type PathProgress, type Submission, type SwapRequest, type Team, type TeamScore } from "@/lib/types";
 import { FORMER_EMAIL, FORMER_NAME, deleteMyAccount, updateHostProfile, updateMyProfile } from "@/lib/domain/account";
 import { Rejected } from "@/lib/result";
 
@@ -39,10 +39,6 @@ async function seed() {
   await s.set(C.attendance, `1__${ANA}`, att(1, ANA, "Ana Rao"));
   await s.set(C.attendance, `2__${ANA}`, att(2, ANA, "Ana Rao"));
   await s.set(C.attendance, `1__${BEN}`, att(1, BEN, "Ben Roy"));
-  const scan = (email: string, used: number): ScanUsage => ({ id: `${email}__2026-11-24`, email, day: "2026-11-24", used, updatedAt: AT });
-  await s.set(C.scanUsage, `${ANA}__2026-11-24`, scan(ANA, 3));
-  await s.set(C.scanUsage, `${ANA}__2026-11-23`, { ...scan(ANA, 5), id: `${ANA}__2026-11-23`, day: "2026-11-23" });
-  await s.set(C.scanUsage, `${BEN}__2026-11-24`, scan(BEN, 2));
   const score: TeamScore = { teamId: "t1", m1: 4, m2: null, m3: null, prototype: null, documentation: null, viva: { [ANA]: 8, [BEN]: 7 }, notes: "", updatedBy: LEAD, updatedAt: AT };
   await s.set(C.scores, "t1", score);
   const swap = (id: string, requester: string, requesterName: string, withEmail: string | null, withName: string | null, status: SwapRequest["status"]): SwapRequest => ({ id, requester, requesterName, teamId: "t1", teamName: "Team One", kind: "swap", withEmail, withName, toTeamId: null, toTeamName: null, reason: `${requesterName} would like to move`, status, createdAt: AT, decidedBy: null, decidedAt: null, decisionNote: "" });
@@ -73,9 +69,8 @@ describe("a participant deleting their own account", () => {
     expect((await get<Team>(C.teams, "t2"))?.memberEmails).toEqual([CY]);
   });
 
-  it("removes their scan counts, attendance and viva mark, and only theirs", async () => {
+  it("removes their attendance and viva mark, and only theirs", async () => {
     await run();
-    expect((await all<ScanUsage>(C.scanUsage)).map((u) => u.email)).toEqual([BEN]);
     expect((await all<AttendanceRecord>(C.attendance)).map((a) => a.email)).toEqual([BEN]);
     expect(((await get<TeamScore>(C.scores, "t1")) as TeamScore).viva).toEqual({ [BEN]: 7 });
   });

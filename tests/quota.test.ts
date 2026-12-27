@@ -7,7 +7,7 @@ import { Rejected, fail, guard, toFail } from "@/lib/result";
 
 const iso = (d: Date) => d.toISOString();
 
-describe("recognising 'the daily allowance is used up'", () => {
+describe("detecting 'the daily allowance is used up'", () => {
   it("says yes to what Firestore, gRPC and the REST API say", () => {
     expect(isQuotaError(new QuotaError())).toBe(true);
     expect(isQuotaError({ code: 8 })).toBe(true);

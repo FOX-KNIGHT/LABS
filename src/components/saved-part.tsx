@@ -29,5 +29,5 @@ export function SavedPart({ partId }: { partId: PartId }) {
     };
   }, []);
   if (!boot) return <div className="skel h-[26rem]" aria-hidden />;
-  return <PartStudio partId={partId} scan={null} plans={labPlansFor(boot.track, partId)} yourTrackId={boot.track} review="off" initialTab={boot.tab} initialView={boot.view} />;
+  return <PartStudio partId={partId} plans={labPlansFor(boot.track, partId)} yourTrackId={boot.track} initialTab={boot.tab} initialView={boot.view} />;
 }

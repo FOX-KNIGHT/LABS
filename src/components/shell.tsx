@@ -142,9 +142,9 @@ export function PublicShell({ children, right }: { children: ReactNode; right?: 
 }
 
 /** Authenticated member workspace shell. */
-export function MemberShell({ children, name, teamName, doubtBadge, laptopScan = false }: { children: ReactNode; name: string; teamName: string | null; doubtBadge: number; laptopScan?: boolean }) {
+export function MemberShell({ children, name, teamName, doubtBadge }: { children: ReactNode; name: string; teamName: string | null; doubtBadge: number }) {
   return (
-    <div className="flex min-h-dvh flex-col" data-laptop-scan={laptopScan ? "1" : undefined}>
+    <div className="flex min-h-dvh flex-col">
       <DemoRibbon />
       <div className="gbar" />
       <header className="bar sticky top-[env(safe-area-inset-top)] z-20 border-b border-line">

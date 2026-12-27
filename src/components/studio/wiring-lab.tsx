@@ -2,18 +2,15 @@
 // "Check my wiring": pick the ESP32 pin for each wire of the part and see at once, on the 3D model and in plain words, what is right and what is not.
 // The state lives in the part studio, so the 3D view, the starter code and the mistake gallery all use the same wiring.
 
-import { Camera, CircleAlert, Info, LoaderCircle, MousePointerClick, RotateCcw, TriangleAlert, Wrench, X } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { CircleAlert, Info, MousePointerClick, RotateCcw, TriangleAlert, Wrench, X } from "lucide-react";
+import { useMemo } from "react";
 import { ESP32_PIN_OPTIONS, describeRef } from "@/content/esp32";
 import type { Connections, Finding, PartId, PinGuide, WiringResult } from "@/content/part-types";
 import { getPart } from "@/content/parts";
-import { fileToJpegDataUrl } from "@/lib/client/image";
 import { wiringPins } from "@/lib/wiring";
 import { recommendedRefs, refText, suggestFix, type Fix, type MistakeDemo } from "@/lib/wiring/suggest";
-import { TouchOnly } from "../device";
 import { btn, cn } from "../styles";
-import { Badge, Notice, type Tone } from "../ui";
-import { callAi, leftText } from "@/lib/client/ai-call";
+import { Notice, type Tone } from "../ui";
 
 export interface LabPlan {
   label: string;
@@ -52,7 +49,6 @@ export function WiringLab({
   result,
   loaded,
   armed,
-  review,
   onSet,
   onOptions,
   onLoad,
@@ -68,7 +64,6 @@ export function WiringLab({
   result: WiringResult;
   loaded: Loaded | null;
   armed: string | null;
-  review: "on" | "demo" | "off";
   onSet: (pinId: string, ref: string) => void;
   onOptions: (id: string, on: boolean) => void;
   onLoad: (c: Connections, o: Record<string, boolean> | undefined, info: Loaded | null) => void;
@@ -260,96 +255,6 @@ export function WiringLab({
           </>
         )}
       </div>
-
-      {review !== "off" ? (
-        <TouchOnly>
-          <PhotoReview partId={partId} demo={review === "demo"} />
-        </TouchOnly>
-      ) : null}
     </div>
-  );
-}
-
-// ───────────────────────── photo second opinion ─────────────────────────
-
-interface Review {
-  canSeeWiring: boolean;
-  verdict: "looks-right" | "possible-problems" | "cannot-tell";
-  summary: string;
-  problems: { pin: string; problem: string; fix: string }[];
-  demo?: boolean;
-}
-
-function PhotoReview({ partId, demo }: { partId: PartId; demo: boolean }) {
-  const [phase, setPhase] = useState<{ name: "idle" } | { name: "reading"; preview: string; note?: string } | { name: "done"; preview: string; review: Review } | { name: "error"; message: string }>({ name: "idle" });
-  const [left, setLeft] = useState<number | null | undefined>(undefined);
-  const input = useRef<HTMLInputElement>(null);
-
-  async function onFile(file: File | undefined) {
-    if (!file) return;
-    let preview = "";
-    try {
-      preview = await fileToJpegDataUrl(file);
-      setPhase({ name: "reading", preview });
-      const res = await callAi<Review>("/api/ai/wiring-review", { image: preview, partId }, {
-        pick: (b) => (b.review as Review | undefined) ?? undefined,
-        fallback: "The photo check did not work. Use the pin list instead.",
-        onWait: (s) => setPhase({ name: "reading", preview, note: `The scanner is busy. Trying again in ${s} seconds.` }),
-      });
-      if ("aborted" in res) return;
-      if (res.left !== undefined) setLeft(res.left);
-      if (!res.ok) return setPhase({ name: "error", message: res.message });
-      setPhase({ name: "done", preview, review: res.data });
-    } catch (e) {
-      setPhase({ name: "error", message: e instanceof Error ? e.message : "No connection. Check your internet and try again." });
-    }
-  }
-
-  const done = phase.name === "done" ? phase.review : null;
-  const tone: Tone = !done ? "neutral" : done.verdict === "looks-right" ? "green" : done.verdict === "possible-problems" ? "yellow" : "neutral";
-  const label = !done ? "" : done.verdict === "looks-right" ? "Looks right in the photo" : done.verdict === "possible-problems" ? "Possible problems in the photo" : "Cannot tell from this photo";
-
-  return (
-    <section className="bento-bay plate mt-8 p-4 sm:p-5" aria-labelledby="photo-title">
-      <h3 id="photo-title" className="font-sans text-lg font-bold">
-        Check a photo of your real wiring
-      </h3>
-      <p className="mt-1 text-sm leading-relaxed text-muted">The scanner looks at your breadboard and gives a second opinion. A photo is weak evidence, because wires hide behind each other. The pin check above is the reliable one.</p>
-      <input ref={input} type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => (onFile(e.target.files?.[0]), (e.target.value = ""))} aria-label="Take or choose a photo of your wiring" />
-      <div className="mt-3 flex flex-wrap items-center gap-3">
-        <button type="button" className={btn("soft", "md")} disabled={phase.name === "reading"} onClick={() => input.current?.click()}>
-          {phase.name === "reading" ? <LoaderCircle aria-hidden className="h-4 w-4 animate-spin" /> : <Camera aria-hidden className="h-4 w-4" />}
-          {phase.name === "reading" ? "Looking at your photo" : "Take or choose a photo"}
-        </button>
-        {demo ? <Badge tone="yellow">Demo mode</Badge> : null}
-      </div>
-      {phase.name === "reading" && phase.note ? <p role="status" className="mt-3 text-sm font-bold text-muted">{phase.note}</p> : null}
-      {phase.name === "error" ? (
-        <p role="alert" className="mt-3 rounded-lg bg-red/15 px-3 py-2 text-sm font-bold text-red-t">
-          {phase.message}
-        </p>
-      ) : null}
-      {leftText(left) ? <p className="mt-3 text-xs text-muted">{leftText(left)}. The part scanner shares them.</p> : null}
-      {done ? (
-        <div className="mt-4 grid gap-4 sm:grid-cols-[10rem_minmax(0,1fr)]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={phase.name === "done" ? phase.preview : ""} alt="The photo you sent" className="aspect-square w-full rounded-xl border border-line object-cover" />
-          <div>
-            <Badge tone={tone}>{label}</Badge>
-            <p className="mt-2 leading-relaxed text-soft">{done.summary}</p>
-            {done.problems.length > 0 ? (
-              <ul className="mt-3 space-y-2">
-                {done.problems.map((p, i) => (
-                  <li key={i} className="rounded-lg bg-fg/5 px-3 py-2 text-sm leading-relaxed">
-                    <span className="font-bold">{p.pin}: </span>
-                    {p.problem} <span className="text-muted">Fix: {p.fix}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </div>
-        </div>
-      ) : null}
-    </section>
   );
 }

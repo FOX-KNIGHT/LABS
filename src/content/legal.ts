@@ -30,12 +30,6 @@ export const LEGAL_SECTIONS: LegalSectionDoc[] = [
     body: "Sign-in name and email, registration number and branch, team membership and role, build path progress, doubts and replies, checkpoint links, hardware issue/return ledger, attendance marks, and viva/rubric marks.",
   },
   {
-    id: "priv-photos",
-    doc: "privacy",
-    title: "Photos you scan",
-    body: "Part scanner and wiring check photos are sent transiently for recognition and never stored on AURIX servers. Keep faces, ID cards, and screens out of the camera frame.",
-  },
-  {
     id: "priv-delete",
     doc: "privacy",
     title: "Retention & Delete Account",
@@ -45,13 +39,13 @@ export const LEGAL_SECTIONS: LegalSectionDoc[] = [
     id: "terms-use",
     doc: "terms",
     title: "Account & Lab Rules",
-    body: "Use your own account, keep event/host invite codes private, submit only your team's work, respect daily scanner limits, and follow lab electrical safety rules (no mains work, use 5V->3.3V dividers on ECHO/MQ-2).",
+    body: "Use your own account, keep event/host invite codes private, submit only your team's work, respect daily usage limits, and follow lab electrical safety rules (no mains work, use 5V->3.3V dividers on ECHO/MQ-2).",
   },
   {
     id: "terms-guides",
     doc: "terms",
-    title: "Scanner & Teaching Material",
-    body: "Camera part recognition is advisory only — always verify part markings, pinouts, and polarity with the guide or a mentor before powering circuits via USB or external supplies.",
+    title: "Teaching Material & Guides",
+    body: "Always verify part markings, pinouts, and polarity with the guide or a mentor before powering circuits via USB or external supplies.",
   },
   {
     id: "terms-kits",

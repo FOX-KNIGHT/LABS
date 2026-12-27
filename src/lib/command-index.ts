@@ -25,7 +25,7 @@ const BENCH_PART_SET = new Set(partsForBench());
 
 const MEMBER_ROUTES: CommandEntry[] = [
   { id: "route:home", group: "routes", title: "Member home", subtitle: "Workspace overview, next directive, team kit status", href: "/w/iot", badge: "Page", keywords: "home overview cockpit dashboard" },
-  { id: "route:workzone", group: "routes", title: "Workzone and scanner", subtitle: "Component catalog, camera scanner, and resistor tool", href: "/w/iot/workzone", badge: "Page", keywords: "workzone parts catalog scanner camera resistor" },
+  { id: "route:workzone", group: "routes", title: "Workzone and part library", subtitle: "Searchable component catalog, 3D guides, and resistor tool", href: "/w/iot/workzone", badge: "Page", keywords: "workzone parts catalog library search resistor" },
   { id: "route:bench", group: "workbench", title: "3D multi-component bench", subtitle: "Connect modules in 3D, check collisions, Wi-Fi ADC2 & Serial", href: "/w/iot/workzone/bench", badge: "3D Studio", keywords: "3d bench multi component wiring system usability serial" },
   { id: "route:resistor", group: "workbench", title: "Resistor & divider calculator", subtitle: "Decode 4-band color codes and verify 5 V to 3.3 V dividers", href: "/w/iot/workzone#lab-tools", badge: "Tool", keywords: "resistor color code voltage divider echo 1k 2k 3.3v" },
   { id: "route:path", group: "routes", title: "Build path", subtitle: "Four-week build checklist synced with your team", href: "/w/iot/path", badge: "Page", keywords: "build path checklist steps weeks" },
@@ -46,7 +46,7 @@ const HOST_ROUTES: CommandEntry[] = [
   { id: "host:submissions", group: "routes", title: "Submissions review", subtitle: "Approve or request changes on milestone links", href: "/host/submissions", badge: "Host", keywords: "submissions review checkpoints" },
   { id: "host:teams", group: "routes", title: "Teams & roster", subtitle: "Team formation, swap requests, and CSV roster import", href: "/host/teams", badge: "Host", keywords: "teams roster csv swaps" },
   { id: "host:scores", group: "routes", title: "Scoring & rubric", subtitle: "Team marks, individual viva grades, leaderboard", href: "/host/scores", badge: "Host", keywords: "scores viva leaderboard rubric" },
-  { id: "host:tracks", group: "routes", title: "Tracks & event settings", subtitle: "Track seats, join mode, scanner limit, announcements", href: "/host/tracks", badge: "Host", keywords: "tracks settings event code scanner" },
+  { id: "host:tracks", group: "routes", title: "Tracks & event settings", subtitle: "Track seats, join mode, switches, announcements", href: "/host/tracks", badge: "Host", keywords: "tracks settings event code switches" },
   { id: "host:account", group: "routes", title: "Host profile & settings", subtitle: "Edit your host display name and review permissions", href: "/host/account", badge: "Profile", keywords: "host profile edit display name account settings" },
 ];
 

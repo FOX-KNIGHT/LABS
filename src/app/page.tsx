@@ -233,14 +233,10 @@ export default async function Home() {
         <div className="grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-14">
           <div>
             <h2 className="text-3xl sm:text-[2.5rem]">Built for the hardware bench</h2>
-            <p className="mt-3 text-base leading-relaxed text-muted">From scanning an unknown sensor on a phone camera to validating whole-kit GPIO usability before plugging USB in.</p>
+            <p className="mt-3 text-base leading-relaxed text-muted">From inspecting any module in 3D to validating whole-kit GPIO usability before plugging USB in.</p>
           </div>
           <dl className="divide-y divide-line border-y border-line">
-            <div className="touch-only grid gap-2 py-5 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] sm:items-baseline">
-              <dt className="text-base font-medium text-fg">Scan a part</dt>
-              <dd className="text-[15px] leading-relaxed text-muted">Take a photo of any component. The scanner identifies it and opens its 3D guide, pinout, and starter code.</dd>
-            </div>
-            <div className="fine-only grid gap-2 py-5 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] sm:items-baseline">
+            <div className="grid gap-2 py-5 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] sm:items-baseline">
               <dt className="text-base font-medium text-fg">Inspect every part in 3D</dt>
               <dd className="text-[15px] leading-relaxed text-muted">Orbit the 3D board, tap annotated hardware pins, and run live simulations before touching physical wires.</dd>
             </div>

@@ -47,8 +47,6 @@ export const C = {
   pathProgress: "pathProgress",
   /** small shared documents, such as the pulse that tells open pages something changed */
   meta: "meta",
-  /** how many scans each participant has used today */
-  scanUsage: "scanUsage",
 } as const;
 export const ALL_COLLECTIONS: string[] = Object.values(C);
 
@@ -147,13 +145,8 @@ export interface Settings {
   /** members can ask hosts to swap or move them */
   swapRequests: boolean;
   showLeaderboard: boolean;
-  scannerOn: boolean;
-  /** members can also scan with a laptop webcam. Off by default: scanning is for phones and tablets. */
-  scannerLaptop: boolean;
   /** open pages check every minute or two whether doubts, announcements or attendance changed, and refresh themselves */
   liveRefresh: boolean;
-  /** photo scans (part scanner and wiring photo check) each participant may use per day. 0 means no limit. Hosts are never limited. */
-  scanLimit: number;
   milestones: Record<MilestoneId, MilestoneSetting>;
   updatedAt: string;
   updatedBy: string;
@@ -190,10 +183,7 @@ export function defaultSettings(): Settings {
     selfFormation: true,
     swapRequests: true,
     showLeaderboard: false,
-    scannerOn: true,
-    scannerLaptop: false,
     liveRefresh: true,
-    scanLimit: 5,
     milestones: {
       m1: { open: true, due: null },
       m2: { open: true, due: null },
@@ -203,15 +193,6 @@ export function defaultSettings(): Settings {
     updatedAt: new Date(0).toISOString(),
     updatedBy: "system",
   };
-}
-
-/** One participant's scans on one day. Document id: `${email}__${day}`, where day is the event's local date, like 2026-11-24. */
-export interface ScanUsage {
-  id: string;
-  email: string;
-  day: string;
-  used: number;
-  updatedAt: string;
 }
 
 /** The outstanding parts a team holds right now. */

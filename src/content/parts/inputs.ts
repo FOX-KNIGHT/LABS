@@ -156,8 +156,6 @@ void loop() {
     [3, "Reads a tag number. A registered tag opens the latch for 3 seconds, and an unknown tag gets a long beep."],
     [4, "Two different authorised tags within 10 seconds unlock the cabinet. The 2 supplied tags stand in for two staff members."],
   ),
-  recognitionHints:
-    "A blue or red PCB about 6 x 4 cm with a printed square coil (a white rectangle outline) covering most of the front, a small silver crystal and a chip, and an 8-pin header along one edge labelled SDA, SCK, MOSI, MISO, IRQ, GND, RST and 3.3V. It comes with a white credit-card-sized card and a key fob (often blue). Easily confused with a PN532 NFC board.",
 };
 
 export const keypad4x4: PartGuide = {
@@ -324,6 +322,4 @@ void loop() {
     [3, "Back-up check-in: a participant types a PIN when they forget their card."],
     [4, "Takes the second person's PIN after a card tap in a two-person unlock."],
   ),
-  recognitionHints:
-    "A flat, thin plastic membrane keypad about 7 x 7 cm with 16 flat keys in a 4 by 4 grid (the digits 0 to 9, the letters A B C D, a star and a hash) and a ribbon cable at the bottom ending in an 8-pin connector. No components on it. Usually it has a sticky back. Easily confused with a calculator or a phone dial pad. This one has the A to D keys and a ribbon cable.",
 };

@@ -175,7 +175,7 @@ export function SignInPanel({
         {busy === "google" ? <LoaderCircle aria-hidden className="h-5 w-5 animate-spin" /> : <GoogleMark />}
         Continue with Google
       </button>
-      <p className="mt-3 text-sm leading-relaxed text-muted">Use your college email. Organisers use the same button and are recognised by their email.</p>
+      <p className="mt-3 text-sm leading-relaxed text-muted">Use your college email. Organisers use the same button and are matched by their email.</p>
       {error ? <p role="alert" className="mt-4 rounded-lg border border-red/40 bg-red/12 px-3 py-2 text-sm font-medium text-red-t">{error}</p> : null}
     </div>
   );

@@ -116,7 +116,7 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  // the scanner, sign-in and every other call to the server always go to the network
+  // AI help, sign-in and every other call to the server always go to the network
   if (url.pathname.startsWith("/api/")) return;
 
   if (req.mode === "navigate") {

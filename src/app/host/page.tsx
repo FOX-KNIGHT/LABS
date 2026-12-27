@@ -26,7 +26,7 @@ const DOORS: Door[] = [
   { href: "/host/desk", label: "Parts desk", text: "Issue parts to a team and take them back. See who holds what.", icon: Package, tone: "green", caps: ["issue.manage", "stock.view"] },
   { href: "/host/attendance", label: "Attendance", text: "Mark who is present at each session. Students see it in their app.", icon: UserCheck, tone: "green", caps: ["attendance.mark"] },
   { href: "/host/teams", label: "Teams", text: "Rosters, team members, roles and change requests.", icon: Users, tone: "blue", caps: ["teams.view"] },
-  { href: "/host/tracks", label: "Tracks and event", text: "Track picking, event dates, milestone windows and the scanner.", icon: SlidersHorizontal, tone: "yellow", caps: ["tracks.manage"] },
+  { href: "/host/tracks", label: "Tracks and event", text: "Track picking, event dates, milestone windows and switches.", icon: SlidersHorizontal, tone: "yellow", caps: ["tracks.manage"] },
   { href: "/host/doubts", label: "Doubts", text: "Answer the questions teams ask while they build.", icon: Inbox, tone: "red", caps: ["doubts.manage"] },
   { href: "/host/submissions", label: "Submissions", text: "Review the links each team hands in for each milestone.", icon: ClipboardList, tone: "purple", caps: ["submissions.review"] },
   { href: "/host/announcements", label: "Announcements", text: "Post news to everyone or to one track.", icon: Megaphone, tone: "yellow", caps: ["announcements.manage"] },

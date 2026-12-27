@@ -1,6 +1,6 @@
 import { ActionForm, AutoSelect, CopyButton, SubmitButton } from "@/components/forms";
 import { Badge, Check, Field, Notice, PageTitle, Panel, SectionTitle, TrackChip } from "@/components/ui";
-import { assignTrackAction, drawPickOrderAction, makeEventCodeAction, saveSettingsAction, setJoinModeAction, setPickModeAction, testAiAction } from "@/actions/host-ops";
+import { assignTrackAction, drawPickOrderAction, makeEventCodeAction, saveSettingsAction, setJoinModeAction, setPickModeAction } from "@/actions/host-ops";
 import { MILESTONES, defaultDue, fmtDate } from "@/content/schedule";
 import { TRACKS } from "@/content/tracks";
 import { requireHost } from "@/lib/auth/session";
@@ -158,7 +158,6 @@ export default async function TracksPage() {
             <Field label="Week 1 starts on" hint="The Monday of Week 1. Weeks and default due dates are counted from it."><input type="date" name="startDate" defaultValue={settings.startDate ?? ""} className="field" /></Field>
             <Field label="Teams per track"><input type="number" name="seatsPerTrack" min={1} max={6} defaultValue={settings.seatsPerTrack} required className="field" /></Field>
             <Field label="Largest team size"><input type="number" name="maxTeamSize" min={2} max={8} defaultValue={settings.maxTeamSize} required className="field" /></Field>
-            <Field label="Scans per person per day" hint="The part scanner and the wiring photo check share this. 0 means no limit. Hosts are never limited."><input type="number" name="scanLimit" min={0} max={50} defaultValue={settings.scanLimit} className="field" /></Field>
           </div>
         </Panel>
         <Panel>
@@ -166,8 +165,6 @@ export default async function TracksPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <Check name="selfFormation" label="Members can form teams" help="They create a team and share its invite code." defaultChecked={settings.selfFormation} />
             <Check name="swapRequests" label="Members can ask to swap or move" help="You decide each request on the Teams page." defaultChecked={settings.swapRequests} />
-            <Check name="scannerOn" label="Part scanner is on" help="Members point a phone camera at a part to open its guide." defaultChecked={settings.scannerOn} />
-            <Check name="scannerLaptop" label="Also allow scanning with a laptop webcam" help="Off by default. Scanning is meant for phones and tablets." defaultChecked={settings.scannerLaptop} />
             <Check name="showLeaderboard" label="Show the leaderboard to members" help="Members see team rankings on their Progress page." defaultChecked={settings.showLeaderboard} />
             <Check name="liveRefresh" label="Update pages by themselves" help="Doubts, announcements and attendance refresh every minute or two while a page is open. Turn it off if the site feels slow." defaultChecked={settings.liveRefresh} />
           </div>
@@ -195,14 +192,6 @@ export default async function TracksPage() {
           <SubmitButton size="lg">Save settings</SubmitButton>
         </div>
       </ActionForm>
-
-      <SectionTitle title="Scanner check" id="scanner">Make sure the part scanner can reach its AI service before the first session.</SectionTitle>
-      <Panel>
-        <ActionForm action={testAiAction} className="flex flex-wrap items-center gap-3">
-          <SubmitButton variant="ghost" pendingText="Testing">Test the scanner</SubmitButton>
-        </ActionForm>
-        <Notice tone="blue" className="mt-4">In demo mode a built-in demo scanner answers, so no key is needed. For a real event, set the AI key in your hosting settings.</Notice>
-      </Panel>
     </>
   );
 }

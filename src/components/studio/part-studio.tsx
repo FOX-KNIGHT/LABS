@@ -3,13 +3,12 @@
 // One piece of state, the wiring the student has chosen, is shared by the 3D view, the wiring check, the diagram and the starter code.
 
 import Link from "@/components/link";
-import { Box, Cable, CircleCheck, Code2, Layers, ShieldAlert, Sliders, type LucideIcon } from "lucide-react";
+import { Box, Cable, Code2, Layers, ShieldAlert, Sliders, type LucideIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Connections, PartId } from "@/content/part-types";
 import { getPart } from "@/content/parts";
 import { checkWiring, isCheckable } from "@/lib/wiring";
 import { mistakeDemos, pinName, type Fix, type MistakeDemo } from "@/lib/wiring/suggest";
-import { useScanAllowed } from "../device";
 import { hotspotsFor } from "../three/hotspots";
 import type { PickedPin } from "../three/PartViewer";
 import { PartViewerLazy } from "../three/PartViewerLazy";
@@ -25,12 +24,9 @@ import { WiringLab, type LabPlan, type Loaded } from "./wiring-lab";
 
 export interface StudioProps {
   partId: PartId;
-  /** how sure the scanner was, when the person came here from a scan */
-  scan: number | null;
   /** wirings from the plan of the student's own track */
   plans: LabPlan[];
   yourTrackId: number | null;
-  review: "on" | "demo" | "off";
   initialTab?: TabId;
   initialView?: ViewId;
 }
@@ -77,10 +73,8 @@ function Segmented<T extends string>({ label, items, value, onChange, idPrefix, 
   );
 }
 
-export function PartStudio({ partId, scan: scanned, plans, yourTrackId, review, initialTab = "guide", initialView = "pinout" }: StudioProps) {
+export function PartStudio({ partId, plans, yourTrackId, initialTab = "guide", initialView = "pinout" }: StudioProps) {
   const part = getPart(partId);
-  // a scan only happens on a phone or tablet, so a shared link with ?scan= on a laptop shows no scan result
-  const scan = useScanAllowed() ? scanned : null;
   const hasPins = part.pins.length > 0;
   const canWire = isCheckable(partId) && part.wiring.length > 0;
   const hasCode = part.code.length > 0;
@@ -200,18 +194,6 @@ export function PartStudio({ partId, scan: scanned, plans, yourTrackId, review, 
       <Segmented label="Sections of this guide" idPrefix="studio-tab" className="w-full lg:w-fit" items={tabs.map((t) => ({ id: t, label: TAB_LABEL[t], icon: TAB_ICON[t] }))} value={tab} onChange={setTab} />
       <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-7">
       <div ref={stage} className={cn("min-w-0 scroll-mt-20", onWiring ? "sticky top-[calc(4rem+env(safe-area-inset-top))] z-10 -mx-4 bg-bg/95 px-4 pb-2 pt-2 backdrop-blur sm:-mx-6 sm:px-6 lg:top-24 lg:mx-0 lg:self-start lg:bg-transparent lg:p-0 lg:backdrop-blur-none" : "lg:sticky lg:top-24 lg:self-start")}>
-        {scan ? (
-          <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-green/40 bg-green/10 px-3 py-2 text-sm">
-            <CircleCheck aria-hidden className="h-4 w-4 shrink-0 text-green-t" />
-            <span>
-              <span className="font-bold text-green-t">Scanned as {part.short}.</span> <span className="text-soft">The scanner is {scan}% sure.</span>
-            </span>
-            <Link href="/w/iot/workzone" className="ml-auto font-bold text-blue-t hover:underline">
-              Not right? Scan again
-            </Link>
-          </div>
-        ) : null}
-
         <PartViewerLazy
           partId={partId}
           wiring={viewerWiring}
@@ -223,7 +205,6 @@ export function PartStudio({ partId, scan: scanned, plans, yourTrackId, review, 
           onPinClick={onPick}
           pickBoard={onWiring}
           pinNames={pinNames}
-          reveal={!!scan}
           heightClass={onWiring ? "h-[300px] sm:h-[430px]" : "h-[360px] sm:h-[430px]"}
           className={cn("ticks plate", onWiring ? "lg:h-[470px]" : "lg:h-[560px]")}
         />
@@ -366,7 +347,6 @@ export function PartStudio({ partId, scan: scanned, plans, yourTrackId, review, 
                     result={result}
                     loaded={loaded}
                     armed={armed}
-                    review={review}
                     onSet={(id, ref) => (setPin(id, ref), setArmed(null))}
                     onOptions={(id, on) => setOpts((o) => ({ ...o, [id]: on }))}
                     onLoad={load}

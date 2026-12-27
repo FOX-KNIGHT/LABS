@@ -361,8 +361,6 @@ export interface PartGuide {
   mistakes: { mistake: string; fix: string }[];
   /** tracks that use this part (see the track list in the brief) */
   usedIn: TrackUse[];
-  /** what the part looks like, for the AI photo recogniser: colours, shapes, markings, size, what it is easily confused with */
-  recognitionHints: string;
 }
 
 // ───────────────────────── wiring check ─────────────────────────

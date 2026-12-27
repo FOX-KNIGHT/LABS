@@ -24,6 +24,18 @@ export function nativePlatform(): NativePlatform | null {
 
 export const isNativeApp = (): boolean => nativePlatform() !== null;
 
+export function isIOS(): boolean {
+  if (typeof navigator === "undefined") return false;
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+
+/** True when the page runs as an installed app (home screen icon) and not in a browser tab. */
+export function isStandalone(): boolean {
+  if (typeof window === "undefined") return false;
+  const nav = typeof navigator !== "undefined" ? (navigator as Navigator & { standalone?: boolean }) : undefined;
+  return window.matchMedia?.("(display-mode: standalone)").matches === true || nav?.standalone === true || isNativeApp();
+}
+
 export type NativeSignInCode = "native/cancelled" | "native/no-account" | "native/not-set-up" | "native/unavailable" | "native/failed";
 
 /** A sign-in problem inside the phone app. The message is written for the student. */

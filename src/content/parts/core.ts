@@ -175,8 +175,6 @@ void loop() {
     { mistake: "Powering a servo or relay from the 3V3 pin", fix: "Use the VIN pin (5 V) for 5 V parts." },
   ],
   usedIn: everyTrack("The controller that reads the sensors, makes the decisions, drives the outputs and sends data over Wi-Fi."),
-  recognitionHints:
-    "A black rectangular board about 5 cm by 2.8 cm. One end has a silver metal shield (the WROOM-32 module) with a printed zigzag antenna strip beyond it. The other end has a micro-USB socket and two small push buttons marked EN and BOOT. Two rows of 15 pin holes are labelled D2, D4, VIN, 3V3, GND and so on. Do not confuse it with an Arduino Uno (bigger, with a full-size USB-B socket) or a NodeMCU ESP8266 (similar shape, but it says NodeMCU and has a smaller metal shield).",
 };
 
 export const breadboard: PartGuide = {
@@ -220,8 +218,6 @@ export const breadboard: PartGuide = {
     { mistake: "A loose wire that works only when you touch it", fix: "Push it in fully, or replace the wire. Use the wiggle test before you blame the code." },
   ],
   usedIn: everyTrack("The base for the circuit and for the wires between parts."),
-  recognitionHints:
-    "A white or ivory plastic rectangle about 16.5 cm by 5.5 cm covered with a grid of small square holes, with a groove down the middle and red and blue lines along the long edges. It has numbers and letters printed on the sides. Do not confuse it with a protoboard (a green PCB with copper pads and no groove).",
 };
 
 export const jumpers: PartGuide = {
@@ -263,8 +259,6 @@ export const jumpers: PartGuide = {
     { mistake: "Same colour for everything", fix: "Keep red for power and black for GND so a quick look finds mistakes." },
   ],
   usedIn: everyTrack("Joins the ESP32, the breadboard and every sensor or output."),
-  recognitionHints:
-    "A bundle of thin coloured wires (red, black, yellow, green and more) about 10 to 20 cm long, each with a small black plastic housing at the ends. Male ends show a metal pin, female ends show a small square socket. Sold as a ribbon or a loose set.",
 };
 
 export const usbCable: PartGuide = {
@@ -306,8 +300,6 @@ export const usbCable: PartGuide = {
     { mistake: "The plug is loose", fix: "Replace the cable. Loose plugs cause random resets." },
   ],
   usedIn: everyTrack("Powers the board and uploads your code."),
-  recognitionHints:
-    "A black or white cable about 0.5 to 1 m long with a flat rectangular USB-A plug at one end and a small trapezoid micro-USB plug at the other. Do not confuse it with a USB-C cable (smaller, oval plug) or a power-only charging lead (looks identical, so the port test is the only way to tell).",
 };
 
 export const storageBox: PartGuide = {
@@ -348,8 +340,6 @@ export const storageBox: PartGuide = {
     { mistake: "Leaving the lid open", fix: "Small parts fall out and static dust gets in. Close it." },
   ],
   usedIn: everyTrack("Keeps the team's kit safe and holds the finished unit."),
-  recognitionHints:
-    "A clear or light grey plastic box with a hinged lid and many small compartments inside, about the size of a paperback book. Often used for screws or fishing tackle.",
 };
 
 export const basicKit: PartGuide = {
@@ -391,8 +381,6 @@ export const basicKit: PartGuide = {
     { mistake: "Keeping the shared kit all week", fix: "Return it at the end of each session so other teams can use it." },
   ],
   usedIn: [],
-  recognitionHints:
-    "A small tray or bag with 5 mm LEDs in red, green, yellow and blue, many small beige resistors with coloured bands, and small black square push buttons with four legs. Not to be confused with the sensor modules: these parts have no board, only legs.",
 };
 
 export const multimeter: PartGuide = {
@@ -438,6 +426,4 @@ export const multimeter: PartGuide = {
     { mistake: "Dial on the wrong range", fix: "Start at the highest DC range and step down." },
   ],
   usedIn: [],
-  recognitionHints:
-    "A handheld digital multimeter: a yellow or black plastic body with a small LCD screen, a large round dial with a ring of symbols and three input sockets at the bottom, with a red and a black cable ending in pointed probes.",
 };

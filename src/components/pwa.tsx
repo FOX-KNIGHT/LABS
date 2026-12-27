@@ -2,7 +2,7 @@
 
 import { CircleCheck, Download, EllipsisVertical, Share, SquarePlus, X } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { isIOS, isStandalone } from "@/lib/client/camera";
+import { isIOS, isStandalone } from "@/lib/client/native";
 import { btn, cn } from "./styles";
 
 // Chrome on Android fires this once the page is installable. It is kept here so any page can offer the install button later.
@@ -138,7 +138,7 @@ export function InstallApp({ variant = "card" }: { variant?: "card" | "banner" }
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="font-bold">Put AURIX on your home screen</p>
-            <p className="mt-0.5 text-sm leading-relaxed text-soft">It opens full screen on the scanner, like any other app.</p>
+            <p className="mt-0.5 text-sm leading-relaxed text-soft">It opens full screen with offline part guides, like any other app.</p>
           </div>
           <button
             type="button"
@@ -178,7 +178,7 @@ export function InstallApp({ variant = "card" }: { variant?: "card" | "banner" }
       ) : kind === "prompt" ? (
         <>
           <p className="font-bold">Install AURIX on this phone</p>
-          <p className="mt-1 text-sm leading-relaxed text-muted">The app opens full screen on the scanner, with its own icon. It uses the same account and the same data as the website.</p>
+          <p className="mt-1 text-sm leading-relaxed text-muted">The app opens full screen with its own icon. It uses the same account and the same data as the website.</p>
           <button type="button" className={btn("primary", "md", "mt-3")} onClick={() => void install()}>
             <Download aria-hidden className="h-4 w-4" />
             Install the app
@@ -187,7 +187,7 @@ export function InstallApp({ variant = "card" }: { variant?: "card" | "banner" }
       ) : kind === "ios" ? (
         <>
           <p className="font-bold">Add AURIX to your iPhone or iPad</p>
-          <p className="mt-1 text-sm leading-relaxed text-muted">Two taps, and it opens full screen on the scanner with its own icon.</p>
+          <p className="mt-1 text-sm leading-relaxed text-muted">Two taps, and it opens full screen with its own icon.</p>
           <IosSteps />
         </>
       ) : (

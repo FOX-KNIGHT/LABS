@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { NativeSignInError, describeNativeSignInError, isNativeApp, nativeGoogleSignIn, nativeGoogleSignOut, nativePlatform } from "@/lib/client/native";
-import { describeCameraProblem, isStandalone } from "@/lib/client/camera";
+import { NativeSignInError, describeNativeSignInError, isNativeApp, isStandalone, nativeGoogleSignIn, nativeGoogleSignOut, nativePlatform } from "@/lib/client/native";
 
 type Call = [string, string, unknown];
 
@@ -115,18 +114,5 @@ describe("native sign-in messages", () => {
       expect(m.length).toBeGreaterThan(20);
       expect(m).not.toMatch(/exception|plugin|credential manager|stack/i);
     }
-  });
-});
-
-describe("camera help inside the phone app", () => {
-  const denied = { name: "NotAllowedError" };
-  it("points to the phone's settings for the app, not the browser", () => {
-    installBridge("android", () => ({}));
-    expect(describeCameraProblem(denied).message).toMatch(/Apps, then AURIX, then Permissions/);
-    installBridge("ios", () => ({}));
-    expect(describeCameraProblem(denied).message).toMatch(/tap AURIX/);
-  });
-  it("keeps the browser advice in a browser", () => {
-    expect(describeCameraProblem(denied).message).toMatch(/lock icon/);
   });
 });

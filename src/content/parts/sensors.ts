@@ -191,8 +191,6 @@ void loop() {
     [1, "Mounted on the servo, it sweeps left, centre and right to build a three-sector distance map. A second one, tilted upward, catches head-height obstacles."],
     [2, "Placed across the door width, it confirms that a body (not a bag or an arm) crossed the doorway."],
   ),
-  recognitionHints:
-    "A blue PCB about 45 x 20 mm with two large silver metal cylinders at the front that look like eyes, one marked T (transmitter) and one marked R (receiver). A small crystal and a chip sit on the back. Four header pins labelled VCC, Trig, Echo and GND. Easily confused with a PIR sensor (white dome) and the IR obstacle sensor (small board with a clear LED and a black LED).",
 };
 
 export const irObstacle: PartGuide = {
@@ -311,8 +309,6 @@ void loop() {
     [1, "One sensor points down in front of the stick to find a missing floor (a step down). The other points sideways at knee height."],
     [2, "Two sensors about 15 cm apart across the doorway. The order in which the beams break gives the direction."],
   ),
-  recognitionHints:
-    "A small board about 3 x 1.5 cm, usually blue or green. Two LEDs face forward: one clear (the transmitter) and one dark (the receiver). A small blue box potentiometer with a brass screw, a small LM393 chip, two tiny indicator LEDs and a 3-pin header (VCC, GND, OUT). Easily confused with the LDR module (it has a flat disc with a wavy track) and with the sound sensor.",
 };
 
 export const pir: PartGuide = {
@@ -440,8 +436,6 @@ void loop() {
     [5, "Detects movement inside the cabinet. Together with the LDR door signal it raises the intrusion alert."],
     [6, "Tracks presence in the room. Any movement resets the timer before the load switches off."],
   ),
-  recognitionHints:
-    "A white semi-transparent dome (a Fresnel lens) about 23 mm across, on a green rectangular PCB about 32 x 24 mm. Two orange adjustment knobs, a 3-pin header (GND, OUT, VCC) and a 3-pin jumper block. A metal can with a small window sits under the dome. Easily confused with a gas sensor (metal mesh cap) and the ultrasonic sensor (two silver cylinders).",
 };
 
 export const dht11: PartGuide = {
@@ -568,8 +562,6 @@ void loop() {
     [5, "Measures the temperature and humidity inside the cabinet so the fan can start before it overheats."],
     [6, "Turns the fan on only when someone is present and the temperature is above the setpoint."],
   ),
-  recognitionHints:
-    "A small blue plastic block about 15 x 12 x 5 mm with a grid of slots on the front, usually mounted on a small blue or green PCB with three pins marked + / OUT / − or VCC / DATA / GND, with a small resistor on the board. The look-alike DHT22 has a white body and is larger. Easily confused with the DHT22 and with other small sensor modules.",
 };
 
 export const ldr: PartGuide = {
@@ -694,8 +686,6 @@ void loop() {
     [5, "Sits inside the dark cabinet. Light suddenly reaching it means the door has opened."],
     [6, "Allows the lights to switch on only when the room is dark."],
   ),
-  recognitionHints:
-    "A small blue or green PCB about 3 x 1.5 cm. At the front is a flat round light-dependent resistor (a tiny disc, orange or brown, with a wavy snake-like track on top). A blue potentiometer with a brass screw, an LM393 chip, two tiny LEDs and a 4-pin header marked VCC, GND, DO, AO. Looks like the IR obstacle module and the sound sensor, but the disc with the wavy track is the sign.",
 };
 
 export const mq2: PartGuide = {
@@ -850,6 +840,4 @@ void loop() {
     { mistake: "The alarm flickers on and off.", fix: "Average several readings and use two different limits (a gap)." },
   ],
   usedIn: uses([5, "Detects smoke in the cabinet. It needs a warm-up, a clean-air calibration and a divider on its analog output."]),
-  recognitionHints:
-    "A blue PCB about 3.2 x 2.2 cm with a large silver metal mesh cap on top (a cylinder about 1 cm across with fine stainless mesh and a plastic base). A blue potentiometer with a brass screw, an LM393 chip, two small LEDs and a 4-pin header marked VCC, GND, DO, AO. Easily confused with the LDR module, but the metal mesh cap is the sign. Other MQ sensors look the same with a different label on the cap.",
 };

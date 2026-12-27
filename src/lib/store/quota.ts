@@ -1,5 +1,5 @@
 // The free database has a daily allowance. When it is used up, Firestore answers "resource exhausted" (gRPC code 8).
-// This file turns that into one clear error the rest of the app can recognise, so people see a calm message instead of a crash.
+// This file turns that into one clear error the rest of the app can handle, so people see a calm message instead of a crash.
 
 export class QuotaError extends Error {
   constructor(message = "The database has reached its daily limit.") {

@@ -107,7 +107,7 @@ export async function postSignInPath(email: string): Promise<string> {
 }
 
 /**
- * Who is making this request. Hosts are recognised first, then members. Resolved from the database on every request.
+ * Who is making this request. Hosts are matched first, then members. Resolved from the database on every request.
  * Throws QuotaError when the database's daily allowance is used up: pages go through getIdentity (below), which shows the resting page.
  */
 export const loadIdentity = cache(async (): Promise<Identity> => {
