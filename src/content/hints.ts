@@ -81,7 +81,7 @@ export const PART_HINTS: Record<PartId, readonly HintLadder[]> = {
       taskTitle: "Colour code a circuit",
       hints: [
         "Consistent colours catch reversed power wires before you plug in USB.",
-        "Reserve red for power, black or brown for GND, and distinct colours for data lines.",
+        "Keep red for power, black or brown for GND, and distinct colours for data lines.",
         "Keep red on 3V3/VIN, black on GND, yellow/blue on I2C SDA/SCL, and orange/green on sensor signals.",
       ],
       reviewed: false,
@@ -466,7 +466,7 @@ export const PART_HINTS: Record<PartId, readonly HintLadder[]> = {
     {
       taskTitle: "Status screen",
       hints: [
-        "Reserve the top 16 pixels (often yellow on dual-colour panels) for a clean header.",
+        "Keep the top 16 pixels (often yellow on dual-colour panels) for a clean header.",
         "Split the screen into title, main reading, and one short status/alert line.",
         "Draw cursor (0,0) text size 1 for header, (0,20) size 2 for the reading, and (0,48) size 1 for state.",
       ],

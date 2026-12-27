@@ -34,9 +34,11 @@ export default function TermsPage() {
           <p>What you submit stays yours. By submitting it you let your team and the organisers see and use it to run and assess the event, and to show it, with credit to the team, as part of the event&apos;s reports and demo day.</p>
         </LegalSection>
 
-        <LegalSection title="Guides and safety">
+        <LegalSection title="Guides, AI help and safety">
           <ul>
             <li>The guides and wiring plans are teaching material. Follow the lab&apos;s safety rules. Do not work on mains power. If you are not sure, ask a mentor first.</li>
+            <li>AI answers can be wrong. Always check them against the part guide before wiring or uploading code.</li>
+            <li>Hosts decide every score, review approval, and attendance mark. AI tools only draft suggestions for a person to check.</li>
           </ul>
         </LegalSection>
 

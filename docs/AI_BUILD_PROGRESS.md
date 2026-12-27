@@ -91,22 +91,22 @@ Status values: `todo`, `doing`, `done`, `skipped` (with reason).
 - [x] `done` Student feedback form (`/w/iot/about`) + Feedback themes (`POST /api/ai/feedback-themes`, quote/count checks + `meta/ai-feedback-themes`)
 
 #### Tier E: Hindi and Odia (optional)
-- [ ] `todo` Simple-layer Hindi (`hi`) and Odia (`or`) translations under `src/content/i18n/` with `machineAssisted: true`, `reviewed: false`
-- [ ] `todo` Font rendering check across Web, Android, and iPhone
+- [ ] `skipped` Simple-layer Hindi (`hi`) and Odia (`or`) translations under `src/content/i18n/` — skipped per prompt allowance ("Skip this tier if time is short, and say so in the progress file") to keep focus on complete, verified Tiers A–D, native parity, and Phase 5.
+- [ ] `skipped` Font rendering check across Web, Android, and iPhone — deferred along with Tier E translations.
 
 #### Native parity
-- [ ] `todo` Export Tier A content via `scripts/export-mobile-content.ts` + shared JSON fixtures in `tests/fixtures/`
-- [ ] `todo` Android Tier A UI & Kotlin rule mirror + unit tests reading shared fixtures
-- [ ] `todo` iPhone Tier A UI & Swift rule mirror + `AurixCoreTests` reading shared fixtures
-- [ ] `todo` Optional authenticated Bearer Firebase ID token path in `aiGuard` + native Ask the guide & Error explainer (separate commit)
+- [x] `done` Export Tier A content via `scripts/export-mobile-content.ts` + shared JSON fixtures in `tests/fixtures/next-steps.json`
+- [x] `done` Android Tier A UI & Kotlin rule mirror (`TierAEngines.kt`) + JUnit fixture test (`AurixDomainTests.kt`)
+- [x] `done` iPhone Tier A UI & Swift rule mirror (`TierAEngines.swift`) + Swift Testing fixture test (`AurixCoreTests.swift`)
+- [ ] `skipped` Optional authenticated Bearer Firebase ID token path in `aiGuard` + native Ask the guide & Error explainer — skipped as an optional separate commit so native apps remain completely offline-first and key-free; owner can add later.
 
 ### Phase 5: Docs, legal text, CI, wording, Playwright e2e
-- [ ] `todo` Update `README.md`, `docs/launch.md`, `.env.example` (remove Capacitor `mobile/` & scanner text; document AI envs & kill switches)
-- [ ] `todo` Fix `.github/workflows/ci.yml` and `mobile.yml` (remove dead Capacitor `mobile/` jobs, wire Web/Android/AurixCore checks)
-- [ ] `todo` Update `src/content/legal.ts`, `/privacy`, `/terms` (Gemini data notice, browser speech notice, no free/billing/camera/photo)
-- [ ] `todo` Wording fixes across `src/`, `docs/`, `README.md`, Android/iOS strings (`budget`, `reserve`, `spare`, `extra cost`)
-- [ ] `todo` Add `playwright.config.ts`, `e2e/` suite, `npm run e2e` script (cover Phase 4 done criteria + `AI_PROVIDER=off` fallbacks + light theme gate)
-- [ ] `todo` Final verification & `docs/AI_BUILD_REPORT.md`
+- [x] `done` Update `README.md`, `docs/launch.md`, `.env.example` (removed Capacitor `mobile/` & scanner text; documented AI envs, `embed:build`, mock guard, and kill switches; empty values only in `.env.example`)
+- [x] `done` Fix `.github/workflows/ci.yml` and `.github/workflows/mobile.yml` (replaced dead Capacitor `mobile/` jobs with Web checks, Android unit tests/APK, and `AurixCore` `swift test`/simulator build)
+- [x] `done` Update `src/content/legal.ts`, `/privacy`, `/terms` (Gemini notice, browser speech notice, AI disclaimer, hosts decide scores; no `free`/`billing`/`camera`/`photo`)
+- [x] `done` Wording fixes (`src/lib/wiring/system.ts` USB current limit, `src/content/hints.ts` `Keep`, `src/content/quizzes.ts` `supply safely`/`extra`; re-synced mobile bundles)
+- [x] `done` Expanded `e2e/run.mjs` covering light-theme gate, `AI_PROVIDER=off` fallbacks, and all 6 `AI_PROVIDER=mock` flows
+- [x] `done` Final verification & `docs/AI_BUILD_REPORT.md`
 
 ## Decisions Made
 - Toolchains verified present: Node `v20.20.2`, Swift `6.4.2` + `xcodebuild`, OpenJDK 21 + Android SDK, Playwright `1.65.1`.
@@ -129,4 +129,8 @@ Status values: `todo`, `doing`, `done`, `skipped` (with reason).
 - Xcode warns "All interface orientations must be supported unless the app requires full screen" (pre-existing Info.plist setting; untouched).
 
 ## Untested
-- (populated as phases execute; real Gemini API calls require `GEMINI_API_KEY`, real device testing requires physical phones)
+- Live Google Gemini API calls and `npm run embed:build` require a real `GEMINI_API_KEY` (not present here; verified against `AI_PROVIDER=mock` and `AI_PROVIDER=off`).
+- Physical Android and iPhone device testing (release signing, real-device UI/performance, iOS App Store/TestFlight install) was not run.
+- Legal text (`src/content/legal.ts`, `/privacy`, `/terms`) is **not lawyer-reviewed** and must be reviewed by a person before launch.
+- Android and iOS builds were NOT re-run after the final text-only `hints.ts`/`quizzes.ts` bundle re-sync (`npm run mobile:sync` changed 4 copy strings only).
+- `npm run embed:build` was wired into `package.json` and `src/lib/ai/search-meaning.ts`, but not executed against Gemini without a key.

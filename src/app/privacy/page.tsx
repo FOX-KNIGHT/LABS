@@ -50,6 +50,12 @@ export default function PrivacyPage() {
             <li>
               <strong>Vercel.</strong> It hosts the website and the app&apos;s server, also in Mumbai. Like any web host, it logs technical details of each request, such as the time and the IP address, for security and fixing faults.
             </li>
+            <li>
+              <strong>Google Gemini (AI help).</strong> Text you type into optional AI help tools is processed by Google&apos;s Gemini service to produce replies. Depending on the plan used, Google may use submitted text to improve its products, so keep names, phone numbers, emails, registration numbers, Wi-Fi passwords, and keys out of prompts.
+            </li>
+            <li>
+              <strong>Browser speech service (voice input).</strong> If you tap a microphone button on the website, your browser&apos;s speech service transcribes what you say into the text box and may send audio to that service to do so. Nothing is sent automatically until you review and submit it.
+            </li>
           </ul>
           <p>These services may process data in other countries as part of how they run. We do not sell your data.</p>
         </LegalSection>
