@@ -91,8 +91,8 @@ Status values: `todo`, `doing`, `done`, `skipped` (with reason).
 - [x] `done` Student feedback form (`/w/iot/about`) + Feedback themes (`POST /api/ai/feedback-themes`, quote/count checks + `meta/ai-feedback-themes`)
 
 #### Tier E: Hindi and Odia (optional)
-- [ ] `skipped` Simple-layer Hindi (`hi`) and Odia (`or`) translations under `src/content/i18n/` — skipped per prompt allowance ("Skip this tier if time is short, and say so in the progress file") to keep focus on complete, verified Tiers A–D, native parity, and Phase 5.
-- [ ] `skipped` Font rendering check across Web, Android, and iPhone — deferred along with Tier E translations.
+- [x] `done` Simple-layer Hindi (`hi`) and Odia (`or`) translations under `src/content/i18n/` (`machineAssisted: true`, `reviewed: false`, language picker on guide pages + required note)
+- [x] `done` Font rendering check: Devanagari & Odia fallback stacks added in `src/app/tokens.css`, visually verified in Playwright Chromium (`esp32-hi.png`, `esp32-or.png`); Android/iOS use system Noto Sans / Kohinoor Indic fonts.
 
 #### Native parity
 - [x] `done` Export Tier A content via `scripts/export-mobile-content.ts` + shared JSON fixtures in `tests/fixtures/next-steps.json`

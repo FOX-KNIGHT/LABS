@@ -28,3 +28,13 @@ Tick each line once checked, then flip `reviewed` to `true` (or update this log 
 - [ ] Coverage: voltage, common ground, polarity, divider check, LED resistor, USB current limit, no mains, battery safety.
 - [ ] Tone: concise, imperative, calm (no fear-mongering or jargon).
 - [ ] Trigger rules: matches `src/lib/domain/power-checklist.ts` for relay, battery, LED, and 5 V divider parts.
+
+## `src/content/i18n/hi.ts` (Hindi simple-layer guide translations, `machineAssisted: true`)
+- [ ] Language accuracy: Hindi wording reads naturally for first-year students without distorting technical safety meaning.
+- [ ] Safety rules: 3.3 V GPIO limit, RC522 3.3 V rule, divider notes, and no-mains rules match English verbatim in intent.
+- [ ] Font check: Devanagari conjuncts render clearly across desktop, Android, and iPhone.
+
+## `src/content/i18n/or.ts` (Odia simple-layer guide translations, `machineAssisted: true`)
+- [ ] Language accuracy: Odia wording reads naturally for first-year students without distorting technical safety meaning.
+- [ ] Safety rules: 3.3 V GPIO limit, RC522 3.3 V rule, divider notes, and no-mains rules match English verbatim in intent.
+- [ ] Font check: Odia glyphs and vowel signs render clearly across desktop, Android, and iPhone.

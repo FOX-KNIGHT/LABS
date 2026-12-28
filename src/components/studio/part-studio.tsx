@@ -10,6 +10,7 @@ import { getPart } from "@/content/parts";
 import { PART_HINTS } from "@/content/hints";
 import { PART_QUIZZES } from "@/content/quizzes";
 import { SIMPLE_GUIDES } from "@/content/simple-guides";
+import { getLocalizedGuide, TRANSLATION_NOTE } from "@/content/i18n";
 import { selectPowerChecklist, needsPowerChecklist } from "@/lib/domain/power-checklist";
 import { checkWiring, isCheckable } from "@/lib/wiring";
 import { mistakeDemos, pinName, type Fix, type MistakeDemo } from "@/lib/wiring/suggest";
@@ -23,7 +24,7 @@ import { PinList, rowId } from "./pin-list";
 import { ResistorTool } from "./resistor-tool";
 import { Simulator, hasSim } from "./sims";
 import { AskGuidePanel, PinQaPanel } from "./learning-help-ui";
-import { GuideLevelSwitch, HintLadderButton, PartQuizCard, PowerUpChecklist, useGuideLevel } from "./tier-a-panels";
+import { GuideLevelSwitch, GuideLocalePicker, HintLadderButton, PartQuizCard, PowerUpChecklist, useGuideLevel, useGuideLocale } from "./tier-a-panels";
 import { TAB_IDS, VIEW_IDS, type TabId, type ViewId } from "./tabs";
 import { WiringDiagram } from "./wiring-diagram";
 import { WiringLab, type LabPlan, type Loaded } from "./wiring-lab";
@@ -88,6 +89,8 @@ export function PartStudio({ partId, plans, yourTrackId, teamId = null, savedQui
   const quiz = PART_QUIZZES[partId];
   const powerChecklist = useMemo(() => (needsPowerChecklist([partId]) ? selectPowerChecklist([partId]) : []), [partId]);
   const [guideLevel, setGuideLevel] = useGuideLevel();
+  const [guideLocale, setGuideLocale] = useGuideLocale();
+  const localized = useMemo(() => getLocalizedGuide(guideLocale, partId), [guideLocale, partId]);
   const hasPins = part.pins.length > 0;
   const canWire = isCheckable(partId) && part.wiring.length > 0;
   const hasCode = part.code.length > 0;
@@ -259,21 +262,24 @@ export function PartStudio({ partId, plans, yourTrackId, teamId = null, savedQui
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-medium text-muted">
-                  {guideLevel === "simple" ? "Plain-English view" : "Standard technical guide"}
+                  {localized ? TRANSLATION_NOTE : guideLevel === "simple" ? "Plain-English view" : "Standard technical guide"}
                 </span>
-                <GuideLevelSwitch level={guideLevel} onChange={setGuideLevel} />
+                <div className="flex flex-wrap items-center gap-2">
+                  <GuideLocalePicker locale={guideLocale} onChange={setGuideLocale} />
+                  {!localized ? <GuideLevelSwitch level={guideLevel} onChange={setGuideLevel} /> : null}
+                </div>
               </div>
               <Panel accent="blue">
                 <h2 className="font-sans text-lg font-bold">What it is</h2>
-                <div className="prose-aurix mt-2">
-                  <p>{guideLevel === "simple" ? simple.what : part.what}</p>
-                  {guideLevel === "simple" ? <p className="text-sm text-muted">{simple.comparison}</p> : null}
+                <div className="prose-aurix mt-2" lang={guideLocale}>
+                  <p>{localized ? localized.what : guideLevel === "simple" ? simple.what : part.what}</p>
+                  {!localized && guideLevel === "simple" ? <p className="text-sm text-muted">{simple.comparison}</p> : null}
                 </div>
               </Panel>
               <Panel accent="green">
                 <h2 className="font-sans text-lg font-bold">Why we use it</h2>
-                <div className="prose-aurix mt-2">
-                  <p>{guideLevel === "simple" ? simple.why : part.why}</p>
+                <div className="prose-aurix mt-2" lang={guideLocale}>
+                  <p>{localized ? localized.why : guideLevel === "simple" ? simple.why : part.why}</p>
                 </div>
               </Panel>
               {part.specs.length > 0 ? (
@@ -291,8 +297,8 @@ export function PartStudio({ partId, plans, yourTrackId, teamId = null, savedQui
               ) : null}
 
               <SectionTitle title="How to use it" />
-              <ol className="grid gap-3">
-                {(guideLevel === "simple" ? simple.how : part.how).map((step, i) => (
+              <ol className="grid gap-3" lang={guideLocale}>
+                {(localized ? localized.how : guideLevel === "simple" ? simple.how : part.how).map((step, i) => (
                   <li key={step} className="bento-bay flex gap-4 p-4">
                     <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue/15 text-sm font-bold text-blue-t">
                       {i + 1}
@@ -308,7 +314,9 @@ export function PartStudio({ partId, plans, yourTrackId, teamId = null, savedQui
                   <li key={t.title}>
                     <Panel accent={(["green", "yellow", "red"] as const)[i % 3]}>
                       <p className="text-sm font-bold text-muted">{["Easy", "Next", "Harder"][i] ?? `Step ${i + 1}`}</p>
-                      <h3 className="mt-1 font-sans text-lg font-bold leading-snug">{t.title}</h3>
+                      <h3 className="mt-1 font-sans text-lg font-bold leading-snug" lang={guideLocale}>
+                        {localized?.taskTitles[i] ?? t.title}
+                      </h3>
                       <p className="mt-2 text-sm leading-relaxed text-soft">{t.task}</p>
                       {hints[i] ? <HintLadderButton ladder={hints[i]} /> : null}
                     </Panel>
@@ -391,24 +399,25 @@ export function PartStudio({ partId, plans, yourTrackId, teamId = null, savedQui
 
           {tab === "safety" ? (
             <div className="space-y-4">
+              {localized ? <Notice tone="yellow" title="Translation note">{TRANSLATION_NOTE}</Notice> : null}
               {powerChecklist.length > 0 ? <PowerUpChecklist items={powerChecklist} /> : null}
               <Panel tone="red">
                 <h2 className="flex items-center gap-2 font-sans text-lg font-bold text-red-t">
                   <ShieldAlert aria-hidden className="h-5 w-5" />
                   Stay safe
                 </h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-soft">
-                  {part.safety.map((s) => (
+                <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-soft" lang={guideLocale}>
+                  {(localized ? localized.safety : part.safety).map((s) => (
                     <li key={s}>{s}</li>
                   ))}
                 </ul>
               </Panel>
               <Panel>
                 <h2 className="font-sans text-lg font-bold">Mistakes to avoid</h2>
-                <ul className="mt-3 divide-y divide-line">
-                  {part.mistakes.map((m) => (
+                <ul className="mt-3 divide-y divide-line" lang={guideLocale}>
+                  {part.mistakes.map((m, idx) => (
                     <li key={m.mistake} className="py-3 first:pt-0 last:pb-0">
-                      <p className="font-bold leading-snug">{m.mistake}</p>
+                      <p className="font-bold leading-snug">{localized?.mistakes[idx] ?? m.mistake}</p>
                       <p className="mt-1 text-sm leading-relaxed text-soft">
                         <span className="font-bold text-green-t">Fix: </span>
                         {m.fix}

@@ -5,10 +5,55 @@ import { CheckCircle2, HelpCircle, Lightbulb, ShieldAlert } from "lucide-react";
 import type { HintLadder } from "@/content/hints";
 import type { QuizQuestion } from "@/content/quizzes";
 import type { PowerCheckItem } from "@/content/power-checklist";
+import { GUIDE_LOCALES, type GuideLocale } from "@/content/i18n";
 import { saveQuizResultAction } from "@/actions/path";
 import { Badge, Panel, cn } from "@/components/ui";
 
 const SIMPLE_KEY = "aurix-guide-level";
+const LOCALE_KEY = "aurix-guide-locale";
+
+export function useGuideLocale(): [GuideLocale, (v: GuideLocale) => void] {
+  const [locale, setLocale] = useState<GuideLocale>("en");
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(LOCALE_KEY);
+      if (saved === "en" || saved === "hi" || saved === "or") setLocale(saved);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+  const update = (next: GuideLocale) => {
+    setLocale(next);
+    try {
+      localStorage.setItem(LOCALE_KEY, next);
+    } catch {
+      // ignore
+    }
+  };
+  return [locale, update];
+}
+
+export function GuideLocalePicker({ locale, onChange }: { locale: GuideLocale; onChange: (v: GuideLocale) => void }) {
+  return (
+    <div className="inline-flex rounded-lg border border-line bg-paper-3 p-0.5 text-xs font-medium" role="group" aria-label="Guide language">
+      {GUIDE_LOCALES.map((loc) => (
+        <button
+          key={loc.id}
+          type="button"
+          lang={loc.id}
+          onClick={() => onChange(loc.id)}
+          aria-pressed={locale === loc.id}
+          className={cn(
+            "cursor-pointer rounded-md px-2 py-1 transition-colors",
+            locale === loc.id ? "bg-paper text-fg shadow-xs" : "text-muted hover:text-fg",
+          )}
+        >
+          {loc.label}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 export function useGuideLevel(): ["technical" | "simple", (v: "technical" | "simple") => void] {
   const [level, setLevel] = useState<"technical" | "simple">("technical");

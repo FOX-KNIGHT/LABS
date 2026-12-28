@@ -81,9 +81,9 @@
 }
 
 @theme inline {
-  --font-display: "Satoshi", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Satoshi", "Noto Sans Devanagari", "Kohinoor Devanagari", "Devanagari Sangam MN", "Noto Sans Oriya", "Kohinoor Oriya", "Oriya Sangam MN", "Nirmala UI", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans", "Noto Sans Devanagari", "Kohinoor Devanagari", "Devanagari Sangam MN", "Noto Sans Oriya", "Kohinoor Oriya", "Oriya Sangam MN", "Nirmala UI", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Noto Sans Devanagari", "Kohinoor Devanagari", "Devanagari Sangam MN", "Noto Sans Oriya", "Kohinoor Oriya", "Oriya Sangam MN", "Nirmala UI", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, Menlo, Consolas, monospace;
 
   --tracking-display: -0.028em;
