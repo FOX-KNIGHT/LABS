@@ -92,7 +92,7 @@ Status values: `todo`, `doing`, `done`, `skipped` (with reason).
 
 #### Tier E: Hindi and Odia (optional)
 - [x] `done` Simple-layer Hindi (`hi`) and Odia (`or`) translations under `src/content/i18n/` (`machineAssisted: true`, `reviewed: false`, language picker on guide pages + required note)
-- [x] `done` Font rendering check: Devanagari & Odia fallback stacks added in `src/app/tokens.css`, visually verified in Playwright Chromium (`esp32-hi.png`, `esp32-or.png`); Android/iOS use system Noto Sans / Kohinoor Indic fonts.
+- [x] `done` Font rendering & native parity: Devanagari & Odia fallback stacks in `src/app/tokens.css` (verified in Playwright), plus `localizedGuides` exported via `npm run mobile:sync` and wired with persistent language pickers in Android and iOS (`AurixDomainTests.kt` & `AurixCoreTests.swift` passing).
 
 #### Native parity
 - [x] `done` Export Tier A content via `scripts/export-mobile-content.ts` + shared JSON fixtures in `tests/fixtures/next-steps.json`

@@ -46,7 +46,7 @@ Branch: `ai-features-light-only` (branched from `main` at `aee6e64`; **not pushe
 | Plain-language commands | `done` | `/api/ai/command-pick`, `command-palette.tsx` | `tier-d.test.ts` | Web only (per spec) |
 | Event report writer | `done` | `/api/ai/event-report`, `/host/reports` | `tier-d.test.ts` | Web only |
 | Feedback form & lead themes | `done` | `/w/iot/about`, `actions/feedback.ts`, `/api/ai/feedback-themes` | `tier-d.test.ts` | Web only |
-| Tier E: Hindi & Odia translations | `done` | `src/content/i18n/`, `part-studio.tsx`, `tokens.css` | `tier-e.test.ts` + Playwright PNGs | Web picker & font stack |
+| Tier E: Hindi & Odia translations | `done` | `src/content/i18n/`, `part-studio.tsx`, `tokens.css`, Android/iOS | `tier-e.test.ts`, mobile tests, Playwright | Yes (Android & iOS) |
 | Native Bearer ID token AI path | `done` | `src/lib/auth/session.ts`, `guard.ts`, `AurixAiClient.{kt,swift}` | `bearer-auth.test.ts`, Android/iOS builds | Yes (live call untested) |
 
 ## Verification Results

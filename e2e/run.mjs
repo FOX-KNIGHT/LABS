@@ -205,7 +205,20 @@ async function runAiFlows(browser, aiProvider) {
     await page.getByRole("button", { name: "Find report" }).click();
     await page.getByText("No permitted report").waitFor({ timeout: 10_000 });
 
-    console.log("[mock] Verified all 6 AI e2e flows cleanly");
+    // 7. Printable judging sheets smoke check (no member emails/names printed)
+    const printRes = await page.goto(`${BASE}/host/scores/print`, { waitUntil: "domcontentloaded" });
+    assert.equal(printRes.status(), 200, "judging sheets print page must return 200");
+    assert.ok((await page.textContent("body")).includes("Demo Day Judging Sheet"));
+
+    // 8. Tier E Hindi & Odia language switcher + notice check
+    await demoSignIn(page, "aarav@demo.aurix.test");
+    await page.goto(`${BASE}/w/iot/workzone/esp32`, { waitUntil: "domcontentloaded" });
+    await page.getByRole("button", { name: "हिन्दी" }).click();
+    await page.getByText("Translated with AI help. Tell a host if something reads wrong.").waitFor({ timeout: 5_000 });
+    await page.getByRole("button", { name: "ଓଡ଼ିଆ" }).click();
+    await page.getByText("Translated with AI help. Tell a host if something reads wrong.").waitFor({ timeout: 5_000 });
+
+    console.log("[mock] Verified all 6 AI e2e flows + judging sheet + Hindi/Odia switcher cleanly");
   }
 
   await ctx.close();
