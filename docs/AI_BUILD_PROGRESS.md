@@ -98,7 +98,7 @@ Status values: `todo`, `doing`, `done`, `skipped` (with reason).
 - [x] `done` Export Tier A content via `scripts/export-mobile-content.ts` + shared JSON fixtures in `tests/fixtures/next-steps.json`
 - [x] `done` Android Tier A UI & Kotlin rule mirror (`TierAEngines.kt`) + JUnit fixture test (`AurixDomainTests.kt`)
 - [x] `done` iPhone Tier A UI & Swift rule mirror (`TierAEngines.swift`) + Swift Testing fixture test (`AurixCoreTests.swift`)
-- [ ] `skipped` Optional authenticated Bearer Firebase ID token path in `aiGuard` + native Ask the guide & Error explainer — skipped as an optional separate commit so native apps remain completely offline-first and key-free; owner can add later.
+- [x] `done` Optional authenticated Bearer Firebase ID token path in `aiGuard` + native Ask the guide & Error explainer (separate commit; live Firebase ID token exchange listed under Untested)
 
 ### Phase 5: Docs, legal text, CI, wording, Playwright e2e
 - [x] `done` Update `README.md`, `docs/launch.md`, `.env.example` (removed Capacitor `mobile/` & scanner text; documented AI envs, `embed:build`, mock guard, and kill switches; empty values only in `.env.example`)
@@ -127,5 +127,6 @@ Status values: `todo`, `doing`, `done`, `skipped` (with reason).
 
 ## Untested
 - Live Google Gemini API calls and `npm run embed:build` execution against Gemini require a real `GEMINI_API_KEY` (not present here; verified esbuild bundling + `AI_PROVIDER=mock` and `AI_PROVIDER=off`).
+- Live Firebase ID token round-trip for native `AurixAiClient` (`Authorization: Bearer <Firebase ID token>`) requires a configured Firebase project + deployed HTTPS `AURIX_API_URL` (server verification logic covered with mocked `verifyIdToken` in `tests/bearer-auth.test.ts`).
 - Physical Android and iPhone device testing (release signing, real-device UI/performance, iOS App Store/TestFlight install) was not run.
 - Legal text (`src/content/legal.ts`, `/privacy`, `/terms`) is **not lawyer-reviewed** and must be reviewed by a person before launch.

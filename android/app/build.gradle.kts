@@ -21,6 +21,9 @@ android {
         versionCode = 2
         versionName = "2.0.0"
 
+        val apiUrl = (project.findProperty("AURIX_API_URL") as String?)?.trim().orEmpty()
+        buildConfigField("String", "AURIX_API_URL", "\"$apiUrl\"")
+
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

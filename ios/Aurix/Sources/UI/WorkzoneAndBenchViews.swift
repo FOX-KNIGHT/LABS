@@ -889,6 +889,42 @@ private struct TierAAboutSection: View {
                     }
                 }
             }
+
+            NativeAskAndErrorCard(part: part, content: content)
+        }
+    }
+}
+
+private struct NativeAskAndErrorCard: View {
+    let part: PartGuide
+    let content: AurixContentBundle
+    @State private var errText = ""
+    @State private var errReply: String?
+    private let c = AurixPalette.lightPrecision
+
+    var body: some View {
+        AurixCard {
+            Text("Ask the guide & Error explainer").font(.subheadline.weight(.bold))
+            Text(AurixAiClient.unavailableCopy)
+                .font(.caption2)
+                .foregroundStyle(c.muted)
+
+            Divider()
+            TextField("Paste compile/upload/serial error", text: $errText)
+                .textFieldStyle(.roundedBorder)
+                .font(.caption)
+            Button("Check error patterns") {
+                if let hit = TierAEngines.matchErrorPattern(errText, content: content) {
+                    errReply = "\(hit.title): \(hit.cause)\n• " + hit.fixes.joined(separator: "\n• ")
+                } else {
+                    errReply = AurixAiClient.unavailableCopy
+                }
+            }
+            .disabled(errText.trimmingCharacters(in: .whitespacesAndNewlines).count < 4)
+            .buttonStyle(.bordered)
+            if let errReply {
+                Text(errReply).font(.caption2).foregroundStyle(c.soft)
+            }
         }
     }
 }

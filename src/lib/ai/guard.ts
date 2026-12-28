@@ -3,7 +3,7 @@
 // hard env switch (`AI_PROVIDER=off`), per-minute rate limits, body-size limit,
 // and atomic daily usage claim + `aiOn` check (<=2 reads, <=2 writes total).
 import type { NextResponse } from "next/server";
-import { loadIdentity, type Identity } from "@/lib/auth/session";
+import { loadBearerIdentity, loadIdentity, type Identity } from "@/lib/auth/session";
 import { aiProvider } from "@/lib/env";
 import { can } from "@/lib/permissions";
 import { quotaMessage } from "@/lib/quota-time";
@@ -93,9 +93,17 @@ export async function aiGuard(req: Request, opts: AiGuardOptions): Promise<Guard
 }
 
 async function check(req: Request, opts: AiGuardOptions): Promise<Guarded> {
-  if (!sameOrigin(req)) return { ok: false, response: json({ ok: false, error: "That request did not come from this site." }, 403) };
+  // Native apps may send Authorization: Bearer <Firebase ID token>.
+  // Skip sameOrigin check ONLY when a valid verified Bearer identity is present.
+  let bearerId: Identity | null = null;
+  if (!opts.identity && /^Bearer\s+.+/i.test(req.headers.get("authorization") ?? "")) {
+    bearerId = await loadBearerIdentity(req);
+  }
+  if (!bearerId && !sameOrigin(req)) {
+    return { ok: false, response: json({ ok: false, error: "That request did not come from this site." }, 403) };
+  }
 
-  const id = opts.identity ?? (await loadIdentity());
+  const id = opts.identity ?? bearerId ?? (await loadIdentity());
   if (id.kind !== "member" && id.kind !== "host") {
     return { ok: false, response: json({ ok: false, error: "Please sign in first.", kind: "auth" }, 401) };
   }

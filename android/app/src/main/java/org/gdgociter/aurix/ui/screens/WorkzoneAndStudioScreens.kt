@@ -59,6 +59,8 @@ import org.gdgociter.aurix.domain.SimEngine
 import org.gdgociter.aurix.domain.SystemBenchEngine
 import org.gdgociter.aurix.domain.SystemEnvironment
 import org.gdgociter.aurix.domain.SystemPartInstance
+import org.gdgociter.aurix.data.AurixAiClient
+import org.gdgociter.aurix.data.NativeAiResult
 import org.gdgociter.aurix.domain.TierAEngines
 import org.gdgociter.aurix.domain.WiringAssistEngine
 import org.gdgociter.aurix.domain.WiringChecker
@@ -337,6 +339,75 @@ fun PartStudioScreen(repo: AurixRepository, partId: String) {
                                     OutlinedButton(onClick = { quizChoices = emptyMap(); quizSubmitted = false }) { Text("Retry") }
                                 }
                             }
+                        }
+                    }
+
+                    run {
+                        var askText by remember(part.id) { mutableStateOf("") }
+                        var errText by remember(part.id) { mutableStateOf("") }
+                        var aiMessage by remember(part.id) { mutableStateOf<String?>(null) }
+                        var errReply by remember(part.id) { mutableStateOf<String?>(null) }
+                        var loading by remember(part.id) { mutableStateOf(false) }
+                        val scope = rememberCoroutineScope()
+                        val liveReady = remember { AurixAiClient.isReady(context) }
+
+                        AurixCard {
+                            Text("Ask the guide & Error explainer", fontWeight = FontWeight.Bold, color = c.fg)
+                            if (!liveReady) {
+                                Text(AurixAiClient.UNAVAILABLE_COPY, fontSize = 11.sp, color = c.muted)
+                            } else {
+                                OutlinedTextField(
+                                    value = askText,
+                                    onValueChange = { askText = it },
+                                    label = { Text("Ask about ${part.short}") },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    singleLine = true,
+                                )
+                                Button(
+                                    enabled = !loading && askText.trim().length >= 3,
+                                    onClick = {
+                                        loading = true
+                                        scope.launch {
+                                            aiMessage = when (val res = AurixAiClient.askGuide(context, part.id, askText)) {
+                                                is NativeAiResult.Ok -> "${res.summary}\n${res.detail.orEmpty()}\n${AurixAiClient.AI_NOTE}".trim()
+                                                is NativeAiResult.Unavailable -> res.message
+                                            }
+                                            loading = false
+                                        }
+                                    },
+                                ) { Text("Ask guide") }
+                                aiMessage?.let { Text(it, fontSize = 11.sp, color = c.soft) }
+                            }
+
+                            HorizontalDivider(Modifier.padding(vertical = 6.dp))
+                            OutlinedTextField(
+                                value = errText,
+                                onValueChange = { errText = it },
+                                label = { Text("Paste compile/upload/serial error") },
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true,
+                            )
+                            OutlinedButton(
+                                enabled = !loading && errText.trim().length >= 4,
+                                onClick = {
+                                    val ruleHit = TierAEngines.matchErrorPattern(errText, repo.content)
+                                    if (ruleHit != null) {
+                                        errReply = "${ruleHit.title}: ${ruleHit.cause}\n• ${ruleHit.fixes.joinToString("\n• ")}"
+                                    } else if (!liveReady) {
+                                        errReply = AurixAiClient.UNAVAILABLE_COPY
+                                    } else {
+                                        loading = true
+                                        scope.launch {
+                                            errReply = when (val res = AurixAiClient.explainError(context, errText)) {
+                                                is NativeAiResult.Ok -> "${res.summary}\n${AurixAiClient.AI_NOTE}"
+                                                is NativeAiResult.Unavailable -> res.message
+                                            }
+                                            loading = false
+                                        }
+                                    }
+                                },
+                            ) { Text("Explain error") }
+                            errReply?.let { Text(it, fontSize = 11.sp, color = c.soft) }
                         }
                     }
                 }

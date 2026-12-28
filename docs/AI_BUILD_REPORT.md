@@ -46,8 +46,8 @@ Branch: `ai-features-light-only` (branched from `main` at `aee6e64`; **not pushe
 | Plain-language commands | `done` | `/api/ai/command-pick`, `command-palette.tsx` | `tier-d.test.ts` | Web only (per spec) |
 | Event report writer | `done` | `/api/ai/event-report`, `/host/reports` | `tier-d.test.ts` | Web only |
 | Feedback form & lead themes | `done` | `/w/iot/about`, `actions/feedback.ts`, `/api/ai/feedback-themes` | `tier-d.test.ts` | Web only |
-| Tier E: Hindi & Odia translations | `skipped` | — | — | Deferred (optional per prompt) |
-| Native Bearer ID token AI path | `skipped` | — | — | Deferred (optional separate commit) |
+| Tier E: Hindi & Odia translations | `done` | `src/content/i18n/`, `part-studio.tsx`, `tokens.css` | `tier-e.test.ts` + Playwright PNGs | Web picker & font stack |
+| Native Bearer ID token AI path | `done` | `src/lib/auth/session.ts`, `guard.ts`, `AurixAiClient.{kt,swift}` | `bearer-auth.test.ts`, Android/iOS builds | Yes (live call untested) |
 
 ## Verification Results
 
@@ -97,5 +97,6 @@ Branch: `ai-features-light-only` (branched from `main` at `aee6e64`; **not pushe
 ## Untested
 
 - Real Gemini API requests and `npm run embed:build` execution against Gemini (no `GEMINI_API_KEY` configured; esbuild bundling verified).
+- Live Firebase ID token round-trip for native `AurixAiClient` (`Authorization: Bearer <Firebase ID token>`); server guard logic is covered with mocked `verifyIdToken` in `tests/bearer-auth.test.ts`.
 - Physical Android & iPhone device installs and runtime testing.
 - Real-world legal review of `/privacy` and `/terms`.
