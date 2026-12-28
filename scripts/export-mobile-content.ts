@@ -17,6 +17,7 @@ import { PART_QUIZZES } from "../src/content/quizzes";
 import { SIMPLE_GUIDES } from "../src/content/simple-guides";
 import { ERROR_PATTERNS } from "../src/content/errors";
 import { POWER_CHECK_ITEMS } from "../src/content/power-checklist";
+import { SIMPLE_HI, SIMPLE_OR, TRANSLATION_NOTE } from "../src/content/i18n";
 import {
   BUYING_NOTES,
   CHAPTER_OPERATIONS,
@@ -72,6 +73,11 @@ const bundle = {
   simpleGuides: SIMPLE_GUIDES,
   errorPatterns: ERROR_PATTERNS,
   powerCheckItems: POWER_CHECK_ITEMS,
+  translationNote: TRANSLATION_NOTE,
+  localizedGuides: {
+    hi: SIMPLE_HI,
+    or: SIMPLE_OR,
+  },
   legal: {
     updated: LEGAL_UPDATED,
     retention: RETENTION,

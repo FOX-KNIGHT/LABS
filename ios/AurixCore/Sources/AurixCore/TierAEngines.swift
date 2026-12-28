@@ -35,6 +35,24 @@ public struct PowerCheckItem: Codable, Sendable, Identifiable, Hashable {
     public let detail: String
 }
 
+public struct LocalizedSimplePart: Codable, Sendable, Hashable {
+    public let what: String
+    public let why: String
+    public let how: [String]
+    public let taskTitles: [String]
+    public let safety: [String]
+    public let mistakes: [String]
+}
+
+public struct LocalizedGuidePack: Codable, Sendable, Hashable {
+    public let locale: String
+    public let label: String
+    public let machineAssisted: Bool
+    public let reviewed: Bool
+    public let note: String
+    public let parts: [String: LocalizedSimplePart]
+}
+
 public struct NextStepRef: Codable, Sendable {
     public let week: Int
     public let title: String

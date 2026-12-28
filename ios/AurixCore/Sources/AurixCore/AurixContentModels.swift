@@ -34,12 +34,14 @@ public struct AurixContentBundle: Codable, Sendable {
     public let simpleGuides: [String: SimpleGuide]
     public let errorPatterns: [ErrorPattern]
     public let powerCheckItems: [String: PowerCheckItem]
+    public let translationNote: String
+    public let localizedGuides: [String: LocalizedGuidePack]
 
     enum CodingKeys: String, CodingKey {
         case schemaVersion, esp32Board, gpioInfo, pinOptions, partNames, partShort, categoryLabels, partPins
         case parts, hotspots, familyIds, families, tracks, globalRules, familyKit, sharedItems, labStock
         case milestones, sessions, weeks, pathStepsByTrack, rubric, roles, assessmentBlurb, badges, pinPlans
-        case legal, sih27, hints, quizzes, simpleGuides, errorPatterns, powerCheckItems
+        case legal, sih27, hints, quizzes, simpleGuides, errorPatterns, powerCheckItems, translationNote, localizedGuides
     }
 
     public init(from decoder: Decoder) throws {
@@ -77,6 +79,8 @@ public struct AurixContentBundle: Codable, Sendable {
         simpleGuides = try c.decodeIfPresent([String: SimpleGuide].self, forKey: .simpleGuides) ?? [:]
         errorPatterns = try c.decodeIfPresent([ErrorPattern].self, forKey: .errorPatterns) ?? []
         powerCheckItems = try c.decodeIfPresent([String: PowerCheckItem].self, forKey: .powerCheckItems) ?? [:]
+        translationNote = try c.decodeIfPresent(String.self, forKey: .translationNote) ?? "Translated with AI help. Tell a host if something reads wrong."
+        localizedGuides = try c.decodeIfPresent([String: LocalizedGuidePack].self, forKey: .localizedGuides) ?? [:]
     }
 
     public init(
@@ -91,7 +95,9 @@ public struct AurixContentBundle: Codable, Sendable {
         legal: LegalInfo, sih27: Sih27Data,
         hints: [String: [HintLadder]] = [:], quizzes: [String: [QuizQuestion]] = [:],
         simpleGuides: [String: SimpleGuide] = [:], errorPatterns: [ErrorPattern] = [],
-        powerCheckItems: [String: PowerCheckItem] = [:]
+        powerCheckItems: [String: PowerCheckItem] = [:],
+        translationNote: String = "Translated with AI help. Tell a host if something reads wrong.",
+        localizedGuides: [String: LocalizedGuidePack] = [:]
     ) {
         self.schemaVersion = schemaVersion; self.esp32Board = esp32Board; self.gpioInfo = gpioInfo
         self.pinOptions = pinOptions; self.partNames = partNames; self.partShort = partShort
@@ -104,6 +110,7 @@ public struct AurixContentBundle: Codable, Sendable {
         self.badges = badges; self.pinPlans = pinPlans; self.legal = legal; self.sih27 = sih27
         self.hints = hints; self.quizzes = quizzes; self.simpleGuides = simpleGuides
         self.errorPatterns = errorPatterns; self.powerCheckItems = powerCheckItems
+        self.translationNote = translationNote; self.localizedGuides = localizedGuides
     }
 
     public static func load(from data: Data) throws -> AurixContentBundle {

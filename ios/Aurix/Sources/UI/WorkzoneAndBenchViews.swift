@@ -743,12 +743,14 @@ private struct TierAAboutSection: View {
     let part: PartGuide
     let content: AurixContentBundle
     @AppStorage("aurix-simple-mode") private var simpleMode = false
+    @AppStorage("aurix-guide-locale") private var guideLocale = "en"
     @State private var hintLevels: [Int: Int] = [:]
     @State private var quizChoices: [Int: Int] = [:]
     @State private var quizSubmitted = false
     private let c = AurixPalette.lightPrecision
 
     var body: some View {
+        let localized = (guideLocale == "hi" || guideLocale == "or") ? content.localizedGuides[guideLocale]?.parts[part.id] : nil
         let simple = content.simpleGuides[part.id]
         let ladders = content.hints[part.id] ?? []
         let quizItems = content.quizzes[part.id] ?? []
@@ -758,7 +760,16 @@ private struct TierAAboutSection: View {
 
         VStack(spacing: 12) {
             AurixCard {
-                if simple != nil {
+                Picker("Language", selection: $guideLocale) {
+                    Text("English").tag("en")
+                    Text("हिन्दी").tag("hi")
+                    Text("ଓଡ଼ିଆ").tag("or")
+                }
+                .pickerStyle(.segmented)
+
+                if localized != nil {
+                    Text(content.translationNote).font(.caption2).foregroundStyle(c.muted)
+                } else if simple != nil {
                     Picker("Reading level", selection: $simpleMode) {
                         Text("Technical").tag(false)
                         Text("Simple").tag(true)
@@ -766,7 +777,17 @@ private struct TierAAboutSection: View {
                     .pickerStyle(.segmented)
                 }
 
-                if simpleMode, let s = simple {
+                if let loc = localized {
+                    Text(loc.what).font(.subheadline).foregroundStyle(c.soft)
+                    Text("Why use it: \(loc.why)").font(.caption).foregroundStyle(c.muted)
+                    if !loc.how.isEmpty {
+                        Divider()
+                        Text("Quick Steps").font(.subheadline.weight(.bold))
+                        ForEach(Array(loc.how.enumerated()), id: \.offset) { idx, step in
+                            Text("\(idx + 1). \(step)").font(.caption).foregroundStyle(c.soft)
+                        }
+                    }
+                } else if simpleMode, let s = simple {
                     Text(s.what).font(.subheadline).foregroundStyle(c.soft)
                     Text("Why use it: \(s.why)").font(.caption).foregroundStyle(c.muted)
                     Text("Think of it like: \(s.comparison)").font(.caption).foregroundStyle(c.accent)
@@ -806,8 +827,9 @@ private struct TierAAboutSection: View {
                     ForEach(Array(part.tryThis.enumerated()), id: \.offset) { idx, t in
                         let ladder = ladders[safe: idx]
                         let shown = hintLevels[idx] ?? 0
+                        let heading = localized?.taskTitles[safe: idx] ?? t.title
                         VStack(alignment: .leading, spacing: 3) {
-                            Text("• \(t.title): \(t.task)").font(.caption2).foregroundStyle(c.soft)
+                            Text("• \(heading): \(t.task)").font(.caption2).foregroundStyle(c.soft)
                             if let l = ladder, !l.hints.isEmpty {
                                 ForEach(0..<min(shown, l.hints.count), id: \.self) { h in
                                     Text("Hint \(h + 1): \(l.hints[h])").font(.caption2).foregroundStyle(c.accent)

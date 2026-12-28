@@ -46,6 +46,8 @@ data class AurixContentBundle(
     val simpleGuides: Map<String, SimpleGuide> = emptyMap(),
     val errorPatterns: List<ErrorPattern> = emptyList(),
     val powerCheckItems: Map<String, PowerCheckItem> = emptyMap(),
+    val translationNote: String = "Translated with AI help. Tell a host if something reads wrong.",
+    val localizedGuides: Map<String, LocalizedGuidePack> = emptyMap(),
 ) {
     companion object {
         fun parse(raw: String): AurixContentBundle = AurixJson.decodeFromString(raw)
@@ -433,5 +435,25 @@ data class PowerCheckItem(
     val id: String,
     val title: String,
     val detail: String,
+)
+
+@Serializable
+data class LocalizedSimplePart(
+    val what: String,
+    val why: String,
+    val how: List<String> = emptyList(),
+    val taskTitles: List<String> = emptyList(),
+    val safety: List<String> = emptyList(),
+    val mistakes: List<String> = emptyList(),
+)
+
+@Serializable
+data class LocalizedGuidePack(
+    val locale: String,
+    val label: String,
+    val machineAssisted: Boolean = true,
+    val reviewed: Boolean = false,
+    val note: String = "",
+    val parts: Map<String, LocalizedSimplePart> = emptyMap(),
 )
 

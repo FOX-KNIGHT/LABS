@@ -223,6 +223,8 @@ fun PartStudioScreen(repo: AurixRepository, partId: String) {
                 val context = androidx.compose.ui.platform.LocalContext.current
                 val prefs = remember { context.getSharedPreferences("aurix_tier_a", android.content.Context.MODE_PRIVATE) }
                 var simpleMode by remember { mutableStateOf(prefs.getBoolean("simple_mode", false)) }
+                var guideLocale by remember { mutableStateOf(prefs.getString("guide_locale", "en") ?: "en") }
+                val localized = if (guideLocale == "hi" || guideLocale == "or") repo.content.localizedGuides[guideLocale]?.parts?.get(part.id) else null
                 val simpleGuide = repo.content.simpleGuides[part.id]
                 val hintLadders = repo.content.hints[part.id].orEmpty()
                 val quizItems = repo.content.quizzes[part.id].orEmpty()
@@ -233,7 +235,18 @@ fun PartStudioScreen(repo: AurixRepository, partId: String) {
 
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     AurixCard {
-                        if (simpleGuide != null) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf("en" to "English", "hi" to "हिन्दी", "or" to "ଓଡ଼ିଆ").forEach { (code, lbl) ->
+                                FilterChip(
+                                    selected = guideLocale == code,
+                                    onClick = { guideLocale = code; prefs.edit().putString("guide_locale", code).apply() },
+                                    label = { Text(lbl, fontSize = 11.sp) },
+                                )
+                            }
+                        }
+                        if (localized != null) {
+                            Text(repo.content.translationNote, fontSize = 11.sp, color = c.muted)
+                        } else if (simpleGuide != null) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 FilterChip(
                                     selected = !simpleMode,
@@ -247,7 +260,15 @@ fun PartStudioScreen(repo: AurixRepository, partId: String) {
                                 )
                             }
                         }
-                        if (simpleMode && simpleGuide != null) {
+                        if (localized != null) {
+                            Text(localized.what, fontSize = 13.sp, color = c.soft)
+                            Text("Why: ${localized.why}", fontSize = 12.sp, color = c.muted)
+                            if (localized.how.isNotEmpty()) {
+                                HorizontalDivider(Modifier.padding(vertical = 6.dp))
+                                Text("Quick Steps", fontWeight = FontWeight.Bold, color = c.fg)
+                                localized.how.forEachIndexed { idx, s -> Text("${idx + 1}. $s", fontSize = 12.sp, color = c.soft) }
+                            }
+                        } else if (simpleMode && simpleGuide != null) {
                             Text(simpleGuide.what, fontSize = 13.sp, color = c.soft)
                             Text("Why: ${simpleGuide.why}", fontSize = 12.sp, color = c.muted)
                             Text("Think of it like: ${simpleGuide.comparison}", fontSize = 12.sp, color = c.blueText)
@@ -271,8 +292,9 @@ fun PartStudioScreen(repo: AurixRepository, partId: String) {
                             part.tryThis.forEachIndexed { idx, t ->
                                 val ladder = hintLadders.getOrNull(idx)
                                 val shown = hintLevels[idx] ?: 0
+                                val taskHeading = localized?.taskTitles?.getOrNull(idx) ?: t.title
                                 Column(Modifier.padding(top = 6.dp)) {
-                                    Text("• ${t.title}: ${t.task}", fontSize = 12.sp, color = c.muted)
+                                    Text("• $taskHeading: ${t.task}", fontSize = 12.sp, color = c.muted)
                                     if (ladder != null && ladder.hints.isNotEmpty()) {
                                         repeat(shown) { h ->
                                             Text("Hint ${h + 1}: ${ladder.hints[h]}", fontSize = 11.sp, color = c.blueText, modifier = Modifier.padding(start = 8.dp, top = 2.dp))

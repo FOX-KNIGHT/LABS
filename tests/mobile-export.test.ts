@@ -27,5 +27,9 @@ describe("native mobile content bundle", () => {
     expect(Object.keys(parsed.simpleGuides)).toHaveLength(PARTS.length);
     expect(parsed.errorPatterns.length).toBeGreaterThanOrEqual(25);
     expect(Object.keys(parsed.powerCheckItems)).toContain("no-mains");
+    expect(Object.keys(parsed.localizedGuides.hi.parts)).toHaveLength(PARTS.length);
+    expect(Object.keys(parsed.localizedGuides.or.parts)).toHaveLength(PARTS.length);
+    expect(parsed.localizedGuides.hi.machineAssisted).toBe(true);
+    expect(parsed.localizedGuides.or.reviewed).toBe(false);
   });
 });
