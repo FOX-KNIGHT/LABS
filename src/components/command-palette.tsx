@@ -6,6 +6,7 @@ import { Boxes, Cpu, LayoutGrid, Search, Sparkles, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { buildCommandEntries, searchCommandItems, type CommandGroup } from "@/lib/command-index";
+import { VoiceMicButton } from "./voice-mic";
 import { cn } from "./styles";
 
 const GROUP_LABEL: Record<CommandGroup, string> = {
@@ -21,10 +22,44 @@ export function CommandPalette({ scope }: { scope: "member" | "host" | "public" 
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [idx, setIdx] = useState(0);
+  const [pickedIds, setPickedIds] = useState<string[] | null>(null);
+  const [picking, setPicking] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const entries = useMemo(() => buildCommandEntries(scope), [scope]);
-  const matches = useMemo(() => searchCommandItems(query, entries, 14), [query, entries]);
+  const matches = useMemo(() => {
+    const base = searchCommandItems(query, entries, 14);
+    if (!pickedIds || pickedIds.length === 0) return base;
+    const picked = pickedIds
+      .map((id) => entries.find((e) => e.id === id))
+      .filter((e): e is NonNullable<typeof e> => Boolean(e));
+    const seen = new Set(picked.map((e) => e.id));
+    return [...picked, ...base.filter((e) => !seen.has(e.id))];
+  }, [query, entries, pickedIds]);
+
+  async function pickPlainLanguage() {
+    if (scope === "public" || query.trim().length < 2 || picking) return;
+    setPicking(true);
+    try {
+      const top8 = searchCommandItems(query, entries, 8).map((c) => ({ id: c.id, title: c.title, subtitle: c.subtitle }));
+      const res = await fetch("/api/ai/command-pick", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: query.trim(), candidates: top8 }),
+      });
+      if (!res.ok) return;
+      const body = (await res.json()) as { ok?: boolean; ids?: string[] };
+      if (body.ok && Array.isArray(body.ids)) {
+        const valid = new Set(entries.map((e) => e.id));
+        setPickedIds(body.ids.filter((id) => valid.has(id)).slice(0, 3));
+        setIdx(0);
+      }
+    } catch {
+      // Lexical search remains active as fallback.
+    } finally {
+      setPicking(false);
+    }
+  }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -44,6 +79,7 @@ export function CommandPalette({ scope }: { scope: "member" | "host" | "public" 
     if (!open) {
       setQuery("");
       setIdx(0);
+      setPickedIds(null);
       return;
     }
     const id = window.setTimeout(() => inputRef.current?.focus(), 20);
@@ -100,6 +136,7 @@ export function CommandPalette({ scope }: { scope: "member" | "host" | "public" 
                 value={query}
                 onChange={(e) => {
                   setQuery(e.target.value);
+                  setPickedIds(null);
                   setIdx(0);
                 }}
                 onKeyDown={(e) => {
@@ -117,6 +154,24 @@ export function CommandPalette({ scope }: { scope: "member" | "host" | "public" 
                 placeholder="Type a part (OLED), pin (ADC1, GPIO21), resistor, or page…"
                 className="w-full bg-transparent text-sm text-fg placeholder:text-muted/75 focus:outline-none"
               />
+              <VoiceMicButton
+                showNote={false}
+                onTranscript={(t) => {
+                  setQuery(t);
+                  setPickedIds(null);
+                  setIdx(0);
+                }}
+              />
+              {scope !== "public" && query.trim().length >= 3 ? (
+                <button
+                  type="button"
+                  disabled={picking}
+                  onClick={() => void pickPlainLanguage()}
+                  className="shrink-0 rounded-md border border-blue/40 bg-blue/10 px-2 py-1 text-[11px] font-bold text-blue-t disabled:opacity-50"
+                >
+                  {picking ? "Matching…" : "Best match"}
+                </button>
+              ) : null}
               <button
                 type="button"
                 aria-label="Close search"

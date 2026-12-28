@@ -125,7 +125,7 @@ describe("the shared answer", () => {
     const s = await fresh();
     expect((await pulseSnapshot(s, 1)).on).toBe(true);
     await updateSettings(s, lead, {
-      editionName: "Lab", startDate: null, seatsPerTrack: 2, maxTeamSize: 5, selfFormation: true, swapRequests: true, scannerOn: true, scannerLaptop: false, showLeaderboard: false, liveRefresh: false,
+      editionName: "Lab", startDate: null, seatsPerTrack: 2, maxTeamSize: 5, selfFormation: true, swapRequests: true, showLeaderboard: false, liveRefresh: false,
       milestones: defaultSettings().milestones,
     });
     expect((await pulseSnapshot(s, 1 + SNAPSHOT_TTL_MS + 1)).on).toBe(false);
@@ -134,7 +134,7 @@ describe("the shared answer", () => {
   it("keeps the switch as it was when a save does not mention it", async () => {
     const s = await fresh({ liveRefresh: false });
     await updateSettings(s, lead, {
-      editionName: "Lab", startDate: null, seatsPerTrack: 2, maxTeamSize: 5, selfFormation: true, swapRequests: true, scannerOn: true, scannerLaptop: false, showLeaderboard: false,
+      editionName: "Lab", startDate: null, seatsPerTrack: 2, maxTeamSize: 5, selfFormation: true, swapRequests: true, showLeaderboard: false,
       milestones: defaultSettings().milestones,
     });
     expect(((await s.get<Settings>(C.settings, "main")) as Settings).liveRefresh).toBe(false);

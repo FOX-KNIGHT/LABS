@@ -18,7 +18,7 @@ export default function PrivacyPage() {
         <LegalSection title="What AURIX keeps, and why">
           <ul>
             <li>
-              <strong>Your Google sign-in.</strong> Your name, email address and profile photo. We use them to know who you are, to show your name to your team and the organisers, and to let you in.
+              <strong>Your Google sign-in.</strong> Your name, email address and profile image. We use them to know who you are, to show your name to your team and the organisers, and to let you in.
             </li>
             <li>
               <strong>Your place in the event.</strong> Your registration number and branch if the organisers had them on their list, your team, and your weekly role in it.
@@ -29,20 +29,8 @@ export default function PrivacyPage() {
             <li>
               <strong>When you were last active.</strong> So the organisers can see who has not opened the app yet.
             </li>
-            <li>
-              <strong>How many scans you used today.</strong> The scanner has a daily limit for each person.
-            </li>
           </ul>
           <p>We use this only to run the event: to put you in a team, give you the right parts, answer your doubts, record attendance and assess the work. There is no advertising and no tracking of you across other sites.</p>
-        </LegalSection>
-
-        <LegalSection title="Photos you scan">
-          <p>
-            When you use the part scanner or the wiring photo check, your phone sends the photo to AURIX, and AURIX sends it on to Google&apos;s Gemini service, which says what part it sees. <strong>AURIX does not save the photo.</strong>
-          </p>
-          <p>
-            Under the terms that apply to how AURIX uses Gemini, Google may use what is sent to improve its products, and people at Google may read it. So keep faces, ID cards, screens and other personal things out of the frame. Photograph the part on a plain surface.
-          </p>
         </LegalSection>
 
         <LegalSection title="Who can see it">
@@ -63,7 +51,10 @@ export default function PrivacyPage() {
               <strong>Vercel.</strong> It hosts the website and the app&apos;s server, also in Mumbai. Like any web host, it logs technical details of each request, such as the time and the IP address, for security and fixing faults.
             </li>
             <li>
-              <strong>Google (Gemini).</strong> Receives scanner photos, as described above.
+              <strong>Google Gemini (AI help).</strong> Text you type into optional AI help tools is processed by Google&apos;s Gemini service to produce replies. Depending on the plan used, Google may use submitted text to improve its products, so keep names, phone numbers, emails, registration numbers, Wi-Fi passwords, and keys out of prompts.
+            </li>
+            <li>
+              <strong>Browser speech service (voice input).</strong> If you tap a microphone button on the website, your browser&apos;s speech service transcribes what you say into the text box and may send audio to that service to do so. Nothing is sent automatically until you review and submit it.
             </li>
           </ul>
           <p>These services may process data in other countries as part of how they run. We do not sell your data.</p>
@@ -72,7 +63,6 @@ export default function PrivacyPage() {
         <LegalSection title="Cookies and storage on your device">
           <ul>
             <li>One sign-in cookie that keeps you signed in for up to 5 days. It is needed for the app to work.</li>
-            <li>Your choices on this device: the light or dark theme, and how the scanner behaves.</li>
             <li>If you tap &ldquo;Save for offline&rdquo;, the part guides are copied to your device so they open without a connection.</li>
           </ul>
           <p>There are no advertising or analytics cookies.</p>
@@ -86,7 +76,7 @@ export default function PrivacyPage() {
           <ul>
             <li>
               <strong>Delete your account.</strong> Open{" "}
-              <Link href="/w/iot/account">Your account</Link> in the app and choose Delete my account. Your profile, place in the team, attendance, viva mark and scan counts are removed, and your sign-in record is removed from Firebase. What you wrote in shared team items stays with the team under the name &ldquo;Former member&rdquo;. Lines that organisers wrote about you in their own log may keep your name until you ask the club to remove them.
+              <Link href="/w/iot/account">Your account</Link> in the app and choose Delete my account. Your profile, place in the team, attendance and viva mark are removed, and your sign-in record is removed from Firebase. What you wrote in shared team items stays with the team under the name &ldquo;Former member&rdquo;. Lines that organisers wrote about you in their own log may keep your name until you ask the club to remove them.
             </li>
             <li>
               <strong>See, correct or remove anything else.</strong> Write to <ContactLink />. We reply as soon as we can, and within {REPLY_WITHIN}.

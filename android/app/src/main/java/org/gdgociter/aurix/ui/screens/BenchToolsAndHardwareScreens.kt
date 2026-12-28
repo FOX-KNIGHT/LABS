@@ -1,16 +1,5 @@
 package org.gdgociter.aurix.ui.screens
 
-import android.Manifest
-import android.content.pm.PackageManager
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.camera.core.Camera
-import androidx.camera.core.CameraSelector
-import androidx.camera.core.ImageCapture
-import androidx.camera.core.ImageCaptureException
-import androidx.camera.core.Preview
-import androidx.camera.lifecycle.ProcessCameraProvider
-import androidx.camera.view.PreviewView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -40,7 +29,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,16 +38,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.content.ContextCompat
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import kotlinx.coroutines.launch
 import org.gdgociter.aurix.data.AurixRepository
 import org.gdgociter.aurix.domain.ResistorEngine
 import org.gdgociter.aurix.domain.SerialAnalyzer
-import org.gdgociter.aurix.hardware.GeminiScanResult
-import org.gdgociter.aurix.hardware.GeminiVisionClient
-import org.gdgociter.aurix.hardware.PartScannerMatcher
 import org.gdgociter.aurix.hardware.UsbSerialBridge
 import org.gdgociter.aurix.ui.theme.AurixBadge
 import org.gdgociter.aurix.ui.theme.AurixCard
@@ -67,7 +48,6 @@ import org.gdgociter.aurix.ui.theme.BadgeTone
 import org.gdgociter.aurix.ui.theme.LocalAurixColors
 import org.gdgociter.aurix.ui.theme.SectionHeading
 import org.gdgociter.aurix.ui.theme.shareTextFile
-import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -298,128 +278,6 @@ fun UsbSerialMonitorScreen(bridge: UsbSerialBridge) {
                 OutlinedButton(onClick = { bridge.clearLog() }) { Text("Clear") }
                 OutlinedButton(onClick = { shareTextFile(ctx, "aurix-serial-log.txt", bridge.exportLogText(), "text/plain") }) {
                     Text("Export Log")
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun CameraScannerScreen(
-    repo: AurixRepository,
-    onOpenPart: (String) -> Unit,
-) {
-    val c = LocalAurixColors.current
-    val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
-    val geminiKey by repo.geminiKey.collectAsState()
-    val scope = rememberCoroutineScope()
-
-    var hasPerm by remember {
-        mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
-    }
-    val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { hasPerm = it }
-    var useFront by remember { mutableStateOf(false) }
-    var torchOn by remember { mutableStateOf(false) }
-    var imageCapture by remember { mutableStateOf<ImageCapture?>(null) }
-    var cameraRef by remember { mutableStateOf<Camera?>(null) }
-    var query by remember { mutableStateOf("") }
-    var aiResult by remember { mutableStateOf<GeminiScanResult?>(null) }
-    var aiError by remember { mutableStateOf<String?>(null) }
-    var busy by remember { mutableStateOf(false) }
-
-    fun scanBytes(bytes: ByteArray) {
-        scope.launch {
-            busy = true; aiError = null; aiResult = null
-            GeminiVisionClient.identifyPart(bytes, geminiKey, repo.content.parts)
-                .onSuccess { aiResult = it }
-                .onFailure { aiError = it.localizedMessage }
-            busy = false
-        }
-    }
-
-    val galleryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        if (uri != null) {
-            val bytes = runCatching { context.contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull()
-            if (bytes != null) scanBytes(bytes)
-        }
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        SectionHeading("Camera & AI Part Scanner")
-        AurixCard {
-            if (!hasPerm) {
-                Button(onClick = { permLauncher.launch(Manifest.permission.CAMERA) }) { Text("Grant Camera Permission") }
-            } else {
-                Box(modifier = Modifier.fillMaxWidth().height(230.dp).clip(RoundedCornerShape(12.dp))) {
-                    AndroidView(
-                        factory = { ctx ->
-                            PreviewView(ctx).apply {
-                                val providerFuture = ProcessCameraProvider.getInstance(ctx)
-                                providerFuture.addListener({
-                                    val provider = providerFuture.get()
-                                    val preview = Preview.Builder().build().also { it.surfaceProvider = surfaceProvider }
-                                    val cap = ImageCapture.Builder().build()
-                                    imageCapture = cap
-                                    provider.unbindAll()
-                                    val sel = if (useFront) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA
-                                    cameraRef = provider.bindToLifecycle(lifecycleOwner, sel, preview, cap)
-                                }, ContextCompat.getMainExecutor(ctx))
-                            }
-                        },
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(
-                        enabled = !busy && imageCapture != null,
-                        onClick = {
-                            val cap = imageCapture ?: return@Button
-                            val tmp = File(context.cacheDir, "scan-capture.jpg")
-                            val out = ImageCapture.OutputFileOptions.Builder(tmp).build()
-                            cap.takePicture(
-                                out,
-                                ContextCompat.getMainExecutor(context),
-                                object : ImageCapture.OnImageSavedCallback {
-                                    override fun onImageSaved(outputFileResults: ImageCapture.OutputFileResults) {
-                                        scanBytes(tmp.readBytes())
-                                    }
-                                    override fun onError(exception: ImageCaptureException) {
-                                        aiError = exception.localizedMessage
-                                    }
-                                },
-                            )
-                        },
-                    ) { Text(if (busy) "Analyzing..." else "Capture & Scan") }
-                    OutlinedButton(onClick = { torchOn = !torchOn; cameraRef?.cameraControl?.enableTorch(torchOn) }) {
-                        Text(if (torchOn) "Torch On" else "Torch")
-                    }
-                    OutlinedButton(onClick = { galleryLauncher.launch("image/*") }) { Text("Gallery") }
-                }
-            }
-            aiResult?.let { r ->
-                Spacer(Modifier.height(8.dp))
-                Text(r.partId?.let { repo.content.partNames[it] } ?: "Uncertain", fontWeight = FontWeight.Bold, color = c.greenText)
-                Text(r.reason, fontSize = 12.sp, color = c.soft)
-                r.partId?.let { pid -> Button(onClick = { onOpenPart(pid) }) { Text("Open ${repo.content.partShort[pid] ?: pid}") } }
-            }
-            aiError?.let { Text(it, fontSize = 12.sp, color = c.yellowText) }
-        }
-
-        AurixCard {
-            Text("Offline Silkscreen & Marking Matcher", fontWeight = FontWeight.Bold, color = c.fg)
-            OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text("Type e.g. HC-SR04, RC522, 0x3C, MQ2") }, modifier = Modifier.fillMaxWidth())
-            PartScannerMatcher.matchByQuery(query, repo.content).forEach { m ->
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().clickable { onOpenPart(m.part.id) }.padding(vertical = 4.dp)) {
-                    Text(m.part.name, modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold, color = c.fg)
-                    AurixBadge("${m.confidencePct}%", BadgeTone.BLUE)
                 }
             }
         }

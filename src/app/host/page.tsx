@@ -1,11 +1,20 @@
 import Link from "@/components/link";
 import { Activity, ArrowRight, ClipboardList, FileDown, Inbox, Megaphone, Package, ShieldCheck, SlidersHorizontal, Trophy, UserCheck, Users, type LucideIcon } from "lucide-react";
 import { requireHost } from "@/lib/auth/session";
+import { readAiStatus } from "@/lib/domain/ai-usage";
+import { computeBriefingFacts } from "@/lib/domain/briefing";
+import { eventDay } from "@/lib/domain/day";
+import { aiCacheKeys, readAiCache } from "@/lib/ai/cache";
+import { DailyBriefingPanel } from "@/components/host/daily-briefing-panel";
+import type { DailyBriefingCache } from "@/app/api/ai/daily-briefing/route";
+import { aiProvider } from "@/lib/env";
 import { can } from "@/lib/permissions";
 import { db } from "@/lib/store";
 import { hostOverview } from "@/lib/domain/overview";
 import { HOST_LEVEL_HELP, HOST_LEVEL_LABEL, type Capability, type PickMode } from "@/lib/types";
 import { fmtDate } from "@/content/schedule";
+import { QuickForm } from "@/components/forms";
+import { setAiOnAction } from "@/actions/host-ops";
 import { Badge, Notice, PageTitle, Panel, SectionTitle, Stat, TONE, cn, type Tone } from "@/components/ui";
 
 export const metadata = { title: "Overview" };
@@ -26,7 +35,7 @@ const DOORS: Door[] = [
   { href: "/host/desk", label: "Parts desk", text: "Issue parts to a team and take them back. See who holds what.", icon: Package, tone: "green", caps: ["issue.manage", "stock.view"] },
   { href: "/host/attendance", label: "Attendance", text: "Mark who is present at each session. Students see it in their app.", icon: UserCheck, tone: "green", caps: ["attendance.mark"] },
   { href: "/host/teams", label: "Teams", text: "Rosters, team members, roles and change requests.", icon: Users, tone: "blue", caps: ["teams.view"] },
-  { href: "/host/tracks", label: "Tracks and event", text: "Track picking, event dates, milestone windows and the scanner.", icon: SlidersHorizontal, tone: "yellow", caps: ["tracks.manage"] },
+  { href: "/host/tracks", label: "Tracks and event", text: "Track picking, event dates, milestone windows and switches.", icon: SlidersHorizontal, tone: "yellow", caps: ["tracks.manage"] },
   { href: "/host/doubts", label: "Doubts", text: "Answer the questions teams ask while they build.", icon: Inbox, tone: "red", caps: ["doubts.manage"] },
   { href: "/host/submissions", label: "Submissions", text: "Review the links each team hands in for each milestone.", icon: ClipboardList, tone: "purple", caps: ["submissions.review"] },
   { href: "/host/announcements", label: "Announcements", text: "Post news to everyone or to one track.", icon: Megaphone, tone: "yellow", caps: ["announcements.manage"] },
@@ -46,7 +55,24 @@ function weekText(week: number | null): string {
 export default async function HostHome() {
   const { host } = await requireHost();
   const level = host.level;
-  const o = await hostOverview(await db());
+  const store = await db();
+  const [o, aiStatus, briefingFacts, briefingCache] = await Promise.all([
+    hostOverview(store),
+    readAiStatus(store),
+    computeBriefingFacts(store, level),
+    readAiCache<DailyBriefingCache>(store, aiCacheKeys.briefing(eventDay())),
+  ]);
+  const envProvider = (() => {
+    try {
+      return aiProvider();
+    } catch {
+      return "off";
+    }
+  })();
+  const aiAvailable = envProvider !== "off" && aiStatus.aiOn;
+  const cachedBriefing = briefingCache?.data?.byLevel?.[level] ?? null;
+  const regeneratesLeft = Math.max(0, 3 - (briefingCache?.data?.regeneratesUsed ?? 0));
+  const isLead = can(level, "hosts.manage");
   const first = host.name.split(" ")[0] || host.name;
 
   const todo: { n: number; label: string; href: string; tone: Tone }[] = [];
@@ -98,6 +124,36 @@ export default async function HostHome() {
             <Stat label="Kits not started" value={o.kitsNotStarted} />
           </div>
         ) : null}
+        <Panel className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="font-sans text-sm font-bold text-fg">Live AI help</p>
+              <Badge tone={envProvider === "off" || !aiStatus.aiOn ? "neutral" : "green"}>
+                {envProvider === "off" ? "Switched off by server" : aiStatus.aiOn ? `On (${envProvider})` : "Off"}
+              </Badge>
+            </div>
+            <p className="mt-0.5 text-xs tabular-nums text-muted">
+              Used today: {aiStatus.siteTotal} of {aiStatus.siteCap} calls across the event.
+            </p>
+          </div>
+          {isLead ? (
+            <QuickForm
+              action={setAiOnAction}
+              fields={{ aiOn: aiStatus.aiOn ? "" : "on" }}
+              variant={aiStatus.aiOn ? "soft" : "primary"}
+            >
+              {aiStatus.aiOn ? "Switch AI off" : "Switch AI on"}
+            </QuickForm>
+          ) : null}
+        </Panel>
+        <DailyBriefingPanel
+          facts={briefingFacts}
+          initialLines={cachedBriefing?.lines ?? null}
+          initialGeneratedAt={cachedBriefing?.generatedAt ?? null}
+          initialRegeneratesLeft={regeneratesLeft}
+          isLead={isLead}
+          aiAvailable={aiAvailable}
+        />
       </section>
 
       <SectionTitle title="Needs you now" />

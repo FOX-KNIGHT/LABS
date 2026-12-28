@@ -1,0 +1,50 @@
+[
+  {
+    "name": "all signals present prioritizes open-doubt, milestone, missed-session (cap 3)",
+    "input": {
+      "nextStep": { "week": 2, "title": "Wire HC-SR04", "href": "/w/iot/path" },
+      "nextMilestone": { "code": "M2", "title": "Sensor works", "due": "2026-12-22", "submitted": false },
+      "openDoubts": 2,
+      "missedSessions": 1,
+      "pendingQuizPart": { "id": "esp32", "name": "ESP32" },
+      "todayIso": "2026-12-20"
+    },
+    "expectedReasons": ["open-doubt", "next-milestone", "missed-session"]
+  },
+  {
+    "name": "submitted milestone skipped, shows next-path-step and quiz-pending",
+    "input": {
+      "nextStep": { "week": 1, "title": "Blink LED", "href": "/w/iot/path" },
+      "nextMilestone": { "code": "M1", "title": "Kit check", "due": "2026-12-18", "submitted": true },
+      "openDoubts": 0,
+      "missedSessions": 0,
+      "pendingQuizPart": { "id": "oled", "name": "OLED" },
+      "todayIso": "2026-12-20"
+    },
+    "expectedReasons": ["next-path-step", "quiz-pending"]
+  },
+  {
+    "name": "overdue milestone and no doubts returns milestone, path step, quiz",
+    "input": {
+      "nextStep": { "week": 3, "title": "Mount box", "href": "/w/iot/path" },
+      "nextMilestone": { "code": "M3", "title": "Mid-review", "due": "2026-12-15", "submitted": false },
+      "openDoubts": 0,
+      "missedSessions": 0,
+      "pendingQuizPart": { "id": "relay", "name": "Relay" },
+      "todayIso": "2026-12-20"
+    },
+    "expectedReasons": ["next-milestone", "next-path-step", "quiz-pending"]
+  },
+  {
+    "name": "everything complete returns empty list",
+    "input": {
+      "nextStep": null,
+      "nextMilestone": null,
+      "openDoubts": 0,
+      "missedSessions": 0,
+      "pendingQuizPart": null,
+      "todayIso": "2026-12-20"
+    },
+    "expectedReasons": []
+  }
+]

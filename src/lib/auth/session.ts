@@ -106,13 +106,7 @@ export async function postSignInPath(email: string): Promise<string> {
   return "/join";
 }
 
-/**
- * Who is making this request. Hosts are recognised first, then members. Resolved from the database on every request.
- * Throws QuotaError when the database's daily allowance is used up: pages go through getIdentity (below), which shows the resting page.
- */
-export const loadIdentity = cache(async (): Promise<Identity> => {
-  const session = await readSession();
-  if (!session) return { kind: "anon" };
+async function resolveIdentityFromSession(session: Session): Promise<Identity> {
   const s = await db();
   const email = session.email;
 
@@ -142,6 +136,41 @@ export const loadIdentity = cache(async (): Promise<Identity> => {
     return { kind: "member", session, member: m, team };
   }
   return { kind: "unregistered", session };
+}
+
+/**
+ * Verifies an optional `Authorization: Bearer <Firebase ID token>` header for native apps.
+ * Strictly requires a verified email. Returns null when absent, invalid, or running in demo mode.
+ */
+export async function loadBearerIdentity(req: Request): Promise<Identity | null> {
+  if (isDemo) return null;
+  const authHeader = req.headers.get("authorization") ?? "";
+  const match = authHeader.match(/^Bearer\s+(.+)$/i);
+  if (!match) return null;
+  const token = match[1].trim();
+  if (!token) return null;
+  try {
+    const { adminAuth } = await import("./admin");
+    const decoded = await (await adminAuth()).verifyIdToken(token, false);
+    if (!decoded.email || decoded.email_verified !== true) return null;
+    return resolveIdentityFromSession({
+      email: normEmail(decoded.email),
+      name: (decoded.name as string | undefined) || decoded.email.split("@")[0],
+      picture: decoded.picture,
+    });
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Who is making this request. Hosts are matched first, then members. Resolved from the database on every request.
+ * Throws QuotaError when the database's daily allowance is used up: pages go through getIdentity (below), which shows the resting page.
+ */
+export const loadIdentity = cache(async (): Promise<Identity> => {
+  const session = await readSession();
+  if (!session) return { kind: "anon" };
+  return resolveIdentityFromSession(session);
 });
 
 /** For pages and layouts: the same, but when the daily allowance is used up the person is sent to the calm "resting" page. */

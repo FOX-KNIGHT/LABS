@@ -4,7 +4,7 @@ import { z } from "zod";
 import { actionHost, actorOf } from "@/lib/auth/session";
 import { MILESTONE_IDS } from "@/content/schedule";
 import { HOST_LEVELS, type PickMode } from "@/lib/types";
-import { fail, Rejected, type FormState } from "@/lib/result";
+import { fail, type FormState } from "@/lib/result";
 import { db } from "@/lib/store";
 import { addMemberToTeam, autoAssign, createTeam, decideSwap, deleteMember, deleteTeam, importRoster, removeMemberFromTeam, renameTeam, setRole, setSection } from "@/lib/domain/teams";
 import { parseRosterCsv } from "@/lib/domain/roster-csv";
@@ -13,8 +13,8 @@ import { issueFullKit, moveParts, returnAll, type Move } from "@/lib/domain/kits
 import { addHost, createHostCode, revokeHostCode, setHostActive, setHostLevel } from "@/lib/domain/hosts";
 import { updateHostProfile } from "@/lib/domain/account";
 import { updateSettings } from "@/lib/domain/settings";
+import { setAiOn } from "@/lib/domain/ai-usage";
 import { makeEventCode, setJoinMode } from "@/lib/domain/join";
-import { testConnection } from "@/lib/ai/recognize";
 import { flag, int, run, str } from "./util";
 
 // ───────────── parts desk (issue and return) ─────────────
@@ -173,8 +173,6 @@ export async function saveSettingsAction(_prev: FormState, fd: FormData): Promis
   const seats = int(fd, "seatsPerTrack");
   const size = int(fd, "maxTeamSize");
   if (seats == null || size == null) return fail("Teams per track and team size must be whole numbers.");
-  const scans = int(fd, "scanLimit");
-  if (scans != null && (scans < 0 || scans > 50)) return fail("Scans per person per day must be between 0 and 50. Use 0 for no limit.");
   const date = (key: string): string | null => str(fd, key, 10) || null;
   const milestones = Object.fromEntries(MILESTONE_IDS.map((m) => [m, { open: flag(fd, `open:${m}`), due: date(`due:${m}`) }])) as Parameters<typeof updateSettings>[2]["milestones"];
   return run(async () => {
@@ -186,11 +184,8 @@ export async function saveSettingsAction(_prev: FormState, fd: FormData): Promis
       maxTeamSize: size,
       selfFormation: flag(fd, "selfFormation"),
       swapRequests: flag(fd, "swapRequests"),
-      scannerOn: flag(fd, "scannerOn"),
-      scannerLaptop: flag(fd, "scannerLaptop"),
       showLeaderboard: flag(fd, "showLeaderboard"),
       liveRefresh: flag(fd, "liveRefresh"),
-      scanLimit: scans ?? undefined,
       milestones,
     });
   });
@@ -207,16 +202,6 @@ export async function makeEventCodeAction(_prev: FormState, _fd: FormData): Prom
   return run(async () => {
     const id = await actionHost("tracks.manage");
     return makeEventCode(await db(), actorOf(id));
-  });
-}
-
-/** Lets a lead check that the AI key works, without scanning a part. */
-export async function testAiAction(_prev: FormState, _fd: FormData): Promise<FormState> {
-  return run(async () => {
-    await actionHost("tracks.manage");
-    const r = await testConnection();
-    if (!r.ok) throw new Rejected(r.error);
-    return { ok: true as const, message: r.provider === "mock" ? "Demo scanner is active. No AI key is needed in demo mode." : `The scanner works. Provider: ${r.provider}${r.model ? `, model ${r.model}` : ""}.` };
   });
 }
 
@@ -262,5 +247,12 @@ export async function updateMyHostProfileAction(_prev: FormState, fd: FormData):
   return run(async () => {
     const id = await actionHost();
     return updateHostProfile(await db(), id.host, { name: str(fd, "name", 60) });
+  });
+}
+
+export async function setAiOnAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  return run(async () => {
+    const id = await actionHost("hosts.manage");
+    return setAiOn(await db(), actorOf(id), flag(fd, "aiOn"));
   });
 }

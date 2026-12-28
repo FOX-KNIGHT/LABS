@@ -29,9 +29,6 @@ private struct PersistedBlob: Codable {
 @MainActor
 public final class AurixStore {
     public let content: AurixContentBundle
-    public var darkTheme: Bool {
-        didSet { UserDefaults.standard.set(darkTheme, forKey: "aurix-dark-theme") }
-    }
     public var sessionEmail: String? {
         didSet { UserDefaults.standard.set(sessionEmail ?? "", forKey: "aurix-session-email") }
     }
@@ -40,9 +37,6 @@ public final class AurixStore {
     public var sihBought: [String: Bool]
     public var sihScores: [String: Int]
     public var sihProblemTitle: String
-    public var geminiApiKey: String {
-        didSet { UserDefaults.standard.set(geminiApiKey, forKey: "aurix-gemini-key") }
-    }
 
     public var hasFirebaseConfig: Bool {
         Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil
@@ -53,18 +47,15 @@ public final class AurixStore {
     public init() {
         let loaded = (try? AurixContentBundle.loadFromBundle()) ?? AurixContentBundle.emptyFallback()
         self.content = loaded
-        if UserDefaults.standard.object(forKey: "aurix-dark-theme") != nil {
-            self.darkTheme = UserDefaults.standard.bool(forKey: "aurix-dark-theme")
-        } else {
-            self.darkTheme = true
-        }
+        UserDefaults.standard.removeObject(forKey: "aurix-dark-theme")
         let savedEmail = UserDefaults.standard.string(forKey: "aurix-session-email")
         if let savedEmail {
             self.sessionEmail = savedEmail.isEmpty ? nil : savedEmail
         } else {
             self.sessionEmail = "aarav@demo.aurix.test"
         }
-        self.geminiApiKey = UserDefaults.standard.string(forKey: "aurix-gemini-key") ?? ""
+        // One-time cleanup: drop any legacy client-side AI key left by older builds.
+        UserDefaults.standard.removeObject(forKey: "aurix-gemini-key")
 
         let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? FileManager.default.temporaryDirectory
@@ -103,7 +94,6 @@ public final class AurixStore {
         return .unregistered(email: raw, name: p?.name ?? raw.components(separatedBy: "@").first ?? "Student")
     }
 
-    public func toggleTheme() { darkTheme.toggle() }
     public func signInAs(_ email: String) { sessionEmail = email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
     public func signOut() { sessionEmail = nil }
 
@@ -374,7 +364,6 @@ public final class AurixStore {
             CommandSearchItem(id: "nav:bench", group: "3D Studio & Tools", title: "3D Multi-Part System Bench", subtitle: "Wire parts & check GPIO usability in 3D", destination: "bench"),
             CommandSearchItem(id: "nav:resistor", group: "3D Studio & Tools", title: "Resistor & 5V->3.3V Divider Lab", subtitle: "4/5-band decoder and divider safety math", destination: "resistor"),
             CommandSearchItem(id: "nav:serial", group: "3D Studio & Tools", title: "BLE & Wi-Fi Serial Monitor", subtitle: "Live ESP32 BLE NUS / TCP telemetry & loopback", destination: "serial"),
-            CommandSearchItem(id: "nav:scanner", group: "3D Studio & Tools", title: "Camera Part Scanner", subtitle: "Identify modules with camera or offline matcher", destination: "scanner"),
             CommandSearchItem(id: "nav:sih27", group: "SIH'27", title: "SIH 2027 Hardware Design Plan", subtitle: "156 problems, 4 tiers, 8 ideas, battery & demo tools", destination: "sih27"),
             CommandSearchItem(id: "nav:path", group: "Navigation", title: "Build Path (Weeks 1-4)", subtitle: "Track step-by-step hardware milestones", destination: "path"),
             CommandSearchItem(id: "nav:team", group: "Navigation", title: "Team & Track Roster", subtitle: "Roles, join code, and track kit list", destination: "team"),
@@ -383,7 +372,7 @@ public final class AurixStore {
             CommandSearchItem(id: "nav:progress", group: "Navigation", title: "Progress, Badges & Leaderboard", subtitle: "Attendance ring, earned badges & team rankings", destination: "progress"),
             CommandSearchItem(id: "nav:gpio", group: "3D Studio & Tools", title: "ESP32 30-Pin Reference Matrix", subtitle: "Check ADC1 vs ADC2, Flash, Boot & I2C safety pins", destination: "gpio"),
             CommandSearchItem(id: "nav:about", group: "Profile", title: "Programme Guide & Assessment", subtitle: "Rubric /100 breakdown, roles & workshop schedule", destination: "about"),
-            CommandSearchItem(id: "nav:account", group: "Profile", title: "Profile, Privacy & Settings", subtitle: "Edit profile, Gemini key, privacy/terms & delete account", destination: "account"),
+            CommandSearchItem(id: "nav:account", group: "Profile", title: "Profile, Privacy & Settings", subtitle: "Edit profile, privacy/terms & delete account", destination: "account"),
         ]
         if isHost {
             items.append(CommandSearchItem(id: "host:home", group: "Host Console", title: "Organiser Console", subtitle: "Parts desk, attendance, submissions & scoring", destination: "host"))

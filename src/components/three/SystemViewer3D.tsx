@@ -102,19 +102,7 @@ function BlobShadow({ pos, r }: { pos: V3; r: number }) {
   );
 }
 
-function useLightTheme(): boolean {
-  const [light, setLight] = useState(false);
-  useEffect(() => {
-    const check = () => setLight(document.documentElement.dataset.theme === "light");
-    check();
-    const mo = new MutationObserver(check);
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    return () => mo.disconnect();
-  }, []);
-  return light;
-}
-
-function StudioLights({ center, radius, floor, lightTheme }: { center: V3; radius: number; floor: number; lightTheme: boolean }) {
+function StudioLights({ center, radius, floor }: { center: V3; radius: number; floor: number }) {
   const light = useRef<THREE.DirectionalLight>(null);
   useLayoutEffect(() => {
     const l = light.current;
@@ -136,26 +124,26 @@ function StudioLights({ center, radius, floor, lightTheme }: { center: V3; radiu
   return (
     <>
       <Environment resolution={256}>
-        <color attach="background" args={[lightTheme ? "#d4dff0" : "#1c2338"]} />
-        <Lightformer form="rect" intensity={lightTheme ? 2.5 : 2.2} color="#ffffff" position={[0, 8, 2]} rotation-x={Math.PI / 2} scale={[18, 12, 1]} />
+        <color attach="background" args={["#d4dff0"]} />
+        <Lightformer form="rect" intensity={2.5} color="#ffffff" position={[0, 8, 2]} rotation-x={Math.PI / 2} scale={[18, 12, 1]} />
         <Lightformer form="rect" intensity={1.5} color="#cfe0ff" position={[-10, 4, 2]} rotation-y={Math.PI / 2} scale={[12, 5, 1]} />
         <Lightformer form="rect" intensity={1.3} color="#ffe8d0" position={[10, 4, -3]} rotation-y={-Math.PI / 2} scale={[12, 4, 1]} />
         <Lightformer form="rect" intensity={0.9} color="#ffffff" position={[0, 3, 12]} scale={[14, 3.5, 1]} />
         <Lightformer form="ring" intensity={1.0} color="#9fc0ff" position={[0, 1.5, -12]} scale={8} />
-        <Lightformer form="rect" intensity={lightTheme ? 1.5 : 1.15} color="#dfe6f5" position={[0, -3, 0]} rotation-x={-Math.PI / 2} scale={[42, 42, 1]} />
+        <Lightformer form="rect" intensity={1.5} color="#dfe6f5" position={[0, -3, 0]} rotation-x={-Math.PI / 2} scale={[42, 42, 1]} />
       </Environment>
-      <ambientLight intensity={lightTheme ? 0.36 : 0.22} />
+      <ambientLight intensity={0.36} />
       <directionalLight ref={light} castShadow intensity={1.45} color="#fff5ea" shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.03} shadow-radius={5} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[center[0], 0.004, center[2]]} receiveShadow renderOrder={-2}>
         <planeGeometry args={[floor, floor]} />
-        <shadowMaterial transparent opacity={lightTheme ? 0.26 : 0.42} />
+        <shadowMaterial transparent opacity={0.26} />
       </mesh>
     </>
   );
 }
 
-function GridFloor({ size, center, lightTheme }: { size: number; center: V3; lightTheme: boolean }) {
-  const map = useMemo(() => gridFloor(size, lightTheme), [size, lightTheme]);
+function GridFloor({ size, center }: { size: number; center: V3 }) {
+  const map = useMemo(() => gridFloor(size), [size]);
   return (
     <mesh position={[center[0], -0.04, center[2]]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={-3}>
       <planeGeometry args={[size, size]} />
@@ -676,7 +664,6 @@ export default function SystemViewer3D({
   className,
 }: SystemViewer3DProps) {
   const reduced = useReducedMotion();
-  const lightTheme = useLightTheme();
   const [supported, setSupported] = useState<boolean | null>(null);
   const [coarse, setCoarse] = useState(false);
   const [labelsOn, setLabelsOn] = useState(true);
@@ -877,8 +864,8 @@ export default function SystemViewer3D({
             camera={{ fov: FOV, near: 0.1, far: 450, position: [0, 14, 20] }}
             style={{ position: "absolute", inset: 0 }}
           >
-            <StudioLights center={plan.focusCenter} radius={plan.boundsRadius} floor={floorSize} lightTheme={lightTheme} />
-            {gridOn ? <GridFloor size={floorSize} center={plan.focusCenter} lightTheme={lightTheme} /> : null}
+            <StudioLights center={plan.focusCenter} radius={plan.boundsRadius} floor={floorSize} />
+            {gridOn ? <GridFloor size={floorSize} center={plan.focusCenter} /> : null}
 
             {plan.blobs.map((b, i) => (
               <BlobShadow key={i} pos={b.pos} r={b.r} />

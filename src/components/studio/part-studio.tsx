@@ -3,13 +3,17 @@
 // One piece of state, the wiring the student has chosen, is shared by the 3D view, the wiring check, the diagram and the starter code.
 
 import Link from "@/components/link";
-import { Box, Cable, CircleCheck, Code2, Layers, ShieldAlert, Sliders, type LucideIcon } from "lucide-react";
+import { Box, Cable, Code2, Layers, ShieldAlert, Sliders, type LucideIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Connections, PartId } from "@/content/part-types";
 import { getPart } from "@/content/parts";
+import { PART_HINTS } from "@/content/hints";
+import { PART_QUIZZES } from "@/content/quizzes";
+import { SIMPLE_GUIDES } from "@/content/simple-guides";
+import { getLocalizedGuide, TRANSLATION_NOTE } from "@/content/i18n";
+import { selectPowerChecklist, needsPowerChecklist } from "@/lib/domain/power-checklist";
 import { checkWiring, isCheckable } from "@/lib/wiring";
 import { mistakeDemos, pinName, type Fix, type MistakeDemo } from "@/lib/wiring/suggest";
-import { useScanAllowed } from "../device";
 import { hotspotsFor } from "../three/hotspots";
 import type { PickedPin } from "../three/PartViewer";
 import { PartViewerLazy } from "../three/PartViewerLazy";
@@ -19,18 +23,19 @@ import { CodePanel } from "./code-panel";
 import { PinList, rowId } from "./pin-list";
 import { ResistorTool } from "./resistor-tool";
 import { Simulator, hasSim } from "./sims";
+import { AskGuidePanel, PinQaPanel } from "./learning-help-ui";
+import { GuideLevelSwitch, GuideLocalePicker, HintLadderButton, PartQuizCard, PowerUpChecklist, useGuideLevel, useGuideLocale } from "./tier-a-panels";
 import { TAB_IDS, VIEW_IDS, type TabId, type ViewId } from "./tabs";
 import { WiringDiagram } from "./wiring-diagram";
 import { WiringLab, type LabPlan, type Loaded } from "./wiring-lab";
 
 export interface StudioProps {
   partId: PartId;
-  /** how sure the scanner was, when the person came here from a scan */
-  scan: number | null;
   /** wirings from the plan of the student's own track */
   plans: LabPlan[];
   yourTrackId: number | null;
-  review: "on" | "demo" | "off";
+  teamId?: string | null;
+  savedQuiz?: { score: number; total: number } | null;
   initialTab?: TabId;
   initialView?: ViewId;
 }
@@ -77,10 +82,15 @@ function Segmented<T extends string>({ label, items, value, onChange, idPrefix, 
   );
 }
 
-export function PartStudio({ partId, scan: scanned, plans, yourTrackId, review, initialTab = "guide", initialView = "pinout" }: StudioProps) {
+export function PartStudio({ partId, plans, yourTrackId, teamId = null, savedQuiz = null, initialTab = "guide", initialView = "pinout" }: StudioProps) {
   const part = getPart(partId);
-  // a scan only happens on a phone or tablet, so a shared link with ?scan= on a laptop shows no scan result
-  const scan = useScanAllowed() ? scanned : null;
+  const simple = SIMPLE_GUIDES[partId];
+  const hints = PART_HINTS[partId];
+  const quiz = PART_QUIZZES[partId];
+  const powerChecklist = useMemo(() => (needsPowerChecklist([partId]) ? selectPowerChecklist([partId]) : []), [partId]);
+  const [guideLevel, setGuideLevel] = useGuideLevel();
+  const [guideLocale, setGuideLocale] = useGuideLocale();
+  const localized = useMemo(() => getLocalizedGuide(guideLocale, partId), [guideLocale, partId]);
   const hasPins = part.pins.length > 0;
   const canWire = isCheckable(partId) && part.wiring.length > 0;
   const hasCode = part.code.length > 0;
@@ -200,18 +210,6 @@ export function PartStudio({ partId, scan: scanned, plans, yourTrackId, review, 
       <Segmented label="Sections of this guide" idPrefix="studio-tab" className="w-full lg:w-fit" items={tabs.map((t) => ({ id: t, label: TAB_LABEL[t], icon: TAB_ICON[t] }))} value={tab} onChange={setTab} />
       <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-7">
       <div ref={stage} className={cn("min-w-0 scroll-mt-20", onWiring ? "sticky top-[calc(4rem+env(safe-area-inset-top))] z-10 -mx-4 bg-bg/95 px-4 pb-2 pt-2 backdrop-blur sm:-mx-6 sm:px-6 lg:top-24 lg:mx-0 lg:self-start lg:bg-transparent lg:p-0 lg:backdrop-blur-none" : "lg:sticky lg:top-24 lg:self-start")}>
-        {scan ? (
-          <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-green/40 bg-green/10 px-3 py-2 text-sm">
-            <CircleCheck aria-hidden className="h-4 w-4 shrink-0 text-green-t" />
-            <span>
-              <span className="font-bold text-green-t">Scanned as {part.short}.</span> <span className="text-soft">The scanner is {scan}% sure.</span>
-            </span>
-            <Link href="/w/iot/workzone" className="ml-auto font-bold text-blue-t hover:underline">
-              Not right? Scan again
-            </Link>
-          </div>
-        ) : null}
-
         <PartViewerLazy
           partId={partId}
           wiring={viewerWiring}
@@ -223,7 +221,6 @@ export function PartStudio({ partId, scan: scanned, plans, yourTrackId, review, 
           onPinClick={onPick}
           pickBoard={onWiring}
           pinNames={pinNames}
-          reveal={!!scan}
           heightClass={onWiring ? "h-[300px] sm:h-[430px]" : "h-[360px] sm:h-[430px]"}
           className={cn("ticks plate", onWiring ? "lg:h-[470px]" : "lg:h-[560px]")}
         />
@@ -263,16 +260,26 @@ export function PartStudio({ partId, scan: scanned, plans, yourTrackId, review, 
         <div role="tabpanel" id="studio-tab-panel" aria-labelledby={`studio-tab-${tab}`} tabIndex={-1} className="outline-none">
           {tab === "guide" ? (
             <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-medium text-muted">
+                  {localized ? TRANSLATION_NOTE : guideLevel === "simple" ? "Plain-English view" : "Standard technical guide"}
+                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <GuideLocalePicker locale={guideLocale} onChange={setGuideLocale} />
+                  {!localized ? <GuideLevelSwitch level={guideLevel} onChange={setGuideLevel} /> : null}
+                </div>
+              </div>
               <Panel accent="blue">
                 <h2 className="font-sans text-lg font-bold">What it is</h2>
-                <div className="prose-aurix mt-2">
-                  <p>{part.what}</p>
+                <div className="prose-aurix mt-2" lang={guideLocale}>
+                  <p>{localized ? localized.what : guideLevel === "simple" ? simple.what : part.what}</p>
+                  {!localized && guideLevel === "simple" ? <p className="text-sm text-muted">{simple.comparison}</p> : null}
                 </div>
               </Panel>
               <Panel accent="green">
                 <h2 className="font-sans text-lg font-bold">Why we use it</h2>
-                <div className="prose-aurix mt-2">
-                  <p>{part.why}</p>
+                <div className="prose-aurix mt-2" lang={guideLocale}>
+                  <p>{localized ? localized.why : guideLevel === "simple" ? simple.why : part.why}</p>
                 </div>
               </Panel>
               {part.specs.length > 0 ? (
@@ -290,8 +297,8 @@ export function PartStudio({ partId, scan: scanned, plans, yourTrackId, review, 
               ) : null}
 
               <SectionTitle title="How to use it" />
-              <ol className="grid gap-3">
-                {part.how.map((step, i) => (
+              <ol className="grid gap-3" lang={guideLocale}>
+                {(localized ? localized.how : guideLevel === "simple" ? simple.how : part.how).map((step, i) => (
                   <li key={step} className="bento-bay flex gap-4 p-4">
                     <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue/15 text-sm font-bold text-blue-t">
                       {i + 1}
@@ -307,12 +314,18 @@ export function PartStudio({ partId, scan: scanned, plans, yourTrackId, review, 
                   <li key={t.title}>
                     <Panel accent={(["green", "yellow", "red"] as const)[i % 3]}>
                       <p className="text-sm font-bold text-muted">{["Easy", "Next", "Harder"][i] ?? `Step ${i + 1}`}</p>
-                      <h3 className="mt-1 font-sans text-lg font-bold leading-snug">{t.title}</h3>
+                      <h3 className="mt-1 font-sans text-lg font-bold leading-snug" lang={guideLocale}>
+                        {localized?.taskTitles[i] ?? t.title}
+                      </h3>
                       <p className="mt-2 text-sm leading-relaxed text-soft">{t.task}</p>
+                      {hints[i] ? <HintLadderButton ladder={hints[i]} /> : null}
                     </Panel>
                   </li>
                 ))}
               </ol>
+
+              <PartQuizCard partId={partId} questions={quiz} teamId={teamId} savedScore={savedQuiz} />
+              <AskGuidePanel partId={partId} partShort={part.short} />
             </div>
           ) : null}
 
@@ -366,7 +379,6 @@ export function PartStudio({ partId, scan: scanned, plans, yourTrackId, review, 
                     result={result}
                     loaded={loaded}
                     armed={armed}
-                    review={review}
                     onSet={(id, ref) => (setPin(id, ref), setArmed(null))}
                     onOptions={(id, on) => setOpts((o) => ({ ...o, [id]: on }))}
                     onLoad={load}
@@ -377,6 +389,7 @@ export function PartStudio({ partId, scan: scanned, plans, yourTrackId, review, 
                   />
                 ) : null}
               </div>
+              <PinQaPanel trackId={yourTrackId} />
             </div>
           ) : null}
 
@@ -386,23 +399,25 @@ export function PartStudio({ partId, scan: scanned, plans, yourTrackId, review, 
 
           {tab === "safety" ? (
             <div className="space-y-4">
+              {localized ? <Notice tone="yellow" title="Translation note">{TRANSLATION_NOTE}</Notice> : null}
+              {powerChecklist.length > 0 ? <PowerUpChecklist items={powerChecklist} /> : null}
               <Panel tone="red">
                 <h2 className="flex items-center gap-2 font-sans text-lg font-bold text-red-t">
                   <ShieldAlert aria-hidden className="h-5 w-5" />
                   Stay safe
                 </h2>
-                <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-soft">
-                  {part.safety.map((s) => (
+                <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-soft" lang={guideLocale}>
+                  {(localized ? localized.safety : part.safety).map((s) => (
                     <li key={s}>{s}</li>
                   ))}
                 </ul>
               </Panel>
               <Panel>
                 <h2 className="font-sans text-lg font-bold">Mistakes to avoid</h2>
-                <ul className="mt-3 divide-y divide-line">
-                  {part.mistakes.map((m) => (
+                <ul className="mt-3 divide-y divide-line" lang={guideLocale}>
+                  {part.mistakes.map((m, idx) => (
                     <li key={m.mistake} className="py-3 first:pt-0 last:pb-0">
-                      <p className="font-bold leading-snug">{m.mistake}</p>
+                      <p className="font-bold leading-snug">{localized?.mistakes[idx] ?? m.mistake}</p>
                       <p className="mt-1 text-sm leading-relaxed text-soft">
                         <span className="font-bold text-green-t">Fix: </span>
                         {m.fix}

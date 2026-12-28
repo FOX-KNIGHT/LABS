@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -266,8 +267,7 @@ fun MemberHomeScreen(
                     Triple("SIH'27 Plan", "sih27", Icons.Default.RocketLaunch),
                     Triple("Progress", "progress", Icons.Default.EmojiEvents),
                     Triple("Team & Track", "team", Icons.Default.Groups),
-                    Triple("Part Scanner", "scanner", Icons.Default.QrCodeScanner),
-                    Triple("Guide & Rubric", "about", Icons.Default.MenuBook),
+                    Triple("Guide & Rubric", "about", Icons.AutoMirrored.Filled.MenuBook),
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     quickLinks.chunked(2).forEach { pair ->
@@ -1597,7 +1597,6 @@ fun ProgressAndLeaderboardScreen(
 fun AccountAndAboutScreen(
     repo: AurixRepository,
     identity: ActiveIdentity,
-    darkTheme: Boolean,
     onNavigate: (String) -> Unit,
 ) {
     val c = LocalAurixColors.current
@@ -1621,9 +1620,6 @@ fun AccountAndAboutScreen(
     var regDraft by remember(email, initialReg) { mutableStateOf(initialReg) }
     var roleDraft by remember(email, initialRole) { mutableStateOf(initialRole) }
 
-    val savedGeminiKey by repo.geminiKey.collectAsState()
-    var geminiDraft by remember(savedGeminiKey) { mutableStateOf(savedGeminiKey) }
-    var showGeminiKey by remember { mutableStateOf(false) }
     var statusBanner by remember { mutableStateOf<String?>(null) }
 
     var showDeleteDialog by remember { mutableStateOf(false) }
@@ -1754,44 +1750,11 @@ fun AccountAndAboutScreen(
 
         item {
             AurixCard(modifier = Modifier.fillMaxWidth()) {
-                Text("App & AI Settings", style = MaterialTheme.typography.titleMedium, color = c.fg)
-                Spacer(Modifier.height(8.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Dark Obsidian Theme", style = MaterialTheme.typography.bodyMedium, color = c.fg)
-                        Text("Switch between precision light mode and studio dark mode", style = MaterialTheme.typography.labelMedium, color = c.muted)
-                    }
-                    Switch(checked = darkTheme, onCheckedChange = { if (it != darkTheme) repo.toggleTheme() })
-                }
-                Spacer(Modifier.height(10.dp))
-                OutlinedTextField(
-                    value = geminiDraft,
-                    onValueChange = { geminiDraft = it },
-                    label = { Text("Gemini Vision API Key (Optional)") },
-                    visualTransformation = if (showGeminiKey) VisualTransformation.None else PasswordVisualTransformation(),
-                    trailingIcon = {
-                        IconButton(onClick = { showGeminiKey = !showGeminiKey }) {
-                            Icon(if (showGeminiKey) Icons.Default.VisibilityOff else Icons.Default.Visibility, contentDescription = null)
-                        }
-                    },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Spacer(Modifier.height(8.dp))
-                Button(onClick = {
-                    repo.setGeminiKey(geminiDraft)
-                    statusBanner = "Gemini API key saved securely on device."
-                }) { Text("Save Gemini Key") }
-            }
-        }
-
-        item {
-            AurixCard(modifier = Modifier.fillMaxWidth()) {
                 Text("Guides & Programme", style = MaterialTheme.typography.titleMedium, color = c.fg)
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { onNavigate("about") }, modifier = Modifier.weight(1f)) {
-                        Icon(Icons.Default.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
                         Text("Programme Guide")
                     }
@@ -1812,7 +1775,7 @@ fun AccountAndAboutScreen(
                 Spacer(Modifier.height(8.dp))
                 val legalDocs = repo.content.legal.sections
                 if (legalDocs.isEmpty()) {
-                    Text("AURIX stores your local progress and only transmits photos when Gemini Vision scan is requested.", style = MaterialTheme.typography.bodyMedium, color = c.muted)
+                    Text("AURIX stores your local progress on this device.", style = MaterialTheme.typography.bodyMedium, color = c.muted)
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         legalDocs.forEach { sec ->

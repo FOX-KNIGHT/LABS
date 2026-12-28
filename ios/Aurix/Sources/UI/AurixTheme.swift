@@ -2,7 +2,6 @@ import SwiftUI
 import UIKit
 
 public struct AurixPalette: Sendable {
-    public let dark: Bool
     public let paper: Color
     public let paper2: Color
     public let paper3: Color
@@ -20,28 +19,7 @@ public struct AurixPalette: Sendable {
     public let greenText: Color
     public let purple: Color
 
-    public static let darkObsidian = AurixPalette(
-        dark: true,
-        paper: Color(red: 0.043, green: 0.055, blue: 0.078),
-        paper2: Color(red: 0.075, green: 0.094, blue: 0.137),
-        paper3: Color(red: 0.106, green: 0.133, blue: 0.192),
-        fg: Color(red: 0.949, green: 0.961, blue: 0.980),
-        soft: Color(red: 0.784, green: 0.820, blue: 0.878),
-        muted: Color(red: 0.549, green: 0.600, blue: 0.682),
-        line: Color(red: 0.149, green: 0.188, blue: 0.259),
-        accent: Color(red: 0.184, green: 0.435, blue: 0.910),
-        blueText: Color(red: 0.475, green: 0.682, blue: 1.0),
-        red: Color(red: 0.855, green: 0.243, blue: 0.220),
-        redText: Color(red: 0.973, green: 0.529, blue: 0.494),
-        yellow: Color(red: 0.898, green: 0.710, blue: 0.149),
-        yellowText: Color(red: 0.941, green: 0.796, blue: 0.341),
-        green: Color(red: 0.184, green: 0.659, blue: 0.400),
-        greenText: Color(red: 0.388, green: 0.851, blue: 0.596),
-        purple: Color(red: 0.569, green: 0.349, blue: 0.875)
-    )
-
     public static let lightPrecision = AurixPalette(
-        dark: false,
         paper: Color(red: 0.961, green: 0.969, blue: 0.980),
         paper2: Color(red: 0.925, green: 0.937, blue: 0.957),
         paper3: Color(red: 0.886, green: 0.906, blue: 0.937),
@@ -62,7 +40,7 @@ public struct AurixPalette: Sendable {
 }
 
 private struct AurixPaletteKey: EnvironmentKey {
-    static let defaultValue = AurixPalette.darkObsidian
+    static let defaultValue = AurixPalette.lightPrecision
 }
 
 public extension EnvironmentValues {

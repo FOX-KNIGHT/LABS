@@ -3,39 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0e14">
+<meta name="theme-color" content="#f5f7fa">
 <meta name="robots" content="noindex">
 <title>Offline · AURIX</title>
 <style>
-  :root { color-scheme: dark; }
+  :root { color-scheme: light; }
   * { box-sizing: border-box; }
   body {
     margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 24px;
-    background: #0b0e14; color: #f3f5fa;
-    background-image: radial-gradient(circle, #212838 1px, transparent 1px);
+    background: #f5f7fa; color: #0d131c;
+    background-image: radial-gradient(circle, #d4d9e1 1px, transparent 1px);
     background-size: 24px 24px;
     font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   }
   main {
     width: 100%; max-width: 28rem; padding: 28px; border-radius: 12px;
-    background: #141923; border: 1px solid #2b3347;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+    background: #eaedf2; border: 1px solid #d4d9e1;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.75), 0 1px 2px rgba(13,19,28,0.06);
     text-align: left;
   }
-  .bar { height: 2px; margin-bottom: 20px; background: linear-gradient(90deg, #4285f4 0 25%, #ea4335 25% 50%, #fbbc04 50% 75%, #34a853 75% 100%); }
-  .tag { display: inline-block; padding: 3px 8px; border-radius: 4px; background: #1c2331; border: 1px solid #2f394f; color: #9db0d8; font-size: 12px; font-weight: 600; }
-  h1 { margin: 14px 0 0; font-size: 24px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; }
-  p { margin: 10px 0 0; color: #a7b4d0; font-size: 15px; line-height: 1.55; }
+  .bar { height: 2px; margin-bottom: 20px; background: linear-gradient(90deg, #0060de 0 25%, #d12e2e 25% 50%, #efb81e 50% 75%, #1e8e3e 75% 100%); }
+  .tag { display: inline-block; padding: 3px 8px; border-radius: 4px; background: #dee3e9; border: 1px solid #c3cad5; color: #2d333d; font-size: 12px; font-weight: 600; }
+  h1 { margin: 14px 0 0; font-size: 24px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; color: #0d131c; }
+  p { margin: 10px 0 0; color: #2d333d; font-size: 15px; line-height: 1.55; }
   .actions { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 10px; }
   button, a.btn {
     display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px;
     border-radius: 8px; font: 600 14px/1 inherit; cursor: pointer; text-decoration: none;
   }
-  button { border: 1px solid #4285f4; background: #3b7ef2; color: #fff; }
-  a.btn { border: 1px solid #35415c; background: #19202e; color: #e2e8f5; }
-  button:focus-visible, a.btn:focus-visible { outline: 2px solid #8ab4f8; outline-offset: 2px; }
+  button { border: 1px solid #0051c7; background: #0060de; color: #f8fafd; }
+  a.btn { border: 1px solid #c3cad5; background: #f5f7fa; color: #0d131c; }
+  button:focus-visible, a.btn:focus-visible { outline: 2px solid #0060de; outline-offset: 2px; }
   [hidden] { display: none !important; }
-  small { display: block; margin-top: 18px; color: #7e8ba8; font-size: 13px; line-height: 1.45; }
+  small { display: block; margin-top: 18px; color: #555b65; font-size: 13px; line-height: 1.45; }
 </style>
 </head>
 <body>
@@ -43,7 +43,7 @@
   <div class="bar" aria-hidden="true"></div>
   <span class="tag">Connection unavailable</span>
   <h1>AURIX lab is offline</h1>
-  <p>Live team data, submissions, doubts, and AI photo scans require network connectivity.</p>
+  <p>Live team data, submissions, doubts, and AI help require network connectivity.</p>
   <div class="actions">
     <button type="button" onclick="location.reload()">Retry connection</button>
     <a id="saved" class="btn" href="/saved" hidden>Open offline 3D guides</a>

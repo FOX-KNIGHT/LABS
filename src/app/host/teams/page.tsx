@@ -3,11 +3,16 @@ import { addMemberAction, autoAssignAction, createTeamAction, decideSwapAction, 
 import { ROLES } from "@/content/rubric";
 import { ActionForm, AutoSelect, CopyButton, QuickForm, SubmitButton } from "@/components/forms";
 import { RosterImport } from "@/components/host/roster-import";
+import { FollowupsPanel } from "@/components/host/followups-panel";
 import { Avatar, Badge, Empty, Field, Notice, PageTitle, Panel, SectionTitle, Tabs, TrackChip, fmtDateTime, timeAgo } from "@/components/ui";
 import { requireHost } from "@/lib/auth/session";
+import { readAiStatus } from "@/lib/domain/ai-usage";
+import { eventDay } from "@/lib/domain/day";
+import { detectFollowups } from "@/lib/domain/followups";
+import { aiProvider } from "@/lib/env";
 import { can } from "@/lib/permissions";
 import { db, getSettings } from "@/lib/store";
-import { C, type Member, type SwapRequest, type Team } from "@/lib/types";
+import { C, type AttendanceRecord, type Member, type PathProgress, type Submission, type SwapRequest, type Team } from "@/lib/types";
 
 export const metadata = { title: "Teams" };
 export const dynamic = "force-dynamic";
@@ -18,9 +23,28 @@ const MAX_ROWS = 100;
 export default async function TeamsPage({ searchParams }: { searchParams: Promise<{ tab?: string; team?: string; q?: string; show?: string }> }) {
   const { host } = await requireHost("teams.view");
   const canManage = can(host.level, "teams.manage");
+  const canDraft = canManage || can(host.level, "doubts.manage");
   const q = await searchParams;
   const s = await db();
-  const [teamsRaw, members, swaps, settings] = await Promise.all([s.list<Team>(C.teams), s.list<Member>(C.members), canManage ? s.list<SwapRequest>(C.swaps) : Promise.resolve([] as SwapRequest[]), getSettings(s)]);
+  const [teamsRaw, members, swaps, settings, progress, attendance, submissions, aiStatus] = await Promise.all([
+    s.list<Team>(C.teams),
+    s.list<Member>(C.members),
+    canManage ? s.list<SwapRequest>(C.swaps) : Promise.resolve([] as SwapRequest[]),
+    getSettings(s),
+    s.list<PathProgress>(C.pathProgress),
+    s.list<AttendanceRecord>(C.attendance),
+    s.list<Submission>(C.submissions),
+    readAiStatus(s),
+  ]);
+  const followups = detectFollowups({ teams: teamsRaw, members, progress, attendance, submissions, settings, todayIso: eventDay() });
+  const envProvider = (() => {
+    try {
+      return aiProvider();
+    } catch {
+      return "off";
+    }
+  })();
+  const aiAvailable = envProvider !== "off" && aiStatus.aiOn;
   const teams = [...teamsRaw].sort(byName);
   const pending = swaps.filter((x) => x.status === "pending");
   const unplaced = members.filter((m) => !m.teamId).length;
@@ -38,6 +62,16 @@ export default async function TeamsPage({ searchParams }: { searchParams: Promis
         {teams.length} teams and {members.length} people. {unplaced > 0 ? `${unplaced} not in a team yet.` : "Everyone is in a team."} {canManage ? "" : "You can look but not change anything."}
       </PageTitle>
       <Tabs tabs={tabs} current={tab} base="/host/teams" />
+
+      {tab === "teams" ? (
+        <FollowupsPanel
+          stuckTeams={followups.stuckTeams}
+          absentMembers={followups.absentMembers}
+          missedMilestones={followups.missedMilestones}
+          canDraft={canDraft}
+          aiAvailable={aiAvailable}
+        />
+      ) : null}
 
       {tab === "teams" ? <TeamsTab teams={teams} members={members} canManage={canManage} max={settings.maxTeamSize} open={q.team} /> : null}
       {tab === "people" ? <PeopleTab teams={teams} members={members} canManage={canManage} max={settings.maxTeamSize} q={q.q ?? ""} show={q.show ?? "all"} /> : null}

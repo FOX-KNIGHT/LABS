@@ -22,13 +22,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.CompassCalibration
-import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Memory
@@ -64,7 +61,6 @@ import org.gdgociter.aurix.data.ActiveIdentity
 import org.gdgociter.aurix.data.AurixRepository
 import org.gdgociter.aurix.hardware.UsbSerialBridge
 import org.gdgociter.aurix.ui.screens.AccountAndAboutScreen
-import org.gdgociter.aurix.ui.screens.CameraScannerScreen
 import org.gdgociter.aurix.ui.screens.CommandSearchSheet
 import org.gdgociter.aurix.ui.screens.DoubtsScreen
 import org.gdgociter.aurix.ui.screens.GpioAtlasScreen
@@ -94,7 +90,6 @@ fun AurixRootApp(
     repo: AurixRepository,
     usbBridge: UsbSerialBridge,
 ) {
-    val darkTheme by repo.darkTheme.collectAsState()
     val sessionEmail by repo.sessionEmail.collectAsState()
     val eventState by repo.eventState.collectAsState()
     val identity = repo.resolveIdentity(sessionEmail, eventState)
@@ -118,7 +113,7 @@ fun AurixRootApp(
         route = dest
     }
 
-    AurixTheme(darkTheme = darkTheme) {
+    AurixTheme {
         val c = LocalAurixColors.current
         CadGridBackground {
             if (identity is ActiveIdentity.SignedOut && !showPublicSih27) {
@@ -143,9 +138,6 @@ fun AurixRootApp(
                         actions = {
                             IconButton(onClick = { showSearch = true }) {
                                 Icon(Icons.Default.Search, contentDescription = "Quick Search", tint = c.blueText)
-                            }
-                            IconButton(onClick = { repo.toggleTheme() }) {
-                                Icon(if (darkTheme) Icons.Default.LightMode else Icons.Default.DarkMode, contentDescription = "Toggle theme", tint = c.soft)
                             }
                             if (!showPublicSih27 && (identity is ActiveIdentity.Member || identity is ActiveIdentity.Host)) {
                                 val displayName = when (identity) {
@@ -195,7 +187,7 @@ fun AurixRootApp(
                                 Triple("doubts", "Doubts", Icons.AutoMirrored.Filled.HelpOutline),
                             ).forEach { (id, label, icon) ->
                                 NavigationBarItem(
-                                    selected = route == id || (id == "workzone" && (route.startsWith("part/") || route == "bench" || route == "resistor" || route == "gpio" || route == "serial" || route == "scanner")),
+                                    selected = route == id || (id == "workzone" && (route.startsWith("part/") || route == "bench" || route == "resistor" || route == "gpio" || route == "serial")),
                                     onClick = { navigateTo(id) },
                                     icon = { Icon(icon, contentDescription = label) },
                                     label = { Text(label, maxLines = 1) },
@@ -261,14 +253,12 @@ fun AurixRootApp(
                             route == "resistor" -> ResistorAndDividerScreen()
                             route == "gpio" -> GpioAtlasScreen(repo)
                             route == "serial" -> UsbSerialMonitorScreen(usbBridge)
-                            route == "scanner" -> CameraScannerScreen(repo, onOpenPart = { navigateTo("part/$it") })
                             route == "sih27" -> Sih27Screen(repo, onOpenPart = { navigateTo("part/$it") }, onOpenBench = { navigateTo("bench") })
                             route == "about" -> ProgrammeGuideScreen(repo, ::navigateTo)
                             route == "account" -> {
                                 AccountAndAboutScreen(
                                     repo = repo,
                                     identity = identity,
-                                    darkTheme = darkTheme,
                                     onNavigate = ::navigateTo,
                                 )
                             }
@@ -303,7 +293,6 @@ fun AurixRootApp(
                             add(Triple("sih27", "SIH'27 Hardware Plan", Icons.Default.CompassCalibration))
                             add(Triple("bench", "3D Multi-Part Bench", Icons.Default.Memory))
                             add(Triple("serial", "USB-OTG Serial Monitor", Icons.Default.Usb))
-                            add(Triple("scanner", "Camera Part Scanner", Icons.Default.CameraAlt))
                             add(Triple("resistor", "Resistor & 5V Divider Lab", Icons.Default.Tune))
                             add(Triple("gpio", "ESP32 GPIO Atlas", Icons.Default.Memory))
                             if (identity is ActiveIdentity.Member) {

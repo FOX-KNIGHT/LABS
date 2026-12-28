@@ -31,12 +31,61 @@ export const iphoneAppUrl: string | null = httpsUrl(process.env.NEXT_PUBLIC_IPHO
 
 export type AiProviderName = "gemini" | "anthropic" | "mock" | "off";
 
+export function isTestEnv(): boolean {
+  return process.env.VITEST === "true" || process.env.NODE_ENV === "test";
+}
+
+/**
+ * Resolves the active AI provider.
+ * The mock provider is strictly limited to demo mode or automated tests and
+ * refuses to run in production mode without AURIX_MODE=demo.
+ */
 export function aiProvider(): AiProviderName {
   const p = (process.env.AI_PROVIDER ?? "gemini").toLowerCase();
   if (p === "off") return "off";
-  if (p === "mock") return "mock";
+  if (p === "mock") {
+    if (isDemo || isTestEnv()) return "mock";
+    throw new Error("AI_PROVIDER=mock is only allowed in demo mode or tests.");
+  }
   if (p === "anthropic") return process.env.ANTHROPIC_API_KEY ? "anthropic" : isDemo ? "mock" : "off";
   return process.env.GEMINI_API_KEY ? "gemini" : isDemo ? "mock" : "off";
+}
+
+export function geminiEmbedModel(env: Record<string, string | undefined> = process.env): string {
+  return env.GEMINI_EMBED_MODEL?.trim() || "gemini-embedding-2";
+}
+
+function posInt(raw: string | undefined, fallback: number, max: number): number {
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 0 ? Math.min(Math.floor(n), max) : fallback;
+}
+
+export function aiUserDailyCap(env: Record<string, string | undefined> = process.env): number {
+  return posInt(env.AI_USER_DAILY_CAP, 15, 500);
+}
+
+export function aiHostDailyCap(env: Record<string, string | undefined> = process.env): number {
+  return posInt(env.AI_HOST_DAILY_CAP, 40, 1000);
+}
+
+export function aiSiteDailyCap(env: Record<string, string | undefined> = process.env): number {
+  return posInt(env.AI_SITE_DAILY_CAP, 800, 50_000);
+}
+
+export function aiFeatureCaps(env: Record<string, string | undefined> = process.env): Record<string, number> {
+  const raw = env.AI_FEATURE_CAPS?.trim();
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const out: Record<string, number> = {};
+    for (const [k, v] of Object.entries(parsed)) {
+      if (typeof v === "number" && Number.isFinite(v) && v >= 0) out[k] = Math.floor(v);
+    }
+    return out;
+  } catch {
+    return {};
+  }
 }
 
 export interface FirebaseWebConfig {

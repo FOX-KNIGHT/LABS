@@ -27,22 +27,20 @@ struct AurixApp: App {
     @State private var selectedPartId: String?
     @State private var morePath = NavigationPath()
 
-    private var palette: AurixPalette {
-        store.darkTheme ? .darkObsidian : .lightPrecision
-    }
+    private let palette: AurixPalette = .lightPrecision
 
     var body: some Scene {
         WindowGroup {
             rootContent
                 .environment(\.aurix, palette)
-                .preferredColorScheme(store.darkTheme ? .dark : .light)
+                .preferredColorScheme(.light)
                 .sheet(isPresented: $showSearch) {
                     let isHost: Bool = if case .host = store.identity { true } else { false }
                     CommandSearchSheet(items: store.buildCommandIndex(isHost: isHost)) { item in
                         handleDestination(item.destination)
                     }
                     .environment(\.aurix, palette)
-                    .preferredColorScheme(store.darkTheme ? .dark : .light)
+                    .preferredColorScheme(.light)
                 }
         }
     }
@@ -109,17 +107,6 @@ struct AurixApp: App {
                     .padding(8)
                     .background(palette.paper2)
                     .foregroundStyle(palette.soft)
-                    .clipShape(Circle())
-            }
-            Button {
-                hapticTap()
-                store.toggleTheme()
-            } label: {
-                Image(systemName: store.darkTheme ? "sun.max.fill" : "moon.fill")
-                    .font(.subheadline.bold())
-                    .padding(8)
-                    .background(palette.paper2)
-                    .foregroundStyle(palette.yellowText)
                     .clipShape(Circle())
             }
             if let profileName = signedInName(for: identity) {
@@ -252,11 +239,6 @@ struct AurixApp: App {
         case "serial":
             selectedPartId = nil
             workzoneMode = .serial
-            memberTab = .workzone
-            hostTab = .workzone
-        case "scanner":
-            selectedPartId = nil
-            workzoneMode = .scanner
             memberTab = .workzone
             hostTab = .workzone
         case "gpio":

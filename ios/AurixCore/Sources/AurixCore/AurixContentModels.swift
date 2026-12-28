@@ -29,6 +29,89 @@ public struct AurixContentBundle: Codable, Sendable {
     public let pinPlans: [TrackPinPlan]
     public let legal: LegalInfo
     public let sih27: Sih27Data
+    public let hints: [String: [HintLadder]]
+    public let quizzes: [String: [QuizQuestion]]
+    public let simpleGuides: [String: SimpleGuide]
+    public let errorPatterns: [ErrorPattern]
+    public let powerCheckItems: [String: PowerCheckItem]
+    public let translationNote: String
+    public let localizedGuides: [String: LocalizedGuidePack]
+
+    enum CodingKeys: String, CodingKey {
+        case schemaVersion, esp32Board, gpioInfo, pinOptions, partNames, partShort, categoryLabels, partPins
+        case parts, hotspots, familyIds, families, tracks, globalRules, familyKit, sharedItems, labStock
+        case milestones, sessions, weeks, pathStepsByTrack, rubric, roles, assessmentBlurb, badges, pinPlans
+        case legal, sih27, hints, quizzes, simpleGuides, errorPatterns, powerCheckItems, translationNote, localizedGuides
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        schemaVersion = try c.decode(Int.self, forKey: .schemaVersion)
+        esp32Board = try c.decode(Esp32BoardLayout.self, forKey: .esp32Board)
+        gpioInfo = try c.decode([GpioInfo].self, forKey: .gpioInfo)
+        pinOptions = try c.decode([PinOption].self, forKey: .pinOptions)
+        partNames = try c.decode([String: String].self, forKey: .partNames)
+        partShort = try c.decode([String: String].self, forKey: .partShort)
+        categoryLabels = try c.decode([String: String].self, forKey: .categoryLabels)
+        partPins = try c.decode([String: [PinDef]].self, forKey: .partPins)
+        parts = try c.decode([PartGuide].self, forKey: .parts)
+        hotspots = try c.decode([String: [PartHotspot]].self, forKey: .hotspots)
+        familyIds = try c.decode([String].self, forKey: .familyIds)
+        families = try c.decode([FamilyDef].self, forKey: .families)
+        tracks = try c.decode([TrackDef].self, forKey: .tracks)
+        globalRules = try c.decode([RuleItem].self, forKey: .globalRules)
+        familyKit = try c.decode([String: [String: Int]].self, forKey: .familyKit)
+        sharedItems = try c.decode([String].self, forKey: .sharedItems)
+        labStock = try c.decode([String: Int].self, forKey: .labStock)
+        milestones = try c.decode([MilestoneDef].self, forKey: .milestones)
+        sessions = try c.decode([SessionDef].self, forKey: .sessions)
+        weeks = try c.decode([WeekLabel].self, forKey: .weeks)
+        pathStepsByTrack = try c.decode([String: [PathWeek]].self, forKey: .pathStepsByTrack)
+        rubric = try c.decode(RubricDef.self, forKey: .rubric)
+        roles = try c.decode([RoleDef].self, forKey: .roles)
+        assessmentBlurb = try c.decode([AssessmentItem].self, forKey: .assessmentBlurb)
+        badges = try c.decode([BadgeDef].self, forKey: .badges)
+        pinPlans = try c.decode([TrackPinPlan].self, forKey: .pinPlans)
+        legal = try c.decode(LegalInfo.self, forKey: .legal)
+        sih27 = try c.decode(Sih27Data.self, forKey: .sih27)
+        hints = try c.decodeIfPresent([String: [HintLadder]].self, forKey: .hints) ?? [:]
+        quizzes = try c.decodeIfPresent([String: [QuizQuestion]].self, forKey: .quizzes) ?? [:]
+        simpleGuides = try c.decodeIfPresent([String: SimpleGuide].self, forKey: .simpleGuides) ?? [:]
+        errorPatterns = try c.decodeIfPresent([ErrorPattern].self, forKey: .errorPatterns) ?? []
+        powerCheckItems = try c.decodeIfPresent([String: PowerCheckItem].self, forKey: .powerCheckItems) ?? [:]
+        translationNote = try c.decodeIfPresent(String.self, forKey: .translationNote) ?? "Translated with AI help. Tell a host if something reads wrong."
+        localizedGuides = try c.decodeIfPresent([String: LocalizedGuidePack].self, forKey: .localizedGuides) ?? [:]
+    }
+
+    public init(
+        schemaVersion: Int, esp32Board: Esp32BoardLayout, gpioInfo: [GpioInfo], pinOptions: [PinOption],
+        partNames: [String: String], partShort: [String: String], categoryLabels: [String: String],
+        partPins: [String: [PinDef]], parts: [PartGuide], hotspots: [String: [PartHotspot]],
+        familyIds: [String], families: [FamilyDef], tracks: [TrackDef], globalRules: [RuleItem],
+        familyKit: [String: [String: Int]], sharedItems: [String], labStock: [String: Int],
+        milestones: [MilestoneDef], sessions: [SessionDef], weeks: [WeekLabel],
+        pathStepsByTrack: [String: [PathWeek]], rubric: RubricDef, roles: [RoleDef],
+        assessmentBlurb: [AssessmentItem], badges: [BadgeDef], pinPlans: [TrackPinPlan],
+        legal: LegalInfo, sih27: Sih27Data,
+        hints: [String: [HintLadder]] = [:], quizzes: [String: [QuizQuestion]] = [:],
+        simpleGuides: [String: SimpleGuide] = [:], errorPatterns: [ErrorPattern] = [],
+        powerCheckItems: [String: PowerCheckItem] = [:],
+        translationNote: String = "Translated with AI help. Tell a host if something reads wrong.",
+        localizedGuides: [String: LocalizedGuidePack] = [:]
+    ) {
+        self.schemaVersion = schemaVersion; self.esp32Board = esp32Board; self.gpioInfo = gpioInfo
+        self.pinOptions = pinOptions; self.partNames = partNames; self.partShort = partShort
+        self.categoryLabels = categoryLabels; self.partPins = partPins; self.parts = parts
+        self.hotspots = hotspots; self.familyIds = familyIds; self.families = families
+        self.tracks = tracks; self.globalRules = globalRules; self.familyKit = familyKit
+        self.sharedItems = sharedItems; self.labStock = labStock; self.milestones = milestones
+        self.sessions = sessions; self.weeks = weeks; self.pathStepsByTrack = pathStepsByTrack
+        self.rubric = rubric; self.roles = roles; self.assessmentBlurb = assessmentBlurb
+        self.badges = badges; self.pinPlans = pinPlans; self.legal = legal; self.sih27 = sih27
+        self.hints = hints; self.quizzes = quizzes; self.simpleGuides = simpleGuides
+        self.errorPatterns = errorPatterns; self.powerCheckItems = powerCheckItems
+        self.translationNote = translationNote; self.localizedGuides = localizedGuides
+    }
 
     public static func load(from data: Data) throws -> AurixContentBundle {
         try JSONDecoder().decode(AurixContentBundle.self, from: data)
@@ -196,7 +279,6 @@ public struct PartGuide: Codable, Sendable, Identifiable, Hashable {
     public let safety: [String]
     public let mistakes: [PartMistake]
     public let usedIn: [TrackUse]
-    public let recognitionHints: String
 }
 
 public struct PartHotspot: Codable, Sendable, Identifiable, Hashable {

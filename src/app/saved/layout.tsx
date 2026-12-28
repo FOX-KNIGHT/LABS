@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { loadIdentity, type Identity } from "@/lib/auth/session";
 import { isQuotaError } from "@/lib/store/quota";
-import { ThemeToggle } from "@/components/chrome";
 import { ConnectionChip } from "@/components/offline";
 import { btn } from "@/components/styles";
 
@@ -43,7 +42,6 @@ export default async function SavedLayout({ children }: { children: ReactNode })
             <a href={id?.kind === "host" ? "/host" : "/w/iot"} className={btn("ghost", "sm", "max-sm:hidden")}>
               Open app
             </a>
-            <ThemeToggle />
           </div>
         </div>
       </header>

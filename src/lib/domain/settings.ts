@@ -12,13 +12,9 @@ export interface SettingsInput {
   maxTeamSize: number;
   selfFormation: boolean;
   swapRequests: boolean;
-  scannerOn: boolean;
-  scannerLaptop: boolean;
   showLeaderboard: boolean;
   /** left out means "keep what it is now" */
   liveRefresh?: boolean;
-  /** scans per participant per day, 0 for no limit. Left out means "keep what it is now" */
-  scanLimit?: number;
   milestones: Record<MilestoneId, MilestoneSetting>;
 }
 
@@ -51,11 +47,8 @@ export async function updateSettings(s: Store, actor: Actor, input: SettingsInpu
       maxTeamSize: input.maxTeamSize,
       selfFormation: input.selfFormation,
       swapRequests: input.swapRequests,
-      scannerOn: input.scannerOn,
-      scannerLaptop: input.scannerLaptop,
       showLeaderboard: input.showLeaderboard,
       liveRefresh: input.liveRefresh ?? current.liveRefresh,
-      scanLimit: input.scanLimit === undefined ? current.scanLimit : Math.min(Math.max(Math.round(input.scanLimit), 0), 50),
       milestones: input.milestones,
       updatedAt: now(),
       updatedBy: actor.email,

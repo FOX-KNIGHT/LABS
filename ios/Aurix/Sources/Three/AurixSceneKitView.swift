@@ -20,7 +20,6 @@ private enum SceneCameraPreset: Equatable {
 }
 
 public struct AurixSceneKitView: View {
-    public let darkTheme: Bool
     public let singlePartId: String?
     public let singleHotspots: [PartHotspot]
     public let singlePartPins: [PinGuide]
@@ -56,7 +55,6 @@ public struct AurixSceneKitView: View {
     @State private var showSnapshotShare = false
 
     public init(
-        darkTheme: Bool,
         singlePartId: String? = nil,
         singleHotspots: [PartHotspot] = [],
         singlePartPins: [PinGuide] = [],
@@ -78,7 +76,6 @@ public struct AurixSceneKitView: View {
         onEmptyTap: (() -> Void)? = nil,
         baseHeight: CGFloat = 340
     ) {
-        self.darkTheme = darkTheme
         self.singlePartId = singlePartId
         self.singleHotspots = singleHotspots
         self.singlePartPins = singlePartPins
@@ -128,7 +125,6 @@ public struct AurixSceneKitView: View {
     private func viewport(height: CGFloat) -> some View {
         ZStack {
             SceneKitCanvasRepresentable(
-                darkTheme: darkTheme,
                 singlePartId: singlePartId,
                 singleHotspots: singleHotspots,
                 singlePartPins: singlePartPins,
@@ -294,7 +290,6 @@ public struct AurixSceneKitView: View {
 }
 
 private struct SceneKitCanvasRepresentable: UIViewRepresentable {
-    let darkTheme: Bool
     let singlePartId: String?
     let singleHotspots: [PartHotspot]
     let singlePartPins: [PinGuide]
@@ -330,7 +325,7 @@ private struct SceneKitCanvasRepresentable: UIViewRepresentable {
         let view = SCNView()
         view.allowsCameraControl = true
         view.autoenablesDefaultLighting = false
-        view.backgroundColor = darkTheme ? UIColor(red: 0.04, green: 0.06, blue: 0.09, alpha: 1) : UIColor(red: 0.94, green: 0.96, blue: 0.98, alpha: 1)
+        view.backgroundColor = UIColor(red: 0.94, green: 0.96, blue: 0.98, alpha: 1)
         view.delegate = context.coordinator
 
         let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.handleTap(_:)))
@@ -343,14 +338,14 @@ private struct SceneKitCanvasRepresentable: UIViewRepresentable {
     }
 
     func updateUIView(_ uiView: SCNView, context: Context) {
-        uiView.backgroundColor = darkTheme ? UIColor(red: 0.04, green: 0.06, blue: 0.09, alpha: 1) : UIColor(red: 0.94, green: 0.96, blue: 0.98, alpha: 1)
+        uiView.backgroundColor = UIColor(red: 0.94, green: 0.96, blue: 0.98, alpha: 1)
         context.coordinator.onTapEsp32Pin = onTapEsp32Pin
         context.coordinator.onTapPartPin = onTapPartPin
         context.coordinator.onTapMarker = onTapMarker
         context.coordinator.onEmptyTap = onEmptyTap
 
         let modeKey = "\(singlePartId ?? "bench")|\(showDualEsp32)"
-        let signature = "\(darkTheme)|\(modeKey)|\(showBreadboard)|\(showGrid)|\(showPulses)|\(selectedMarkerId ?? "")|\(pendingTapSource ?? "")|\(benchParts.count)|\(benchParts.map { "\($0.id):\($0.connections.count)" }.joined(separator: ","))|\(singlePartConnections.map { "\($0.key)=\($0.value)" }.sorted().joined(separator: ","))|\(benchResult?.verdict.rawValue ?? "")"
+        let signature = "\(modeKey)|\(showBreadboard)|\(showGrid)|\(showPulses)|\(selectedMarkerId ?? "")|\(pendingTapSource ?? "")|\(benchParts.count)|\(benchParts.map { "\($0.id):\($0.connections.count)" }.joined(separator: ","))|\(singlePartConnections.map { "\($0.key)=\($0.value)" }.sorted().joined(separator: ","))|\(benchResult?.verdict.rawValue ?? "")"
 
         if context.coordinator.lastSignature != signature {
             let modeChanged = context.coordinator.lastModeKey != modeKey
@@ -487,7 +482,7 @@ private struct SceneKitCanvasRepresentable: UIViewRepresentable {
         let matSize: CGFloat = (singlePartId != nil && !showDualEsp32) ? 16 : 28
         let floorPlane = SCNBox(width: matSize, height: 0.06, length: matSize, chamferRadius: 0.02)
         let floorMat = SCNMaterial()
-        floorMat.diffuse.contents = SceneKitAssetBuilder.makeGridImage(darkTheme: darkTheme, sizeCm: Int(matSize), showGrid: showGrid)
+        floorMat.diffuse.contents = SceneKitAssetBuilder.makeGridImage(sizeCm: Int(matSize), showGrid: showGrid)
         floorMat.roughness.contents = 0.85
         floorPlane.materials = [floorMat]
         floorNode.geometry = floorPlane

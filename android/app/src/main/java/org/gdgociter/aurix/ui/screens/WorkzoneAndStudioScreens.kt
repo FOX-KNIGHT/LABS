@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,6 +30,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -57,11 +59,12 @@ import org.gdgociter.aurix.domain.SimEngine
 import org.gdgociter.aurix.domain.SystemBenchEngine
 import org.gdgociter.aurix.domain.SystemEnvironment
 import org.gdgociter.aurix.domain.SystemPartInstance
+import org.gdgociter.aurix.data.AurixAiClient
+import org.gdgociter.aurix.data.NativeAiResult
+import org.gdgociter.aurix.domain.TierAEngines
 import org.gdgociter.aurix.domain.WiringAssistEngine
 import org.gdgociter.aurix.domain.WiringChecker
 import org.gdgociter.aurix.domain.WiringSeverity
-import org.gdgociter.aurix.hardware.GeminiVisionClient
-import org.gdgociter.aurix.hardware.GeminiWiringReview
 import org.gdgociter.aurix.model.TeamRecord
 import org.gdgociter.aurix.ui.theme.AurixBadge
 import org.gdgociter.aurix.ui.theme.AurixCard
@@ -93,14 +96,13 @@ fun WorkzoneScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        SectionHeading("Workzone", "19 hardware parts, 3D system bench, simulators & AI vision")
+        SectionHeading("Workzone", "19 hardware parts, 3D system bench & simulators")
         AurixCard {
             Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { onNavigate("bench") }) { Text("3D System Bench") }
                 OutlinedButton(onClick = { onNavigate("resistor") }) { Text("Resistor & Divider") }
                 OutlinedButton(onClick = { onNavigate("gpio") }) { Text("30-Pin GPIO Atlas") }
                 OutlinedButton(onClick = { onNavigate("serial") }) { Text("USB-OTG Serial") }
-                OutlinedButton(onClick = { onNavigate("scanner") }) { Text("Camera AI Scanner") }
             }
         }
         AurixCard {
@@ -140,9 +142,6 @@ fun PartStudioScreen(repo: AurixRepository, partId: String) {
     val c = LocalAurixColors.current
     val ctx = LocalContext.current
     val clipboard = LocalClipboardManager.current
-    val darkTheme by repo.darkTheme.collectAsState()
-    val geminiKey by repo.geminiKey.collectAsState()
-    val scope = rememberCoroutineScope()
 
     val part = repo.content.parts.firstOrNull { it.id == partId } ?: repo.content.parts.first()
     val hotspots = repo.content.hotspots[part.id].orEmpty()
@@ -159,26 +158,6 @@ fun PartStudioScreen(repo: AurixRepository, partId: String) {
     var options by remember(part.id) { mutableStateOf(initialEx?.options.orEmpty()) }
     var codeSampleIdx by remember(part.id) { mutableIntStateOf(0) }
 
-    var wiringReview by remember { mutableStateOf<GeminiWiringReview?>(null) }
-    var reviewError by remember { mutableStateOf<String?>(null) }
-    var reviewingPhoto by remember { mutableStateOf(false) }
-
-    val photoLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        if (uri != null) {
-            scope.launch {
-                reviewingPhoto = true
-                reviewError = null
-                val bytes = runCatching { ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull()
-                if (bytes != null) {
-                    GeminiVisionClient.reviewWiringPhoto(bytes, geminiKey, part, connections)
-                        .onSuccess { wiringReview = it }
-                        .onFailure { reviewError = it.localizedMessage }
-                }
-                reviewingPhoto = false
-            }
-        }
-    }
-
     val checkResult = WiringChecker.check(part, connections, options, repo.content)
     val errRefs = checkResult.findings.filter { it.severity == WiringSeverity.ERROR }.mapNotNull { it.esp32Pin ?: it.pinId }.toSet()
     val warnRefs = checkResult.findings.filter { it.severity == WiringSeverity.WARNING }.mapNotNull { it.esp32Pin ?: it.pinId }.toSet()
@@ -194,7 +173,6 @@ fun PartStudioScreen(repo: AurixRepository, partId: String) {
         Text(part.name, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = c.fg)
         Aurix3DViewport(
             modifier = Modifier.fillMaxWidth().height(300.dp),
-            darkTheme = darkTheme,
             singlePartId = part.id,
             singleHotspots = hotspots,
             singlePartConnections = connections,
@@ -241,18 +219,219 @@ fun PartStudioScreen(repo: AurixRepository, partId: String) {
         }
 
         when (activeTab) {
-            0 -> AurixCard {
-                Text(part.what, fontSize = 13.sp, color = c.soft)
-                Text("Why: ${part.why}", fontSize = 12.sp, color = c.muted)
-                if (part.how.isNotEmpty()) {
-                    HorizontalDivider(Modifier.padding(vertical = 6.dp))
-                    Text("Bench Setup", fontWeight = FontWeight.Bold, color = c.fg)
-                    part.how.forEachIndexed { idx, s -> Text("${idx + 1}. $s", fontSize = 12.sp, color = c.soft) }
-                }
-                if (part.tryThis.isNotEmpty()) {
-                    HorizontalDivider(Modifier.padding(vertical = 6.dp))
-                    Text("Try This", fontWeight = FontWeight.Bold, color = c.fg)
-                    part.tryThis.forEach { t -> Text("• ${t.title}: ${t.task}", fontSize = 12.sp, color = c.muted) }
+            0 -> {
+                val context = androidx.compose.ui.platform.LocalContext.current
+                val prefs = remember { context.getSharedPreferences("aurix_tier_a", android.content.Context.MODE_PRIVATE) }
+                var simpleMode by remember { mutableStateOf(prefs.getBoolean("simple_mode", false)) }
+                var guideLocale by remember { mutableStateOf(prefs.getString("guide_locale", "en") ?: "en") }
+                val localized = if (guideLocale == "hi" || guideLocale == "or") repo.content.localizedGuides[guideLocale]?.parts?.get(part.id) else null
+                val simpleGuide = repo.content.simpleGuides[part.id]
+                val hintLadders = repo.content.hints[part.id].orEmpty()
+                val quizItems = repo.content.quizzes[part.id].orEmpty()
+                val powerChecks = remember(part.id) { TierAEngines.powerChecklistForPart(part.id, repo.content) }
+                var hintLevels by remember(part.id) { mutableStateOf<Map<Int, Int>>(emptyMap()) }
+                var quizChoices by remember(part.id) { mutableStateOf<Map<Int, Int>>(emptyMap()) }
+                var quizSubmitted by remember(part.id) { mutableStateOf(false) }
+
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    AurixCard {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf("en" to "English", "hi" to "हिन्दी", "or" to "ଓଡ଼ିଆ").forEach { (code, lbl) ->
+                                FilterChip(
+                                    selected = guideLocale == code,
+                                    onClick = { guideLocale = code; prefs.edit().putString("guide_locale", code).apply() },
+                                    label = { Text(lbl, fontSize = 11.sp) },
+                                )
+                            }
+                        }
+                        if (localized != null) {
+                            Text(repo.content.translationNote, fontSize = 11.sp, color = c.muted)
+                        } else if (simpleGuide != null) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                FilterChip(
+                                    selected = !simpleMode,
+                                    onClick = { simpleMode = false; prefs.edit().putBoolean("simple_mode", false).apply() },
+                                    label = { Text("Technical") },
+                                )
+                                FilterChip(
+                                    selected = simpleMode,
+                                    onClick = { simpleMode = true; prefs.edit().putBoolean("simple_mode", true).apply() },
+                                    label = { Text("Simple") },
+                                )
+                            }
+                        }
+                        if (localized != null) {
+                            Text(localized.what, fontSize = 13.sp, color = c.soft)
+                            Text("Why: ${localized.why}", fontSize = 12.sp, color = c.muted)
+                            if (localized.how.isNotEmpty()) {
+                                HorizontalDivider(Modifier.padding(vertical = 6.dp))
+                                Text("Quick Steps", fontWeight = FontWeight.Bold, color = c.fg)
+                                localized.how.forEachIndexed { idx, s -> Text("${idx + 1}. $s", fontSize = 12.sp, color = c.soft) }
+                            }
+                        } else if (simpleMode && simpleGuide != null) {
+                            Text(simpleGuide.what, fontSize = 13.sp, color = c.soft)
+                            Text("Why: ${simpleGuide.why}", fontSize = 12.sp, color = c.muted)
+                            Text("Think of it like: ${simpleGuide.comparison}", fontSize = 12.sp, color = c.blueText)
+                            if (simpleGuide.how.isNotEmpty()) {
+                                HorizontalDivider(Modifier.padding(vertical = 6.dp))
+                                Text("Quick Steps", fontWeight = FontWeight.Bold, color = c.fg)
+                                simpleGuide.how.forEachIndexed { idx, s -> Text("${idx + 1}. $s", fontSize = 12.sp, color = c.soft) }
+                            }
+                        } else {
+                            Text(part.what, fontSize = 13.sp, color = c.soft)
+                            Text("Why: ${part.why}", fontSize = 12.sp, color = c.muted)
+                            if (part.how.isNotEmpty()) {
+                                HorizontalDivider(Modifier.padding(vertical = 6.dp))
+                                Text("Bench Setup", fontWeight = FontWeight.Bold, color = c.fg)
+                                part.how.forEachIndexed { idx, s -> Text("${idx + 1}. $s", fontSize = 12.sp, color = c.soft) }
+                            }
+                        }
+                        if (part.tryThis.isNotEmpty()) {
+                            HorizontalDivider(Modifier.padding(vertical = 6.dp))
+                            Text("Try This", fontWeight = FontWeight.Bold, color = c.fg)
+                            part.tryThis.forEachIndexed { idx, t ->
+                                val ladder = hintLadders.getOrNull(idx)
+                                val shown = hintLevels[idx] ?: 0
+                                val taskHeading = localized?.taskTitles?.getOrNull(idx) ?: t.title
+                                Column(Modifier.padding(top = 6.dp)) {
+                                    Text("• $taskHeading: ${t.task}", fontSize = 12.sp, color = c.muted)
+                                    if (ladder != null && ladder.hints.isNotEmpty()) {
+                                        repeat(shown) { h ->
+                                            Text("Hint ${h + 1}: ${ladder.hints[h]}", fontSize = 11.sp, color = c.blueText, modifier = Modifier.padding(start = 8.dp, top = 2.dp))
+                                        }
+                                        if (shown < ladder.hints.size) {
+                                            TextButton(
+                                                onClick = { hintLevels = hintLevels + (idx to (shown + 1)) },
+                                                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
+                                            ) { Text(if (shown == 0) "Need a hint?" else "Next hint (${shown + 1}/${ladder.hints.size})", fontSize = 11.sp) }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if (powerChecks.isNotEmpty()) {
+                        AurixCard {
+                            Text("Power-Up Safety Checklist", fontWeight = FontWeight.Bold, color = c.fg)
+                            powerChecks.forEach { chk ->
+                                Text("☐ ${chk.title}: ${chk.detail}", fontSize = 11.sp, color = c.soft)
+                            }
+                        }
+                    }
+
+                    if (quizItems.isNotEmpty()) {
+                        val savedBest = prefs.getInt("quiz_${part.id}", -1)
+                        AurixCard {
+                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                                Text("Concept Quiz", fontWeight = FontWeight.Bold, color = c.fg, modifier = Modifier.weight(1f))
+                                if (savedBest >= 0) AurixBadge("Best $savedBest/${quizItems.size}", BadgeTone.GREEN)
+                            }
+                            quizItems.forEachIndexed { qIdx, q ->
+                                Column(Modifier.padding(top = 6.dp)) {
+                                    Text("${qIdx + 1}. ${q.q}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = c.fg)
+                                    q.options.forEachIndexed { oIdx, opt ->
+                                        val picked = quizChoices[qIdx] == oIdx
+                                        FilterChip(
+                                            selected = picked,
+                                            onClick = { if (!quizSubmitted) quizChoices = quizChoices + (qIdx to oIdx) },
+                                            label = { Text(opt, fontSize = 11.sp) },
+                                        )
+                                    }
+                                    if (quizSubmitted) {
+                                        val ok = quizChoices[qIdx] == q.answer
+                                        Text(
+                                            if (ok) "Correct — ${q.explain}" else "Answer: ${q.options[q.answer]} — ${q.explain}",
+                                            fontSize = 11.sp,
+                                            color = if (ok) c.greenText else c.redText,
+                                        )
+                                    }
+                                }
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
+                                Button(
+                                    enabled = quizChoices.size == quizItems.size && !quizSubmitted,
+                                    onClick = {
+                                        quizSubmitted = true
+                                        val score = quizItems.indices.count { quizChoices[it] == quizItems[it].answer }
+                                        if (score > savedBest) prefs.edit().putInt("quiz_${part.id}", score).apply()
+                                    },
+                                ) { Text("Check quiz") }
+                                if (quizSubmitted) {
+                                    OutlinedButton(onClick = { quizChoices = emptyMap(); quizSubmitted = false }) { Text("Retry") }
+                                }
+                            }
+                        }
+                    }
+
+                    run {
+                        var askText by remember(part.id) { mutableStateOf("") }
+                        var errText by remember(part.id) { mutableStateOf("") }
+                        var aiMessage by remember(part.id) { mutableStateOf<String?>(null) }
+                        var errReply by remember(part.id) { mutableStateOf<String?>(null) }
+                        var loading by remember(part.id) { mutableStateOf(false) }
+                        val scope = rememberCoroutineScope()
+                        val liveReady = remember { AurixAiClient.isReady(context) }
+
+                        AurixCard {
+                            Text("Ask the guide & Error explainer", fontWeight = FontWeight.Bold, color = c.fg)
+                            if (!liveReady) {
+                                Text(AurixAiClient.UNAVAILABLE_COPY, fontSize = 11.sp, color = c.muted)
+                            } else {
+                                OutlinedTextField(
+                                    value = askText,
+                                    onValueChange = { askText = it },
+                                    label = { Text("Ask about ${part.short}") },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    singleLine = true,
+                                )
+                                Button(
+                                    enabled = !loading && askText.trim().length >= 3,
+                                    onClick = {
+                                        loading = true
+                                        scope.launch {
+                                            aiMessage = when (val res = AurixAiClient.askGuide(context, part.id, askText)) {
+                                                is NativeAiResult.Ok -> "${res.summary}\n${res.detail.orEmpty()}\n${AurixAiClient.AI_NOTE}".trim()
+                                                is NativeAiResult.Unavailable -> res.message
+                                            }
+                                            loading = false
+                                        }
+                                    },
+                                ) { Text("Ask guide") }
+                                aiMessage?.let { Text(it, fontSize = 11.sp, color = c.soft) }
+                            }
+
+                            HorizontalDivider(Modifier.padding(vertical = 6.dp))
+                            OutlinedTextField(
+                                value = errText,
+                                onValueChange = { errText = it },
+                                label = { Text("Paste compile/upload/serial error") },
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true,
+                            )
+                            OutlinedButton(
+                                enabled = !loading && errText.trim().length >= 4,
+                                onClick = {
+                                    val ruleHit = TierAEngines.matchErrorPattern(errText, repo.content)
+                                    if (ruleHit != null) {
+                                        errReply = "${ruleHit.title}: ${ruleHit.cause}\n• ${ruleHit.fixes.joinToString("\n• ")}"
+                                    } else if (!liveReady) {
+                                        errReply = AurixAiClient.UNAVAILABLE_COPY
+                                    } else {
+                                        loading = true
+                                        scope.launch {
+                                            errReply = when (val res = AurixAiClient.explainError(context, errText)) {
+                                                is NativeAiResult.Ok -> "${res.summary}\n${AurixAiClient.AI_NOTE}"
+                                                is NativeAiResult.Unavailable -> res.message
+                                            }
+                                            loading = false
+                                        }
+                                    }
+                                },
+                            ) { Text("Explain error") }
+                            errReply?.let { Text(it, fontSize = 11.sp, color = c.soft) }
+                        }
+                    }
                 }
             }
 
@@ -325,23 +504,6 @@ fun PartStudioScreen(repo: AurixRepository, partId: String) {
                 }
                 AurixCard {
                     PartWiringDiagram2DPanel(part, connections, checkResult.pinStatus, options)
-                }
-                AurixCard {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text("AI Photo Wiring Review", fontWeight = FontWeight.Bold, color = c.fg)
-                            Text("Pick a breadboard photo to verify 5V vs 3.3V & GND", fontSize = 11.sp, color = c.muted)
-                        }
-                        OutlinedButton(onClick = { photoLauncher.launch("image/*") }, enabled = !reviewingPhoto) {
-                            Text(if (reviewingPhoto) "Checking..." else "Check Photo")
-                        }
-                    }
-                    wiringReview?.let { wr ->
-                        Text("${wr.verdict}: ${wr.summary}", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = c.blueText)
-                        wr.issues.forEach { Text("• $it", fontSize = 11.sp, color = c.redText) }
-                        wr.okPoints.forEach { Text("✓ $it", fontSize = 11.sp, color = c.greenText) }
-                    }
-                    reviewError?.let { Text(it, fontSize = 11.sp, color = c.yellowText) }
                 }
             }
 
@@ -430,7 +592,6 @@ fun PartStudioScreen(repo: AurixRepository, partId: String) {
 fun SystemBenchScreen(repo: AurixRepository, initialTrackId: Int?) {
     val c = LocalAurixColors.current
     val clipboard = LocalClipboardManager.current
-    val darkTheme by repo.darkTheme.collectAsState()
     val snapshots by repo.snapshots.collectAsState()
     val guideMap = remember { repo.content.parts.associateBy { it.id } }
 
@@ -459,7 +620,6 @@ fun SystemBenchScreen(repo: AurixRepository, initialTrackId: Int?) {
         SectionHeading("3D System Bench", "Connect multiple parts, breadboard rails & divider resistors")
         Aurix3DViewport(
             modifier = Modifier.fillMaxWidth().height(320.dp),
-            darkTheme = darkTheme,
             benchParts = parts,
             benchResult = result,
             partGuides = guideMap,

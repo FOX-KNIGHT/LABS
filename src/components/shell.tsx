@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { contactEmail, isDemo } from "@/lib/env";
 import { HOST_LEVEL_LABEL, type Capability, type HostLevel } from "@/lib/types";
 import { can } from "@/lib/permissions";
-import { HostNav, MemberBottomNav, MemberTopNav, MoreMenu, SignOutButton, ThemeToggle, type HostNavItem } from "./chrome";
+import { HostNav, MemberBottomNav, MemberTopNav, MoreMenu, SignOutButton, type HostNavItem } from "./chrome";
 import { CommandPalette } from "./command-palette";
 import { OfflineStrip } from "./offline";
 import { Avatar, Badge, cn } from "./ui";
@@ -13,12 +13,8 @@ function Logo({ which, h = 28 }: { which: "gdg" | "soa"; h?: number }) {
   const w = Math.round(which === "gdg" ? (h * 409) / 198 : (h * 171) / 198);
   const alt = which === "gdg" ? "GDGoC ITER" : "S'O'A University";
   return (
-    <>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/brand/${which}-dark.png`} alt={alt} width={w} height={h} className="logo-dark" />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/brand/${which}-light.png`} alt={alt} width={w} height={h} className="logo-light" />
-    </>
+    /* eslint-disable-next-line @next/next/no-img-element */
+    <img src={`/brand/${which}-light.png`} alt={alt} width={w} height={h} />
   );
 }
 
@@ -129,7 +125,6 @@ export function PublicShell({ children, right }: { children: ReactNode; right?: 
             </Link>
             <CommandPalette scope="public" />
             {right}
-            <ThemeToggle />
           </div>
         </div>
       </header>
@@ -142,9 +137,9 @@ export function PublicShell({ children, right }: { children: ReactNode; right?: 
 }
 
 /** Authenticated member workspace shell. */
-export function MemberShell({ children, name, teamName, doubtBadge, laptopScan = false }: { children: ReactNode; name: string; teamName: string | null; doubtBadge: number; laptopScan?: boolean }) {
+export function MemberShell({ children, name, teamName, doubtBadge }: { children: ReactNode; name: string; teamName: string | null; doubtBadge: number }) {
   return (
-    <div className="flex min-h-dvh flex-col" data-laptop-scan={laptopScan ? "1" : undefined}>
+    <div className="flex min-h-dvh flex-col">
       <DemoRibbon />
       <div className="gbar" />
       <header className="bar sticky top-[env(safe-area-inset-top)] z-20 border-b border-line">
@@ -158,7 +153,6 @@ export function MemberShell({ children, name, teamName, doubtBadge, laptopScan =
             <Link href="/w/iot/account" className="hidden shrink-0 items-center gap-2 rounded-lg p-1 text-right text-sm leading-tight transition-colors hover:bg-paper-3 lg:inline-flex" title={`${name}${teamName ? ` (${teamName})` : ""} — Your account`} aria-label="Your account">
               <Avatar name={name} size={32} />
             </Link>
-            <ThemeToggle className="max-lg:hidden shrink-0" />
             <SignOutButton className="max-lg:hidden shrink-0" collapse="2xl" />
             <MoreMenu name={name} teamName={teamName} />
           </div>
@@ -219,7 +213,6 @@ export function HostShell({ children, name, level, badges }: { children: ReactNo
                 <span className="block text-xs text-muted">{HOST_LEVEL_LABEL[level]}</span>
               </span>
             </Link>
-            <ThemeToggle />
             <SignOutButton />
           </div>
         </div>

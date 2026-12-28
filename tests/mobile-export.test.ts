@@ -22,5 +22,14 @@ describe("native mobile content bundle", () => {
     expect(parsed.pinPlans).toHaveLength(PIN_PLANS.length);
     expect(parsed.sih27.ideas).toHaveLength(SIH27_IDEAS.length);
     expect(Object.keys(parsed.pathStepsByTrack)).toEqual(["1", "2", "3", "4", "5", "6"]);
+    expect(Object.keys(parsed.hints)).toHaveLength(PARTS.length);
+    expect(Object.keys(parsed.quizzes)).toHaveLength(PARTS.length);
+    expect(Object.keys(parsed.simpleGuides)).toHaveLength(PARTS.length);
+    expect(parsed.errorPatterns.length).toBeGreaterThanOrEqual(25);
+    expect(Object.keys(parsed.powerCheckItems)).toContain("no-mains");
+    expect(Object.keys(parsed.localizedGuides.hi.parts)).toHaveLength(PARTS.length);
+    expect(Object.keys(parsed.localizedGuides.or.parts)).toHaveLength(PARTS.length);
+    expect(parsed.localizedGuides.hi.machineAssisted).toBe(true);
+    expect(parsed.localizedGuides.or.reviewed).toBe(false);
   });
 });

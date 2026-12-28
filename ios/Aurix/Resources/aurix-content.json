@@ -1840,8 +1840,7 @@
           "trackId": 6,
           "role": "The controller that reads the sensors, makes the decisions, drives the outputs and sends data over Wi-Fi."
         }
-      ],
-      "recognitionHints": "A black rectangular board about 5 cm by 2.8 cm. One end has a silver metal shield (the WROOM-32 module) with a printed zigzag antenna strip beyond it. The other end has a micro-USB socket and two small push buttons marked EN and BOOT. Two rows of 15 pin holes are labelled D2, D4, VIN, 3V3, GND and so on. Do not confuse it with an Arduino Uno (bigger, with a full-size USB-B socket) or a NodeMCU ESP8266 (similar shape, but it says NodeMCU and has a smaller metal shield)."
+      ]
     },
     {
       "id": "breadboard",
@@ -1953,8 +1952,7 @@
           "trackId": 6,
           "role": "The base for the circuit and for the wires between parts."
         }
-      ],
-      "recognitionHints": "A white or ivory plastic rectangle about 16.5 cm by 5.5 cm covered with a grid of small square holes, with a groove down the middle and red and blue lines along the long edges. It has numbers and letters printed on the sides. Do not confuse it with a protoboard (a green PCB with copper pads and no groove)."
+      ]
     },
     {
       "id": "jumpers",
@@ -2058,8 +2056,7 @@
           "trackId": 6,
           "role": "Joins the ESP32, the breadboard and every sensor or output."
         }
-      ],
-      "recognitionHints": "A bundle of thin coloured wires (red, black, yellow, green and more) about 10 to 20 cm long, each with a small black plastic housing at the ends. Male ends show a metal pin, female ends show a small square socket. Sold as a ribbon or a loose set."
+      ]
     },
     {
       "id": "usb-cable",
@@ -2163,8 +2160,7 @@
           "trackId": 6,
           "role": "Powers the board and uploads your code."
         }
-      ],
-      "recognitionHints": "A black or white cable about 0.5 to 1 m long with a flat rectangular USB-A plug at one end and a small trapezoid micro-USB plug at the other. Do not confuse it with a USB-C cable (smaller, oval plug) or a power-only charging lead (looks identical, so the port test is the only way to tell)."
+      ]
     },
     {
       "id": "hcsr04",
@@ -2382,8 +2378,7 @@
           "trackId": 2,
           "role": "Placed across the door width, it confirms that a body (not a bag or an arm) crossed the doorway."
         }
-      ],
-      "recognitionHints": "A blue PCB about 45 x 20 mm with two large silver metal cylinders at the front that look like eyes, one marked T (transmitter) and one marked R (receiver). A small crystal and a chip sit on the back. Four header pins labelled VCC, Trig, Echo and GND. Easily confused with a PIR sensor (white dome) and the IR obstacle sensor (small board with a clear LED and a black LED)."
+      ]
     },
     {
       "id": "ir-obstacle",
@@ -2560,8 +2555,7 @@
           "trackId": 2,
           "role": "Two sensors about 15 cm apart across the doorway. The order in which the beams break gives the direction."
         }
-      ],
-      "recognitionHints": "A small board about 3 x 1.5 cm, usually blue or green. Two LEDs face forward: one clear (the transmitter) and one dark (the receiver). A small blue box potentiometer with a brass screw, a small LM393 chip, two tiny indicator LEDs and a 3-pin header (VCC, GND, OUT). Easily confused with the LDR module (it has a flat disc with a wavy track) and with the sound sensor."
+      ]
     },
     {
       "id": "sg90",
@@ -2750,8 +2744,7 @@
           "trackId": 4,
           "role": "Moves the latch bolt for 20 seconds, then locks again. The latch must fail secure."
         }
-      ],
-      "recognitionHints": "A small blue (or black) plastic box about 23 x 12 x 29 mm with a white plastic output spindle on top and a cable of three wires (brown, red and orange or yellow) ending in a 3-pin female connector. It is often packed with white plastic horns (a single arm, a double arm, a cross) and tiny screws. Easily confused with a DC motor or a stepper motor, which have two or five wires."
+      ]
     },
     {
       "id": "buzzer",
@@ -2935,8 +2928,7 @@
           "trackId": 6,
           "role": "Plays a short warning before the load switches off."
         }
-      ],
-      "recognitionHints": "A black plastic cylinder about 12 mm across and 9 mm high with a small hole on top, often covered by a sticker, and two legs underneath with one longer than the other. A + sign is printed on top next to the long leg. An active buzzer has a sealed black back, while a passive one shows a green circuit board underneath. Easily confused with a small electrolytic capacitor, which is taller, and with a flat piezo disc."
+      ]
     },
     {
       "id": "rc522",
@@ -3157,8 +3149,7 @@
           "trackId": 4,
           "role": "Two different authorised tags within 10 seconds unlock the cabinet. The 2 supplied tags stand in for two staff members."
         }
-      ],
-      "recognitionHints": "A blue or red PCB about 6 x 4 cm with a printed square coil (a white rectangle outline) covering most of the front, a small silver crystal and a chip, and an 8-pin header along one edge labelled SDA, SCK, MOSI, MISO, IRQ, GND, RST and 3.3V. It comes with a white credit-card-sized card and a key fob (often blue). Easily confused with a PN532 NFC board."
+      ]
     },
     {
       "id": "keypad4x4",
@@ -3369,8 +3360,7 @@
           "trackId": 4,
           "role": "Takes the second person's PIN after a card tap in a two-person unlock."
         }
-      ],
-      "recognitionHints": "A flat, thin plastic membrane keypad about 7 x 7 cm with 16 flat keys in a 4 by 4 grid (the digits 0 to 9, the letters A B C D, a star and a hash) and a ribbon cable at the bottom ending in an 8-pin connector. No components on it. Usually it has a sticky back. Easily confused with a calculator or a phone dial pad. This one has the A to D keys and a ribbon cable."
+      ]
     },
     {
       "id": "pir",
@@ -3547,8 +3537,7 @@
           "trackId": 6,
           "role": "Tracks presence in the room. Any movement resets the timer before the load switches off."
         }
-      ],
-      "recognitionHints": "A white semi-transparent dome (a Fresnel lens) about 23 mm across, on a green rectangular PCB about 32 x 24 mm. Two orange adjustment knobs, a 3-pin header (GND, OUT, VCC) and a 3-pin jumper block. A metal can with a small window sits under the dome. Easily confused with a gas sensor (metal mesh cap) and the ultrasonic sensor (two silver cylinders)."
+      ]
     },
     {
       "id": "dht11",
@@ -3723,8 +3712,7 @@
           "trackId": 6,
           "role": "Turns the fan on only when someone is present and the temperature is above the setpoint."
         }
-      ],
-      "recognitionHints": "A small blue plastic block about 15 x 12 x 5 mm with a grid of slots on the front, usually mounted on a small blue or green PCB with three pins marked + / OUT / − or VCC / DATA / GND, with a small resistor on the board. The look-alike DHT22 has a white body and is larger. Easily confused with the DHT22 and with other small sensor modules."
+      ]
     },
     {
       "id": "ldr",
@@ -3909,8 +3897,7 @@
           "trackId": 6,
           "role": "Allows the lights to switch on only when the room is dark."
         }
-      ],
-      "recognitionHints": "A small blue or green PCB about 3 x 1.5 cm. At the front is a flat round light-dependent resistor (a tiny disc, orange or brown, with a wavy snake-like track on top). A blue potentiometer with a brass screw, an LM393 chip, two tiny LEDs and a 4-pin header marked VCC, GND, DO, AO. Looks like the IR obstacle module and the sound sensor, but the disc with the wavy track is the sign."
+      ]
     },
     {
       "id": "mq2",
@@ -4123,8 +4110,7 @@
           "trackId": 5,
           "role": "Detects smoke in the cabinet. It needs a warm-up, a clean-air calibration and a divider on its analog output."
         }
-      ],
-      "recognitionHints": "A blue PCB about 3.2 x 2.2 cm with a large silver metal mesh cap on top (a cylinder about 1 cm across with fine stainless mesh and a plastic base). A blue potentiometer with a brass screw, an LM393 chip, two small LEDs and a 4-pin header marked VCC, GND, DO, AO. Easily confused with the LDR module, but the metal mesh cap is the sign. Other MQ sensors look the same with a different label on the cap."
+      ]
     },
     {
       "id": "relay",
@@ -4319,8 +4305,7 @@
           "trackId": 6,
           "role": "Switches a 5 V fan or lamp when the room is empty or occupied."
         }
-      ],
-      "recognitionHints": "A blue (or green or black) PCB about 5 x 4 cm with a large blue cube-shaped relay in the middle, marked SRD-05VDC-SL-C with 10A 250VAC. A green or blue 3-way screw terminal block (COM, NO, NC) on one side, a 3-pin header (VCC, GND, IN) on the other side, a red power LED and a second LED for the relay. Easily confused with a motor driver or a power supply module. The big blue cube is the sign."
+      ]
     },
     {
       "id": "oled",
@@ -4344,7 +4329,7 @@
         "Wire VCC to 3V3, GND to GND, SDA to GPIO 21 and SCL to GPIO 22.",
         "Install two libraries from the Library Manager: Adafruit SSD1306 and Adafruit GFX Library.",
         "Upload the hello sketch. The word AURIX should appear on the screen.",
-        "If the screen stays blank, upload the I2C scanner sketch. It prints the address of the display, usually 0x3C.",
+        "If the screen stays blank, upload the I2C address finder sketch. It prints the address of the display, usually 0x3C.",
         "Keep the text short and large. Symbols and numbers can be read at a glance."
       ],
       "tryThis": [
@@ -4467,9 +4452,9 @@
           ]
         },
         {
-          "id": "scanner",
-          "title": "I2C scanner: find the address",
-          "filename": "i2c_scanner.ino",
+          "id": "i2c-finder",
+          "title": "I2C address finder: find the address",
+          "filename": "i2c_finder.ino",
           "libraries": [],
           "code": "#include <Wire.h>\n\nvoid setup() {\n  Serial.begin(115200);\n  Wire.begin(21, 22);\n  Serial.println(\"Scanning...\");\n  for (byte address = 1; address < 127; address++) {\n    Wire.beginTransmission(address);\n    if (Wire.endTransmission() == 0) {\n      Serial.print(\"Found a device at 0x\");\n      Serial.println(address, HEX);\n    }\n  }\n  Serial.println(\"Done\");\n}\n\nvoid loop() {\n}\n",
           "explain": [
@@ -4499,7 +4484,7 @@
         },
         {
           "mistake": "The sketch says OLED not found.",
-          "fix": "Run the I2C scanner and use the address it prints, which may be 0x3D."
+          "fix": "Run the I2C address finder and use the address it prints, which may be 0x3D."
         },
         {
           "mistake": "VCC on VIN.",
@@ -4515,8 +4500,7 @@
           "trackId": 6,
           "role": "Shows the room state (Empty, Entering, Present, Lingering) and the timer."
         }
-      ],
-      "recognitionHints": "A very small module about 27 x 27 mm, usually a blue or black PCB with a black glass rectangle of about 0.96 inch (128 x 64 pixels) that glows white, blue or yellow and blue when on. A 4-pin header along one edge labelled GND, VCC, SCL, SDA. A thin ribbon joins the glass to the board. Easily confused with a 16x2 character LCD (much bigger, 16 pins) and a 1.3 inch OLED."
+      ]
     },
     {
       "id": "storage-box",
@@ -4616,8 +4600,7 @@
           "trackId": 6,
           "role": "Keeps the team's kit safe and holds the finished unit."
         }
-      ],
-      "recognitionHints": "A clear or light grey plastic box with a hinged lid and many small compartments inside, about the size of a paperback book. Often used for screws or fishing tackle."
+      ]
     },
     {
       "id": "basic-kit",
@@ -4698,8 +4681,7 @@
           "fix": "Return it at the end of each session so other teams can use it."
         }
       ],
-      "usedIn": [],
-      "recognitionHints": "A small tray or bag with 5 mm LEDs in red, green, yellow and blue, many small beige resistors with coloured bands, and small black square push buttons with four legs. Not to be confused with the sensor modules: these parts have no board, only legs."
+      "usedIn": []
     },
     {
       "id": "multimeter",
@@ -4775,8 +4757,7 @@
           "fix": "Start at the highest DC range and step down."
         }
       ],
-      "usedIn": [],
-      "recognitionHints": "A handheld digital multimeter: a yellow or black plastic body with a small LCD screen, a large round dial with a ring of symbols and three input sockets at the bottom, with a red and a black cable ending in pointed probes."
+      "usedIn": []
     }
   ],
   "hotspots": {
@@ -8265,8 +8246,3248 @@
       ]
     }
   ],
+  "hints": {
+    "esp32": [
+      {
+        "taskTitle": "Blink the on-board LED",
+        "hints": [
+          "Check which pin controls the built-in blue LED on this DevKit.",
+          "The on-board LED is wired to GPIO2 and needs pinMode(2, OUTPUT) in setup().",
+          "Inside loop(), call digitalWrite(2, HIGH); delay(500); digitalWrite(2, LOW); delay(500);"
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "Read a button",
+        "hints": [
+          "A floating input flips randomly when nothing is pressed.",
+          "Use INPUT_PULLUP so the pin reads HIGH at rest and LOW when pressed to GND.",
+          "Connect one button leg to GPIO18 and the other to GND; check digitalRead(18) == LOW."
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "Go online",
+        "hints": [
+          "The ESP32 radio only connects to 2.4 GHz networks, not 5 GHz-only hotspots.",
+          "Print WiFi.status() dots in Serial at 115200 baud while connecting so you see progress.",
+          "Call WiFi.begin(ssid, pass); wait until WiFi.status() == WL_CONNECTED, then print WiFi.localIP()."
+        ],
+        "reviewed": false
+      }
+    ],
+    "breadboard": [
+      {
+        "taskTitle": "Map the rows",
+        "hints": [
+          "Remember which holes share metal clips under the plastic.",
+          "Five holes labeled a–e on one side of the center gap are joined together; f–j are separate.",
+          "Put one multimeter probe in 10a and test 10e (beeps), then 10f (silent) and 11a (silent)."
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "Check the rails",
+        "hints": [
+          "Some 830-point breadboards split the side power rails in half.",
+          "Look at the red and blue stripe along the edge; a gap in the printed line means a split rail.",
+          "Test continuity from hole 1 to hole 50 on the red rail; add a short jumper across the gap if silent."
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "Build a tidy layout",
+        "hints": [
+          "Keep power rails clearly assigned before adding signals.",
+          "Run 3V3/VIN to red, GND to blue, and keep signal jumpers short and flat against the board.",
+          "Place the ESP32 straddling the center gap, power sensors on one side, and colour-code GND black/brown."
+        ],
+        "reviewed": false
+      }
+    ],
+    "jumpers": [
+      {
+        "taskTitle": "Test every wire",
+        "hints": [
+          "Cheap jumpers sometimes fail invisibly inside the crimped collar.",
+          "Set your multimeter to continuity (beep) mode and probe both metal ends.",
+          "Touch the probes together first to confirm the beep, then gently wiggle each wire while testing it."
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "Colour code a circuit",
+        "hints": [
+          "Consistent colours catch reversed power wires before you plug in USB.",
+          "Keep red for power, black or brown for GND, and distinct colours for data lines.",
+          "Keep red on 3V3/VIN, black on GND, yellow/blue on I2C SDA/SCL, and orange/green on sensor signals."
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "Cut the clutter",
+        "hints": [
+          "Tall looping wires snag easily and pull out loose headers.",
+          "Use male-to-male wires on the breadboard and female-to-male only to off-board headers.",
+          "Bundle signal runs flat along the board edge and pull wires out by the black plastic housing, not the wire."
+        ],
+        "reviewed": false
+      }
+    ],
+    "usb-cable": [
+      {
+        "taskTitle": "Tell data from power-only",
+        "hints": [
+          "Charging cables light the red LED on the ESP32 but never show a COM port.",
+          "Open Device Manager / port list before and after plugging in the board.",
+          "If no new USB serial port appears after trying another USB slot, swap to a known data cable."
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "Power bank test",
+        "hints": [
+          "Many power banks shut off automatically when current draw is very small.",
+          "Watch the ESP32 power LED for 30 seconds after unplugging from the laptop.",
+          "Run the board on USB from your laptop during debugging, and verify a power bank stays awake when idle."
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "Find the brown-out",
+        "hints": [
+          "Check Serial Monitor when the board suddenly restarts while Wi-Fi or a servo starts.",
+          "A message saying 'Brownout detector was triggered' points to voltage sagging under peak load.",
+          "Try a shorter thicker USB data cable and keep servos off the 3V3 rail (power them from 5 V VIN)."
+        ],
+        "reviewed": false
+      }
+    ],
+    "hcsr04": [
+      {
+        "taskTitle": "Ruler test",
+        "hints": [
+          "Hold a flat hard book perpendicular to the two metal transducers.",
+          "Compare Serial distance readings against a ruler at 10 cm, 25 cm, and 50 cm.",
+          "Sound travels ~0.0343 cm/µs round-trip, so divide pulseIn(ECHO, HIGH) * 0.0343 by 2.0."
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "Median filter",
+        "hints": [
+          "Single ultrasonic echoes sometimes jump sharply on angled surfaces.",
+          "Take five quick readings, sort them, and pick the middle value instead of averaging spikes.",
+          "Store 5 readings in an array, wait 60 ms between pings, sort ascending, and return samples[2]."
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "Closer means faster",
+        "hints": [
+          "Link the measured distance to an alert interval.",
+          "Map shorter distances to shorter delays between buzzer chirps (avoid blocking forever with huge delays).",
+          "If distance < 50 cm, set interval = map(dist, 5, 50, 80, 600) and beep when millis() passes lastBeep + interval."
+        ],
+        "reviewed": false
+      }
+    ],
+    "ir-obstacle": [
+      {
+        "taskTitle": "Find the range",
+        "hints": [
+          "Remember the small blue potentiometer adjusts detection sensitivity.",
+          "Test against a white card versus a dark matte cloth at different distances.",
+          "Turn the trimmer slowly while watching the second green indicator LED switch on and off at your target gap."
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "Count the passes",
+        "hints": [
+          "Counting whenever OUT == LOW counts the same hand hundreds of times per second.",
+          "Count only the transition edge from HIGH (clear) to LOW (blocked).",
+          "Track lastState = HIGH; increment count only when curState == LOW && lastState == HIGH, then wait 30 ms."
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "Which way?",
+        "hints": [
+          "One sensor tells you someone passed, not their direction.",
+          "Place two IR modules a few centimetres apart in a row along the doorway.",
+          "If sensor A triggers before sensor B, count an entry; if B triggers before A, count an exit."
+        ],
+        "reviewed": false
+      }
+    ],
+    "sg90": [
+      {
+        "taskTitle": "Sweep",
+        "hints": [
+          "Check your servo wire colours: brown is GND, red is 5 V (VIN), orange is signal.",
+          "Attach the ESP32Servo library to a safe PWM pin and step the angle smoothly.",
+          "Loop angle from 0 to 180 and back with servo.write(angle); delay(15);"
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "Barrier arm",
+        "hints": [
+          "Real arms rarely need the full 0–180° swing and can jam against the box.",
+          "Limit angles to a safe range like 10° (closed) and 95° (open).",
+          "Start closed in setup(), open to 95° when triggered, and return to 10° after a clear delay."
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "Timed latch",
+        "hints": [
+          "Avoid delay(5000) so buttons and sensors stay responsive while the arm is open.",
+          "Store the timestamp when you opened the gate using millis().",
+          "Check if (isOpen && millis() - openedAt >= 3000) { servo.write(CLOSED_ANGLE); isOpen = false; }"
+        ],
+        "reviewed": false
+      }
+    ],
+    "buzzer": [
+      {
+        "taskTitle": "Three beeps",
+        "hints": [
+          "Active buzzers make a tone from plain digital HIGH/LOW; passive buzzers need a frequency.",
+          "Loop three times toggling the signal pin with short on and off waits.",
+          "for (int i = 0; i < 3; i++) { digitalWrite(PIN, HIGH); delay(120); digitalWrite(PIN, LOW); delay(120); }"
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "Closer means faster",
+        "hints": [
+          "Pair a distance or threshold check with a changing pause between chirps.",
+          "Use millis() to trigger short beeps faster as the object nears.",
+          "Beep for 60 ms every map(constrain(dist, 5, 50), 5, 50, 80, 500) ms."
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "Confirm and reject",
+        "hints": [
+          "Users distinguish success from failure faster by rhythm than by looking at a screen.",
+          "Use one crisp short beep for accepted and two longer low beeps for rejected.",
+          "Write confirmBeep() (1×100 ms) and rejectBeep() (2×250 ms with a 100 ms gap), or use tone() on a passive buzzer."
+        ],
+        "reviewed": false
+      }
+    ],
+    "rc522": [
+      {
+        "taskTitle": "Read a UID",
+        "hints": [
+          "Double-check the supply rail FIRST: RC522 is strictly 3.3 V.",
+          "Use default VSPI pins (SCK 18, MISO 19, MOSI 23, SDA/SS 5) and RST on GPIO22.",
+          "Call mfrc522.PICC_IsNewCardPresent() && mfrc522.PICC_ReadCardSerial(), then print mfrc522.uid.uidByte in hex."
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "Guest list",
+        "hints": [
+          "Compare the scanned UID string against a small array of allowed card IDs.",
+          "Format each byte as two uppercase hex digits so leading zeros match reliably.",
+          "Store allowed tags like const char* ALLOWED[] = {\"A1B2C3D4\"}; and loop with strcmp() to grant or deny."
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "No double taps",
+        "hints": [
+          "Holding a card against the reader triggers repeated reads every loop cycle.",
+          "Remember the last UID and when it was scanned, or halt the card after reading.",
+          "Call mfrc522.PICC_HaltA() and ignore the same UID for 2000 ms using millis()."
+        ],
+        "reviewed": false
+      }
+    ],
+    "keypad4x4": [
+      {
+        "taskTitle": "Key echo",
+        "hints": [
+          "Avoid input-only pins (34–39) on row pins that need internal pull-ups or output drive.",
+          "Verify all 4 row pins and 4 column pins in your Keypad library arrays match your physical header order.",
+          "Call char k = keypad.getKey(); and if (k) Serial.println(k);"
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "PIN entry",
+        "hints": [
+          "Collect digits into a String buffer until the user presses the submit key (like '#').",
+          "Use '*' to clear the buffer if someone makes a typo.",
+          "On digit keys append to entered (max length 4); on '#' compare entered == \"1234\" and clear entered."
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "Three strikes",
+        "hints": [
+          "Count consecutive wrong PIN attempts and reset the count on a valid PIN.",
+          "When strikes reach 3, ignore keypad input until a cooldown window finishes.",
+          "Store lockUntil = millis() + 10000; while (millis() < lockUntil) skip accepting '#'."
+        ],
+        "reviewed": false
+      }
+    ],
+    "pir": [
+      {
+        "taskTitle": "Find the range",
+        "hints": [
+          "Wait ~30–60 seconds after powering the PIR so it calibrates to the room.",
+          "Keep the module still and face it away from direct sunlight or warm air vents.",
+          "Walk across its dome laterally (side-to-side works best) and note the distance where OUT turns HIGH."
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "Sit still",
+        "hints": [
+          "PIR sensors detect changes in heat, not stationary people.",
+          "Notice how long OUT stays HIGH after motion stops (controlled by the time trimmer).",
+          "Time the hold period in Serial when you sit perfectly still after waving your hand."
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "Wake and sleep",
+        "hints": [
+          "Hold an LED or OLED awake for a grace window after the last motion trigger.",
+          "Record lastMotion = millis() whenever digitalRead(PIR_PIN) == HIGH.",
+          "Keep the display awake while millis() - lastMotion < 15000, then clear or sleep it."
+        ],
+        "reviewed": false
+      }
+    ],
+    "dht11": [
+      {
+        "taskTitle": "Breath test",
+        "hints": [
+          "DHT11 updates slowly — never poll it faster than once every 1–2 seconds.",
+          "Check for isnan(temp) || isnan(hum) before printing so wiring glitches show clearly.",
+          "Print temperature and humidity every 2000 ms, then gently exhale near the blue grille to see humidity jump."
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "Check it against a thermometer",
+        "hints": [
+          "Low-cost DHT11 sensors typically differ by ±1–2 °C from a reference reading.",
+          "Leave both sensors side-by-side away from your laptop exhaust for two minutes.",
+          "Write down Expected (reference), Measured (DHT11), and Error = Measured - Expected in your test log."
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "Fan with a gap",
+        "hints": [
+          "Switching on and off at one exact number makes relays chatter loudly.",
+          "Use hysteresis: a higher threshold to turn on and a lower threshold to turn off.",
+          "Turn ON when temp >= 30.0 and turn OFF only when temp <= 28.0."
+        ],
+        "reviewed": false
+      }
+    ],
+    "ldr": [
+      {
+        "taskTitle": "Light meter",
+        "hints": [
+          "Use an ADC1 pin (GPIO32, 33, 34, 35, 36, or 39) if Wi-Fi will be enabled.",
+          "Print raw analogRead() values in bright room light and while covering the LDR with your palm.",
+          "Record both numbers to pick a midpoint threshold halfway between bright and dark."
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "Door detector",
+        "hints": [
+          "Check whether your module reads higher or lower when light drops.",
+          "Most LDR modules trigger a sharp drop or rise inside a closed box or cabinet.",
+          "Flag door-open when the light reading crosses your measured dark midpoint for more than 200 ms."
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "Smooth it",
+        "hints": [
+          "Room lights flicker slightly and make raw readings bounce.",
+          "Average the last 8–10 samples before comparing against your threshold.",
+          "Keep a running sum or use ema = 0.8 * ema + 0.2 * analogRead(PIN) every 100 ms."
+        ],
+        "reviewed": false
+      }
+    ],
+    "mq2": [
+      {
+        "taskTitle": "Find your baseline",
+        "hints": [
+          "The internal heater needs warm-up time before readings settle.",
+          "Power VCC from 5 V (VIN) and ALWAYS put a voltage divider on AO/DO before entering an ESP32 pin.",
+          "Read clean-air values every 5 seconds for 2–3 minutes and note the steady baseline."
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "Smoke test",
+        "hints": [
+          "Never use open flame near the breadboard; use a blown-out incense stick or alcohol wipe vapour.",
+          "Watch both the raw AO number and the DO LED as vapour passes nearby.",
+          "Record baseline, peak reading, and recovery time back to baseline in your test log."
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "Alarm with a gap",
+        "hints": [
+          "Gas readings drift slightly around a single trigger point.",
+          "Trigger the alarm well above baseline, and silence it only after reading drops lower.",
+          "Sound alarm when value > baseline + 250; clear alarm when value < baseline + 120."
+        ],
+        "reviewed": false
+      }
+    ],
+    "relay": [
+      {
+        "taskTitle": "Click test",
+        "hints": [
+          "Test only the low-voltage click and indicator LED first — keep COM/NO/NC completely empty.",
+          "Many 5 V relay boards are active-LOW (LOW clicks on, HIGH turns off).",
+          "Toggle the IN pin every 2 seconds and listen for a crisp click as the LED alternates."
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "Fan on a timer",
+        "hints": [
+          "Use a small 5 V DC USB fan or LED test load — NEVER mains AC power.",
+          "Track the start time with millis() instead of blocking inside delay().",
+          "Set IN to the ON level, save startedAt = millis(), and switch OFF when millis() - startedAt >= 5000."
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "Safe start",
+        "hints": [
+          "Avoid boot-strapping pins that glitch briefly when the ESP32 resets.",
+          "Write the OFF state to the output pin BEFORE or right as you call pinMode(PIN, OUTPUT).",
+          "Use digitalWrite(RELAY_PIN, HIGH); pinMode(RELAY_PIN, OUTPUT); on an active-LOW relay so it stays off at boot."
+        ],
+        "reviewed": false
+      }
+    ],
+    "oled": [
+      {
+        "taskTitle": "Hello",
+        "hints": [
+          "Verify I2C wires: SDA to GPIO21 and SCL to GPIO22, and power from 3V3.",
+          "Run the I2C address finder sketch if the screen stays black (usually 0x3C).",
+          "Call display.begin(SSD1306_SWITCHCAPVCC, 0x3C), clearDisplay(), println(\"Hello\"), and display()."
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "Live number",
+        "hints": [
+          "Drawing new text on top of old text turns into a solid white block.",
+          "Call display.clearDisplay() before printing each updated frame.",
+          "Update only every 250 ms or when the number changes, ending every update with display.display()."
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "Status screen",
+        "hints": [
+          "Keep the top 16 pixels (often yellow on dual-colour panels) for a clean header.",
+          "Split the screen into title, main reading, and one short status/alert line.",
+          "Draw cursor (0,0) text size 1 for header, (0,20) size 2 for the reading, and (0,48) size 1 for state."
+        ],
+        "reviewed": false
+      }
+    ],
+    "storage-box": [
+      {
+        "taskTitle": "Check the list",
+        "hints": [
+          "Tick off every module against your track kit sheet before leaving the desk.",
+          "Check small loose parts (tags, buzzer, jumper bundles) first.",
+          "Verify the ESP32, USB data cable, breadboard, and multimeter are all accounted for in writing."
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "Plan the layout",
+        "hints": [
+          "Keep sharp header pins away from screens and flexible sensor domes.",
+          "Put heavy items on the bottom and delicate displays in their foam or small zip bag.",
+          "Separate ESP32/OLED in anti-static sleeve or corner compartment from loose resistors and wires."
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "Pack for Demo Day",
+        "hints": [
+          "Think about what breaks during a live 3-minute demo.",
+          "Include a short flat screwdriver (for relay/trimmers), label tape, and your printed pin map.",
+          "Test power-up right out of the box once packed so you know nothing snagged."
+        ],
+        "reviewed": false
+      }
+    ],
+    "basic-kit": [
+      {
+        "taskTitle": "Read the bands",
+        "hints": [
+          "Read starting from the end opposite the gold or silver tolerance band.",
+          "Use the Workzone resistor decoder to double-check colours under bright light.",
+          "Confirm ohm values with the multimeter resistance setting before putting a resistor in a divider."
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "Make a divider",
+        "hints": [
+          "Two resistors reduce a 5 V signal down safely near 3.3 V for an ESP32 input.",
+          "Place R1 (1 kΩ) from 5 V signal to the junction and R2 (2 kΩ) from junction to GND.",
+          "Measure junction-to-GND with your multimeter: 5.0 × 2 / (1 + 2) ≈ 3.33 V."
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "Button and LED",
+        "hints": [
+          "An LED needs a series resistor (220 Ω or 330 Ω) so it does not burn out or overload the pin.",
+          "Long LED leg is positive (anode -> resistor -> GPIO); short flat edge is negative (cathode -> GND).",
+          "Wire button between GPIO18 and GND using INPUT_PULLUP; turn LED on whenever digitalRead(18) == LOW."
+        ],
+        "reviewed": false
+      }
+    ],
+    "multimeter": [
+      {
+        "taskTitle": "Measure the rails",
+        "hints": [
+          "Set the dial to DC Voltage (V with straight/dashed line, 20 V range).",
+          "Put the black probe in COM and hold it firmly on any GND pin.",
+          "Touch the red probe to 3V3 (expect ~3.2–3.4 V) and VIN (expect ~4.7–5.2 V on USB)."
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "Check a divider",
+        "hints": [
+          "Always check divider output voltage BEFORE wiring the junction to an ESP32 GPIO.",
+          "Keep black probe on GND and measure the middle point between R1 and R2.",
+          "Confirm the reading is ≤ 3.35 V before connecting that node to your board."
+        ],
+        "reviewed": false
+      },
+      {
+        "taskTitle": "Trace a fault",
+        "hints": [
+          "Unplug USB before switching the multimeter to continuity (beep) mode.",
+          "Check for accidental shorts between 3V3/VIN and GND first.",
+          "Then test each wire end-to-end from the sensor pin to the ESP32 header pin to spot broken jumpers."
+        ],
+        "reviewed": false
+      }
+    ]
+  },
+  "quizzes": {
+    "esp32": [
+      {
+        "q": "What voltage level do ESP32 GPIO input pins safely tolerate?",
+        "options": [
+          "3.3 V maximum",
+          "5.0 V directly",
+          "9.0 V directly",
+          "12.0 V directly"
+        ],
+        "answer": 0,
+        "explain": "ESP32 logic is 3.3 V; feeding 5 V directly into a GPIO pin can damage it.",
+        "reviewed": false
+      },
+      {
+        "q": "Which ADC group continues to work reliably while Wi-Fi is switched on?",
+        "options": [
+          "ADC1 (GPIO32–39)",
+          "ADC2 (GPIO0, 2, 4, 12–15, 25–27)",
+          "Both ADC1 and ADC2 equally",
+          "Internal flash pins GPIO6–11"
+        ],
+        "answer": 0,
+        "explain": "Wi-Fi shares the ADC2 hardware, so use ADC1 pins for analog reads when online.",
+        "reviewed": false
+      },
+      {
+        "q": "Which Wi-Fi band does the ESP32-WROOM-32 support?",
+        "options": [
+          "2.4 GHz only",
+          "5 GHz only",
+          "Dual-band 2.4 GHz and 5 GHz",
+          "6 GHz Wi-Fi 6E"
+        ],
+        "answer": 0,
+        "explain": "The ESP32 radio only joins 2.4 GHz networks.",
+        "reviewed": false
+      },
+      {
+        "q": "What is special about GPIO34, GPIO35, GPIO36, and GPIO39?",
+        "options": [
+          "They are input-only with no internal pull-up",
+          "They drive 5 V motors directly",
+          "They control the built-in blue LED",
+          "They are reserved for I2C"
+        ],
+        "answer": 0,
+        "explain": "Input-only pins cannot output signals or turn on INPUT_PULLUP.",
+        "reviewed": false
+      }
+    ],
+    "breadboard": [
+      {
+        "q": "On a standard 830-point breadboard, which holes in row 10 are connected underneath?",
+        "options": [
+          "10a–10e together, and 10f–10j together separately",
+          "All holes 10a–10j in one strip",
+          "Column a from row 1 to row 63",
+          "Only holes with matching colours"
+        ],
+        "answer": 0,
+        "explain": "The center groove separates the left five holes (a–e) from the right five (f–j).",
+        "reviewed": false
+      },
+      {
+        "q": "Why should the ESP32 straddle the center groove?",
+        "options": [
+          "To keep opposite pin rows electrically separated",
+          "To cool the USB chip underneath",
+          "To boost Wi-Fi antenna range",
+          "To connect all GND pins together"
+        ],
+        "answer": 0,
+        "explain": "Placing both rows on the same side shorts opposite pins through the 5-hole strips.",
+        "reviewed": false
+      },
+      {
+        "q": "What does a break in the painted red/blue rail line along the edge usually mean?",
+        "options": [
+          "The power rail is split into two disconnected halves",
+          "That section carries 5 V AC",
+          "Those holes are grounded automatically",
+          "The breadboard is damaged"
+        ],
+        "answer": 0,
+        "explain": "Add a short jumper bridge across the middle gap if you want one continuous rail.",
+        "reviewed": false
+      },
+      {
+        "q": "What should you do before changing wires on a breadboard?",
+        "options": [
+          "Unplug USB power first",
+          "Press BOOT while pulling wires",
+          "Switch to 115200 baud",
+          "Bridge red and blue rails"
+        ],
+        "answer": 0,
+        "explain": "Working unpowered prevents accidental shorts while sliding metal tips.",
+        "reviewed": false
+      }
+    ],
+    "jumpers": [
+      {
+        "q": "Which colour convention helps catch reversed power connections fastest?",
+        "options": [
+          "Red for power, black or brown for GND",
+          "All wires the same colour",
+          "Blue for 5 V, red for GND",
+          "Yellow only for GND"
+        ],
+        "answer": 0,
+        "explain": "Consistent red (+)/black (GND) makes power mistakes stand out immediately.",
+        "reviewed": false
+      },
+      {
+        "q": "How should you remove a jumper wire from a pin header?",
+        "options": [
+          "Pull by the plastic connector housing",
+          "Yank straight on the thin middle wire",
+          "Twist sideways until it snaps loose",
+          "Pry with a metal screwdriver while powered"
+        ],
+        "answer": 0,
+        "explain": "Pulling on the wire weakens the hidden crimp joint inside the collar.",
+        "reviewed": false
+      },
+      {
+        "q": "Which multimeter mode catches a broken jumper wire reliably?",
+        "options": [
+          "Continuity (beep) mode while unpowered",
+          "AC voltage 750 V",
+          "Current 10 A mode",
+          "Diode mode across USB"
+        ],
+        "answer": 0,
+        "explain": "Continuity beeps only when the conductor inside is intact end-to-end.",
+        "reviewed": false
+      },
+      {
+        "q": "Which jumper type plugs straight from a breadboard hole to a male sensor header pin?",
+        "options": [
+          "Male-to-female (M-F)",
+          "Female-to-female (F-F)",
+          "Male-to-male (M-M)",
+          "Micro-USB OTG"
+        ],
+        "answer": 0,
+        "explain": "The male end enters the breadboard and the female socket slides onto the sensor pin.",
+        "reviewed": false
+      }
+    ],
+    "usb-cable": [
+      {
+        "q": "What happens if you plug in an ESP32 with a charge-only USB cable?",
+        "options": [
+          "Power LED turns on, but no serial COM port appears",
+          "Code uploads at twice the speed",
+          "The ESP32 switches to 5 GHz Wi-Fi",
+          "GPIO pins output 5 V"
+        ],
+        "answer": 0,
+        "explain": "Charge-only cables omit the D+/D- data wires required for flashing and Serial Monitor.",
+        "reviewed": false
+      },
+      {
+        "q": "What does 'Brownout detector was triggered' in Serial Monitor usually signal?",
+        "options": [
+          "USB voltage dropped under load from Wi-Fi, servo, or a weak cable",
+          "A syntax error inside setup()",
+          "Wrong OLED address 0x3D",
+          "Button pull-up missing"
+        ],
+        "answer": 0,
+        "explain": "Thin or long cables drop voltage during current spikes and reset the chip.",
+        "reviewed": false
+      },
+      {
+        "q": "How much current does a typical standard laptop USB 2.0 port supply safely?",
+        "options": [
+          "Around 500 mA at 5 V",
+          "5 A at 12 V",
+          "20 mA at 3.3 V",
+          "10 A at 5 V"
+        ],
+        "answer": 0,
+        "explain": "Staying below 500 mA prevents brownouts and port shutdowns.",
+        "reviewed": false
+      },
+      {
+        "q": "Why might a portable power bank turn your ESP32 off after 30 seconds?",
+        "options": [
+          "Auto-shutoff triggers when idle current draw is very low",
+          "Power banks emit 2.4 GHz interference",
+          "Power banks only output AC",
+          "USB data pins block battery power"
+        ],
+        "answer": 0,
+        "explain": "Many phone banks sleep when they detect small microcontroller currents.",
+        "reviewed": false
+      }
+    ],
+    "hcsr04": [
+      {
+        "q": "Why does HC-SR04 ECHO need a voltage divider before reaching an ESP32 GPIO?",
+        "options": [
+          "ECHO outputs 5 V, which exceeds the ESP32 3.3 V pin limit",
+          "ECHO outputs AC sine waves",
+          "It boosts echo speed underwater",
+          "TRIG cannot pulse without a divider"
+        ],
+        "answer": 0,
+        "explain": "A 1 kΩ + 2 kΩ divider steps 5 V safely down to about 3.33 V.",
+        "reviewed": false
+      },
+      {
+        "q": "Which rail should power the HC-SR04 VCC pin?",
+        "options": [
+          "5 V (VIN)",
+          "3V3 pin",
+          "GPIO2",
+          "EN pin"
+        ],
+        "answer": 0,
+        "explain": "Standard HC-SR04 modules require 5 V to trigger reliable ultrasonic bursts.",
+        "reviewed": false
+      },
+      {
+        "q": "Why do we divide pulseIn(ECHO, HIGH) * 0.0343 by 2?",
+        "options": [
+          "The sound travels to the object and back again",
+          "The sensor fires two pulses per reading",
+          "ESP32 clock runs twice as fast",
+          "To convert millimetres into metres"
+        ],
+        "answer": 0,
+        "explain": "Echo duration is round-trip time, so one-way distance is half.",
+        "reviewed": false
+      },
+      {
+        "q": "Why is a median of 5 readings better than a single reading?",
+        "options": [
+          "It drops wild spike echoes cleanly",
+          "It doubles the maximum range to 20 m",
+          "It bypasses the need for GND",
+          "It removes the need for a voltage divider"
+        ],
+        "answer": 0,
+        "explain": "Sorting 5 samples and picking the middle ignores occasional missed or bounced pings.",
+        "reviewed": false
+      }
+    ],
+    "ir-obstacle": [
+      {
+        "q": "Which surface tends to absorb IR light and shorten detection range?",
+        "options": [
+          "Dark matte black cloth",
+          "Glossy white card",
+          "Brushed aluminium foil",
+          "Plain white printer paper"
+        ],
+        "answer": 0,
+        "explain": "Matte black surfaces absorb infrared instead of bouncing it back to the receiver.",
+        "reviewed": false
+      },
+      {
+        "q": "What does the small blue trimmer potentiometer on the module adjust?",
+        "options": [
+          "Detection distance threshold",
+          "Wi-Fi transmit power",
+          "Serial baud rate",
+          "Audio beep volume"
+        ],
+        "answer": 0,
+        "explain": "Turning the trimmer changes the comparator reference voltage for the trigger LED.",
+        "reviewed": false
+      },
+      {
+        "q": "Why should a pass counter detect the HIGH-to-LOW edge instead of reading LOW continuously?",
+        "options": [
+          "Otherwise one hand held briefly gets counted hundreds of times",
+          "Reading LOW damages the receiver",
+          "Edge counting saves 5 V power",
+          "The sensor cannot hold LOW state"
+        ],
+        "answer": 0,
+        "explain": "Counting only transitions turns one pass into exactly one count.",
+        "reviewed": false
+      },
+      {
+        "q": "What can confuse an IR obstacle sensor outdoors?",
+        "options": [
+          "Direct sunlight containing infrared light",
+          "Quiet room acoustics",
+          "Barometric pressure changes",
+          "Cold ambient humidity"
+        ],
+        "answer": 0,
+        "explain": "Sunlight carries strong IR wavelengths that can trigger or blind the photodiode.",
+        "reviewed": false
+      }
+    ],
+    "sg90": [
+      {
+        "q": "Which wire colours on an SG90 servo match GND, 5 V power, and Signal?",
+        "options": [
+          "Brown = GND, Red = 5 V, Orange = Signal",
+          "Red = GND, Brown = Signal, Orange = 5 V",
+          "Orange = GND, Red = Signal, Brown = 5 V",
+          "Black = 5 V, White = GND, Red = Signal"
+        ],
+        "answer": 0,
+        "explain": "Darkest wire (brown) is always GND, middle (red) is power, light (orange) is signal.",
+        "reviewed": false
+      },
+      {
+        "q": "Which library should you use to drive an SG90 servo on an ESP32?",
+        "options": [
+          "ESP32Servo",
+          "AVR SoftwareServo",
+          "EEPROM",
+          "SD"
+        ],
+        "answer": 0,
+        "explain": "Standard Arduino Servo.h targets AVR boards, not ESP32 timers.",
+        "reviewed": false
+      },
+      {
+        "q": "Which supply pin should power the SG90 servo red wire?",
+        "options": [
+          "5 V (VIN), not 3V3",
+          "3V3 pin",
+          "Any GPIO pin set HIGH",
+          "GPIO34"
+        ],
+        "answer": 0,
+        "explain": "Motor stall spikes draw hundreds of mA and would brown out the 3V3 regulator.",
+        "reviewed": false
+      },
+      {
+        "q": "Why should you avoid twisting the SG90 plastic horn forcefully while unpowered?",
+        "options": [
+          "It can strip the small internal nylon gears",
+          "It erases ESP32 flash memory",
+          "It flips the pin polarity permanently",
+          "It shorts the breadboard rails"
+        ],
+        "answer": 0,
+        "explain": "The tiny plastic gearbox is easy to damage with hand torque.",
+        "reviewed": false
+      }
+    ],
+    "buzzer": [
+      {
+        "q": "What is the key difference between an active buzzer and a passive buzzer?",
+        "options": [
+          "Active beeps on plain HIGH; passive needs a frequency wave like tone()",
+          "Passive runs on 230 V AC",
+          "Active only works with I2C",
+          "Passive has a built-in Wi-Fi chip"
+        ],
+        "answer": 0,
+        "explain": "Active buzzers include an internal oscillator; passive ones need PWM/tone() to play notes.",
+        "reviewed": false
+      },
+      {
+        "q": "How do you identify the positive leg of a buzzer?",
+        "options": [
+          "Longer leg or '+' marking on top",
+          "Shorter leg only",
+          "Thickest plastic side",
+          "Whichever side is bent"
+        ],
+        "answer": 0,
+        "explain": "Match '+' to your GPIO signal pin and '-' to GND.",
+        "reviewed": false
+      },
+      {
+        "q": "Why are distinct beep rhythms useful in a hardware build?",
+        "options": [
+          "Users tell confirm, warn, and reject apart without watching a screen",
+          "They cut ESP32 current to zero",
+          "They replace the ground wire",
+          "They fix sensor noise automatically"
+        ],
+        "answer": 0,
+        "explain": "Short single vs double pulses communicate status quickly and clearly.",
+        "reviewed": false
+      },
+      {
+        "q": "How should you time rapid chirps without freezing buttons or sensors?",
+        "options": [
+          "Check elapsed time with millis()",
+          "Call delay(5000) inside loop()",
+          "Disable the watchdog timer",
+          "Restart the ESP32 after each beep"
+        ],
+        "answer": 0,
+        "explain": "Non-blocking millis() timing keeps inputs responsive between beeps.",
+        "reviewed": false
+      }
+    ],
+    "rc522": [
+      {
+        "q": "Which supply rail is SAFE for the RC522 RFID reader?",
+        "options": [
+          "3V3 strictly (never 5 V VIN)",
+          "5 V VIN directly",
+          "9 V battery",
+          "12 V adapter"
+        ],
+        "answer": 0,
+        "explain": "RC522 is a 3.3 V module; connecting VCC to 5 V can permanently destroy it.",
+        "reviewed": false
+      },
+      {
+        "q": "Which communication bus does the RC522 use in this kit?",
+        "options": [
+          "SPI (SCK, MISO, MOSI, SDA/SS)",
+          "One-wire analog voltage",
+          "PWM servo pulse",
+          "I2S stereo audio"
+        ],
+        "answer": 0,
+        "explain": "Standard ESP32 VSPI uses GPIO18, 19, 23, and SS on GPIO5.",
+        "reviewed": false
+      },
+      {
+        "q": "What does '0xFF' or '0x00' firmware version in Serial Monitor mean?",
+        "options": [
+          "SPI wiring, solder joints, or power failed",
+          "Two cards are tapped at once",
+          "Wi-Fi is connected cleanly",
+          "The card UID is blank"
+        ],
+        "answer": 0,
+        "explain": "0x00/0xFF shows the ESP32 received no valid reply over the SPI lines.",
+        "reviewed": false
+      },
+      {
+        "q": "How do you prevent a single held card from firing access events repeatedly?",
+        "options": [
+          "Call PICC_HaltA() and add a short cooldown using millis()",
+          "Switch the VCC wire to 5 V",
+          "Use random delays inside setup()",
+          "Read only once before resetting the board"
+        ],
+        "answer": 0,
+        "explain": "Halting the tag and ignoring repeats for ~2 seconds stops double triggers.",
+        "reviewed": false
+      }
+    ],
+    "keypad4x4": [
+      {
+        "q": "How many GPIO pins are needed to read a 16-button 4x4 matrix keypad?",
+        "options": [
+          "8 pins (4 rows + 4 columns)",
+          "16 separate GPIO pins",
+          "2 I2C pins only",
+          "1 analog pin only"
+        ],
+        "answer": 0,
+        "explain": "Matrix scanning reads 16 keys using only 4 row and 4 column wires.",
+        "reviewed": false
+      },
+      {
+        "q": "Which ESP32 pins should you AVOID for keypad rows that need pull-ups or outputs?",
+        "options": [
+          "Input-only pins GPIO34, 35, 36, 39",
+          "GPIO13 and GPIO14",
+          "GPIO25 and GPIO26",
+          "GPIO32 and GPIO33"
+        ],
+        "answer": 0,
+        "explain": "Matrix scanning toggles outputs and uses internal pull-ups, which 34–39 lack.",
+        "reviewed": false
+      },
+      {
+        "q": "What should happen when a user presses '*' during a PIN entry demo?",
+        "options": [
+          "Clear the entered digits buffer",
+          "Lock the ESP32 permanently",
+          "Reboot into Wi-Fi setup",
+          "Trigger the relay immediately"
+        ],
+        "answer": 0,
+        "explain": "Dedicated clear ('*') and submit ('#') keys make PIN entry intuitive.",
+        "reviewed": false
+      },
+      {
+        "q": "Why add a temporary lockout after 3 wrong PIN attempts?",
+        "options": [
+          "To slow down brute-force guessing during a demo",
+          "To recharge the keypad membrane",
+          "To reset SPI bus addresses",
+          "To lower LED brightness"
+        ],
+        "answer": 0,
+        "explain": "Tracking consecutive failures adds realistic security behaviour.",
+        "reviewed": false
+      }
+    ],
+    "pir": [
+      {
+        "q": "What does a PIR sensor actually detect?",
+        "options": [
+          "Changes in infrared heat moving across its lens",
+          "Sound waves bouncing off walls",
+          "Static magnetic fields",
+          "Visible RGB light colours"
+        ],
+        "answer": 0,
+        "explain": "Passive infrared sensors respond to shifting thermal signatures.",
+        "reviewed": false
+      },
+      {
+        "q": "Why should you wait 30–60 seconds after powering up a PIR?",
+        "options": [
+          "It needs time to settle to the room's baseline heat",
+          "It downloads firmware over Wi-Fi",
+          "It heats a gas coil inside",
+          "It aligns servo gears"
+        ],
+        "answer": 0,
+        "explain": "False triggers are common during the initial stabilisation window.",
+        "reviewed": false
+      },
+      {
+        "q": "Will a PIR keep triggering if a person sits completely motionless?",
+        "options": [
+          "No — it only triggers on motion/change",
+          "Yes, forever while someone is inside the room",
+          "Only in total pitch darkness",
+          "Only above 50 °C"
+        ],
+        "answer": 0,
+        "explain": "Combine PIR with a hold timer (like 15 seconds) if you want lights/displays to stay awake.",
+        "reviewed": false
+      },
+      {
+        "q": "Which placement causes frequent false PIR triggers?",
+        "options": [
+          "Facing a warm laptop vent or sunlit window",
+          "Mounted steadily at waist height",
+          "Pointing along a quiet hallway",
+          "Away from moving curtains"
+        ],
+        "answer": 0,
+        "explain": "Drafts of warm air and shifting sunlight look like heat motion to the sensor.",
+        "reviewed": false
+      }
+    ],
+    "dht11": [
+      {
+        "q": "How often is it safe to read a DHT11 sensor?",
+        "options": [
+          "At most once every 1–2 seconds",
+          "1,000 times per second",
+          "Only once per hour",
+          "100 times per second inside an interrupt"
+        ],
+        "answer": 0,
+        "explain": "The DHT11 refreshes slowly; polling faster yields stale or NaN errors.",
+        "reviewed": false
+      },
+      {
+        "q": "What does `isnan(temp)` check for after reading DHT11?",
+        "options": [
+          "A failed or corrupted sensor read",
+          "Temperature below 0 °C",
+          "Humidity above 99%",
+          "Wi-Fi disconnection"
+        ],
+        "answer": 0,
+        "explain": "Checking isnan() keeps loose-wire glitches from displaying bogus numbers.",
+        "reviewed": false
+      },
+      {
+        "q": "Why use hysteresis (e.g. ON at 30 °C, OFF at 28 °C) for fan control?",
+        "options": [
+          "To stop rapid on/off chatter around a single temperature",
+          "To make DHT11 read twice as fast",
+          "To cool the ESP32 chip directly",
+          "To convert °C to °F"
+        ],
+        "answer": 0,
+        "explain": "A deadband gap gives stable, clean switching near the threshold.",
+        "reviewed": false
+      },
+      {
+        "q": "How should you validate your DHT11 accuracy for your test log?",
+        "options": [
+          "Compare it side-by-side against a reference thermometer and log the error",
+          "Assume it is accurate to ±0.01 °C",
+          "Place it on top of the laptop exhaust",
+          "Read only the first sample at boot"
+        ],
+        "answer": 0,
+        "explain": "Logging measured vs expected values shows the real ±1–2 °C tolerance.",
+        "reviewed": false
+      }
+    ],
+    "ldr": [
+      {
+        "q": "Which ESP32 pin type should you wire the LDR AO pin to if Wi-Fi is on?",
+        "options": [
+          "An ADC1 pin (GPIO32, 33, 34, 35, 36, or 39)",
+          "An ADC2 pin like GPIO2",
+          "GPIO1 (UART TX)",
+          "GPIO6 (Flash)"
+        ],
+        "answer": 0,
+        "explain": "ADC1 stays accurate when the Wi-Fi radio is active.",
+        "reviewed": false
+      },
+      {
+        "q": "What is the best way to pick a light/dark threshold?",
+        "options": [
+          "Measure bright and covered values on Serial and pick a midpoint",
+          "Hard-code 100 without testing",
+          "Always use 4095",
+          "Copy another room's value blindly"
+        ],
+        "answer": 0,
+        "explain": "Room lighting varies widely, so calibration against real readings works best.",
+        "reviewed": false
+      },
+      {
+        "q": "How do you stop flickering room lights from bouncing your LDR reading?",
+        "options": [
+          "Average the last 8–10 samples or apply simple smoothing",
+          "Switch VCC to 9 V",
+          "Connect AO directly to GND",
+          "Use digitalWrite on the analog pin"
+        ],
+        "answer": 0,
+        "explain": "A short moving average smooths AC lamp flicker and brief shadows.",
+        "reviewed": false
+      },
+      {
+        "q": "What range does ESP32 `analogRead()` return by default?",
+        "options": [
+          "0 to 4095 (12-bit)",
+          "0 to 1023 (10-bit)",
+          "0 to 255 (8-bit)",
+          "0 to 100"
+        ],
+        "answer": 0,
+        "explain": "The ESP32 ADC defaults to 12-bit resolution.",
+        "reviewed": false
+      }
+    ],
+    "mq2": [
+      {
+        "q": "Why does the MQ-2 module feel slightly warm during operation?",
+        "options": [
+          "It has an internal heater coil for gas sensing",
+          "It is wired backwards and melting",
+          "The ESP32 is leaking 12 V",
+          "The buzzer shorted it"
+        ],
+        "answer": 0,
+        "explain": "MQ-series sensors intentionally warm up their sensing element to react to gases.",
+        "reviewed": false
+      },
+      {
+        "q": "Why must AO and DO pass through a voltage divider before reaching an ESP32 pin?",
+        "options": [
+          "MQ-2 runs on 5 V, so outputs can exceed the ESP32 3.3 V limit",
+          "It converts gas readings to ppm",
+          "It cools down the heater coil",
+          "It disables Bluetooth"
+        ],
+        "answer": 0,
+        "explain": "Stepping 5 V down with 1 kΩ + 2 kΩ protects the ESP32 GPIO.",
+        "reviewed": false
+      },
+      {
+        "q": "How should you safely test smoke detection on the lab bench?",
+        "options": [
+          "Use a blown-out incense stick or alcohol wipe vapour, never open flame",
+          "Hold a lighter flame directly against the mesh",
+          "Spray aerosols straight into the chip",
+          "Short AO to VIN"
+        ],
+        "answer": 0,
+        "explain": "Open flame is unsafe around plastic breadboards and jumpers.",
+        "reviewed": false
+      },
+      {
+        "q": "Is an MQ-2 sensor certified for real mine or kitchen life-safety use?",
+        "options": [
+          "No — it responds to multiple gases, drifts, and is for demonstrators only",
+          "Yes, it replaces certified CO detectors",
+          "Yes, after 10 seconds of warm-up",
+          "Only when plugged into Wi-Fi"
+        ],
+        "answer": 0,
+        "explain": "Low-cost MQ sensors are uncalibrated and cross-sensitive to several vapours.",
+        "reviewed": false
+      }
+    ],
+    "relay": [
+      {
+        "q": "What loads are allowed on the relay terminals in this workshop?",
+        "options": [
+          "Low-voltage DC loads (3.3 V / 5 V) or empty during testing — NEVER mains AC",
+          "230 V AC room fans and heaters",
+          "Exposed wall socket plugs",
+          "Unfused car batteries"
+        ],
+        "answer": 0,
+        "explain": "The kits are strictly low-voltage; mains AC poses serious shock and fire risk.",
+        "reviewed": false
+      },
+      {
+        "q": "What does 'active-LOW' mean on a relay module?",
+        "options": [
+          "digitalWrite(IN, LOW) turns the relay ON; HIGH turns it OFF",
+          "It only works with low battery voltage",
+          "The relay emits low audio frequencies",
+          "It requires negative voltage power"
+        ],
+        "answer": 0,
+        "explain": "Write HIGH before pinMode(OUTPUT) if you want an active-LOW relay to stay off at boot.",
+        "reviewed": false
+      },
+      {
+        "q": "What should you do FIRST when testing a new relay board?",
+        "options": [
+          "Verify the click and LED with nothing attached to COM/NO/NC",
+          "Connect a kettle to test switching",
+          "Bridge NO directly to NC",
+          "Wire IN straight to 3V3"
+        ],
+        "answer": 0,
+        "explain": "Confirming low-voltage logic first isolates software bugs from load wiring.",
+        "reviewed": false
+      },
+      {
+        "q": "Why avoid boot-strapping pins like GPIO12 or GPIO15 for the relay IN pin?",
+        "options": [
+          "Boot glitches can briefly chatter or trigger the relay at power-on",
+          "They cannot output digital HIGH",
+          "They are reserved for I2C OLED",
+          "They burn out resistors"
+        ],
+        "answer": 0,
+        "explain": "Choose clean general GPIOs so the load stays safely off during reset.",
+        "reviewed": false
+      }
+    ],
+    "oled": [
+      {
+        "q": "What are the default ESP32 I2C pins used for the OLED display?",
+        "options": [
+          "SDA = GPIO21, SCL = GPIO22",
+          "SDA = GPIO18, SCL = GPIO19",
+          "SDA = GPIO34, SCL = GPIO35",
+          "SDA = GPIO1, SCL = GPIO3"
+        ],
+        "answer": 0,
+        "explain": "Wire defaults to SDA on GPIO21 and SCL on GPIO22.",
+        "reviewed": false
+      },
+      {
+        "q": "What is the most common I2C address for the 0.96 inch SSD1306 OLED?",
+        "options": [
+          "0x3C (sometimes 0x3D)",
+          "0xFF",
+          "0x01",
+          "0x68"
+        ],
+        "answer": 0,
+        "explain": "Run the I2C address finder sketch to verify if your module is 0x3C or 0x3D.",
+        "reviewed": false
+      },
+      {
+        "q": "Why does the OLED stay blank even after `display.println(\"Hi\")`?",
+        "options": [
+          "You forgot to call `display.display()` to push the buffer to the screen",
+          "OLEDs require 12 V power",
+          "You must use Bluetooth first",
+          "Text only prints in lowercase"
+        ],
+        "answer": 0,
+        "explain": "Drawing updates RAM first; display.display() transfers the frame over I2C.",
+        "reviewed": false
+      },
+      {
+        "q": "What happens if you draw changing numbers without `display.clearDisplay()`?",
+        "options": [
+          "New pixels draw over old ones and turn unreadable",
+          "The screen turns off automatically",
+          "I2C speed doubles",
+          "The ESP32 reboots cleanly"
+        ],
+        "answer": 0,
+        "explain": "Always clear the buffer (or overwrite the box) before each frame update.",
+        "reviewed": false
+      }
+    ],
+    "storage-box": [
+      {
+        "q": "Why pack the OLED display separately from loose header pins and resistors?",
+        "options": [
+          "Sharp metal pins scratch or crack the glass screen",
+          "Resistors discharge the OLED battery",
+          "Glass blocks Wi-Fi signals inside the box",
+          "Header pins magnetize the screen"
+        ],
+        "answer": 0,
+        "explain": "Soft foam or a small zip bag keeps delicate screens intact during transport.",
+        "reviewed": false
+      },
+      {
+        "q": "When should you count every kit item against your checklist?",
+        "options": [
+          "Both at pickup and before returning to the Parts desk",
+          "Only at the end of Week 4",
+          "Only if a part smells warm",
+          "Never — hosts count everything"
+        ],
+        "answer": 0,
+        "explain": "Immediate checks catch missing jumpers or tags early.",
+        "reviewed": false
+      },
+      {
+        "q": "Which extras help most on Demo Day?",
+        "options": [
+          "Small screwdriver, label tape, and your printed pin map",
+          "Only an extra laptop charger",
+          "Unlabelled loose wires in one knot",
+          "Open mains extension strips"
+        ],
+        "answer": 0,
+        "explain": "Being able to tighten a screw or trace a loose wire fast saves live demos.",
+        "reviewed": false
+      },
+      {
+        "q": "What should you do after packing your assembled prototype?",
+        "options": [
+          "Power-test briefly once seated so you catch snagged wires before demo",
+          "Seal it shut without testing",
+          "Remove all GND labels",
+          "Leave USB plugged inside a closed bag"
+        ],
+        "answer": 0,
+        "explain": "A quick smoke-free power check ensures transport did not dislodge a jumper.",
+        "reviewed": false
+      }
+    ],
+    "basic-kit": [
+      {
+        "q": "Why does every LED need a series resistor (like 220 Ω or 330 Ω)?",
+        "options": [
+          "To limit current so the LED and ESP32 GPIO do not burn out",
+          "To make the LED blink automatically",
+          "To change the LED colour",
+          "To convert DC into AC"
+        ],
+        "answer": 0,
+        "explain": "LEDs draw excessive current without a limiting resistor.",
+        "reviewed": false
+      },
+      {
+        "q": "On a standard LED, which leg is positive (anode)?",
+        "options": [
+          "The longer leg",
+          "The shorter leg next to the flat rim",
+          "Either leg — LEDs have no polarity",
+          "Whichever bends outward"
+        ],
+        "answer": 0,
+        "explain": "Connect anode -> resistor -> GPIO, and cathode (flat edge) -> GND.",
+        "reviewed": false
+      },
+      {
+        "q": "What output voltage does a 1 kΩ (R1, top) + 2 kΩ (R2, bottom) divider give from 5.0 V?",
+        "options": [
+          "About 3.33 V",
+          "About 1.67 V",
+          "About 2.50 V",
+          "About 5.00 V"
+        ],
+        "answer": 0,
+        "explain": "Vout = 5.0 × 2000 / (1000 + 2000) ≈ 3.33 V, safe for ESP32 inputs.",
+        "reviewed": false
+      },
+      {
+        "q": "Which end do you start reading a 4-band resistor from?",
+        "options": [
+          "The end opposite the gold or silver tolerance band",
+          "Always starting at the gold band",
+          "Randomly from either side",
+          "Only from the thicker bent lead"
+        ],
+        "answer": 0,
+        "explain": "The spaced gold/silver tolerance band goes on the right.",
+        "reviewed": false
+      }
+    ],
+    "multimeter": [
+      {
+        "q": "Which dial setting checks the ESP32 3V3 and VIN rails while USB is plugged in?",
+        "options": [
+          "DC Voltage (20 V range)",
+          "Continuity (beep) mode",
+          "Resistance (Ω) mode",
+          "10 A current jack"
+        ],
+        "answer": 0,
+        "explain": "Always measure live rails on DC Voltage; continuity/Ω require power off.",
+        "reviewed": false
+      },
+      {
+        "q": "Where do the black and red probes plug for normal voltage and resistance checks?",
+        "options": [
+          "Black in COM, red in VΩmA",
+          "Black in 10 A, red in COM",
+          "Both in 10 A",
+          "Black in VΩmA, red in 10 A"
+        ],
+        "answer": 0,
+        "explain": "Leave the 10 A socket empty for ordinary low-voltage lab checks.",
+        "reviewed": false
+      },
+      {
+        "q": "Before using continuity (beep) mode on a breadboard, what must you do?",
+        "options": [
+          "Disconnect USB and any battery power",
+          "Hold the BOOT button",
+          "Turn on Wi-Fi",
+          "Bridge 3V3 and GND"
+        ],
+        "answer": 0,
+        "explain": "Continuity sends its own tiny test current and needs an unpowered circuit.",
+        "reviewed": false
+      },
+      {
+        "q": "When checking a 5 V -> 3.3 V voltage divider, when do you connect the junction to the ESP32 GPIO?",
+        "options": [
+          "Only AFTER measuring ≤ 3.35 V with the multimeter",
+          "Before testing with the meter",
+          "Only when reading resistance",
+          "Connect 5 V directly first"
+        ],
+        "answer": 0,
+        "explain": "Verify safe voltage first so a swapped resistor cannot harm the chip.",
+        "reviewed": false
+      }
+    ]
+  },
+  "simpleGuides": {
+    "esp32": {
+      "what": "A small computer chip on a board that reads sensors, controls lights or motors, and connects to Wi-Fi and Bluetooth.",
+      "why": "It acts as the brain of your project so your circuit can make decisions on its own.",
+      "comparison": "Think of it like a tiny calculator with built-in Wi-Fi and 25+ switches it can turn on or off.",
+      "how": [
+        "Plug it into your laptop with a USB data cable.",
+        "Pick 'ESP32 Dev Module' in Arduino IDE and choose the port.",
+        "Upload a small test program and watch messages in Serial Monitor."
+      ],
+      "reviewed": false
+    },
+    "breadboard": {
+      "what": "A plastic board with rows of tiny holes joined underneath by hidden metal strips.",
+      "why": "It lets you snap parts and wires together safely without soldering or melting anything.",
+      "comparison": "Like LEGO bricks that carry electricity along hidden tracks.",
+      "how": [
+        "Push the ESP32 across the middle groove so opposite pins do not touch.",
+        "Use the red side strip for power (+) and blue side strip for ground (-).",
+        "Connect parts using short jumper wires into matching 5-hole rows."
+      ],
+      "reviewed": false
+    },
+    "jumpers": {
+      "what": "Short flexible wires with metal tips or sockets at each end.",
+      "why": "They link holes on the breadboard to pins on sensors and your ESP32.",
+      "comparison": "Like extension cords shrunk down for low-voltage desk circuits.",
+      "how": [
+        "Use red for power, black for ground, and other colours for signals.",
+        "Push wires in by holding the plastic tip so they do not bend.",
+        "Swap out any wire that feels loose or fails a beep test."
+      ],
+      "reviewed": false
+    },
+    "usb-cable": {
+      "what": "The cable that gives your ESP32 power and carries your code from the laptop.",
+      "why": "Some cheap cables only charge phones and cannot send code at all.",
+      "comparison": "Like a road with two lanes: one lane carries power, the other carries data.",
+      "how": [
+        "Plug the cable into your laptop and the ESP32 micro-USB socket.",
+        "Check that the red power light turns on AND a new port appears.",
+        "If no port shows up, try another cable that transfers phone photos."
+      ],
+      "reviewed": false
+    },
+    "hcsr04": {
+      "what": "A sensor with two metal eyes that bounces high-pitched sound off objects to measure distance.",
+      "why": "It lets your build detect how far away a person, wall, or water surface is without touching it.",
+      "comparison": "Works like a bat or dolphin listening for its own echo.",
+      "how": [
+        "Power it with 5 V (VIN) and connect GND.",
+        "Protect the Echo pin with two resistors (a voltage divider) before connecting it to the ESP32.",
+        "Send a tiny trigger pulse and measure how long the echo takes to come back."
+      ],
+      "reviewed": false
+    },
+    "ir-obstacle": {
+      "what": "A small board that shines invisible infrared light forward and watches if it bounces back.",
+      "why": "Great for short-range counting, hand triggers, or spotting when a door closes.",
+      "comparison": "Like a TV remote flashlight paired with a tiny eye right beside it.",
+      "how": [
+        "Connect VCC to 3.3 V, GND to GND, and OUT to a GPIO pin.",
+        "Hold an object in front of the two LEDs at your target distance.",
+        "Turn the blue screw gently until the indicator LED turns on right at that spot."
+      ],
+      "reviewed": false
+    },
+    "sg90": {
+      "what": "A tiny blue motor that turns to an exact angle between 0° and 180° and holds it.",
+      "why": "Lets you swing a small gate, lock latch, or pointer arm cleanly.",
+      "comparison": "Like a clock hand you can tell to point straight to 3 o'clock or 6 o'clock.",
+      "how": [
+        "Brown goes to GND, red goes to 5 V (VIN), orange goes to a signal pin.",
+        "Do not force the plastic horn by hand or it can strip the tiny gears.",
+        "Send angle commands smoothly with small pauses."
+      ],
+      "reviewed": false
+    },
+    "buzzer": {
+      "what": "A small round speaker that makes a loud beep when you turn its pin on.",
+      "why": "Gives instant sound alerts even when nobody is looking at a phone or screen.",
+      "comparison": "Like a tiny microwave finish beep on your breadboard.",
+      "how": [
+        "Connect the '+' (longer) leg to a GPIO pin and '-' leg to GND.",
+        "Use simple HIGH/LOW pulses for an active buzzer, or tone() for a passive one.",
+        "Use short beep patterns so alerts are easy to tell apart."
+      ],
+      "reviewed": false
+    },
+    "rc522": {
+      "what": "A flat blue card reader that reads unique ID numbers from tap cards and key fobs.",
+      "why": "Used for access locks, check-in desks, or identifying tagged items.",
+      "comparison": "Like a metro-card tap pad shrunk down for your kit.",
+      "how": [
+        "Connect it strictly to 3.3 V (never 5 V VIN).",
+        "Plug in the SPI pins carefully (SCK, MISO, MOSI, SDA, RST).",
+        "Tap a card and copy its printed hex ID into your allowed list."
+      ],
+      "reviewed": false
+    },
+    "keypad4x4": {
+      "what": "A grid of 16 numbered and lettered buttons wired as 4 rows and 4 columns.",
+      "why": "Lets someone type a PIN code or pick a menu option without a laptop.",
+      "comparison": "Like the number pad on a locker or ATM.",
+      "how": [
+        "Connect the 8 flat header pins to safe input/output GPIOs (avoid pins 34–39).",
+        "Load the Keypad library and check which pin order matches your board.",
+        "Print each pressed key to Serial Monitor first to verify every row and column."
+      ],
+      "reviewed": false
+    },
+    "pir": {
+      "what": "A sensor under a white dome that notices moving body heat across a room.",
+      "why": "Wakes up lights, alarms, or displays only when someone walks by.",
+      "comparison": "Like the motion sensor light in a stairwell.",
+      "how": [
+        "Power with 5 V (VIN) or 3.3 V per your board label, plus GND and OUT.",
+        "Wait 30–60 seconds after plugging in so it settles to the room heat.",
+        "Walk sideways in front of the dome to test triggers."
+      ],
+      "reviewed": false
+    },
+    "dht11": {
+      "what": "A small blue box sensor that measures room temperature and air humidity.",
+      "why": "Tracks comfort, storage conditions, or fan triggers easily.",
+      "comparison": "Like a simple digital weather thermometer built onto three pins.",
+      "how": [
+        "Connect VCC to 3.3 V, GND to GND, and DATA to a safe GPIO.",
+        "Read it at most once every 2 seconds — reading faster gives errors.",
+        "Always check for failed readings (NaN) before showing a number."
+      ],
+      "reviewed": false
+    },
+    "ldr": {
+      "what": "A light-sensitive disc whose electrical resistance changes with brightness.",
+      "why": "Lets your circuit turn lights on at dusk or notice when a box lid opens.",
+      "comparison": "Like automatic phone screen brightness, but with one simple reading.",
+      "how": [
+        "Wire VCC to 3.3 V, GND to GND, and AO to an ADC1 pin (like GPIO32 or 34).",
+        "Print the reading in bright light and covered by your hand.",
+        "Pick a threshold halfway between the two values."
+      ],
+      "reviewed": false
+    },
+    "mq2": {
+      "what": "A metal mesh gas sensor that warms up inside to detect smoke or flammable gas.",
+      "why": "Demonstrates kitchen, lab, or mine safety alerts.",
+      "comparison": "Like an electronic nose that gets excited when smoke floats by.",
+      "how": [
+        "Power it from 5 V (VIN) and let it warm up for a few minutes.",
+        "Use a two-resistor divider on AO/DO so 5 V never hits the 3.3 V ESP32 pin.",
+        "Test safely with blown-out incense smoke — never an open flame."
+      ],
+      "reviewed": false
+    },
+    "relay": {
+      "what": "An electrically controlled switch that lets a tiny ESP32 signal flip another low-voltage circuit.",
+      "why": "Controls small 5 V fans or lamps that need more current than a GPIO pin can give.",
+      "comparison": "Like a tiny robot finger flipping a clicky wall switch safely at low voltage.",
+      "how": [
+        "Power the control side with 5 V (VIN), GND, and IN on a safe GPIO.",
+        "Test the click sound first with nothing wired to the screw terminals.",
+        "Keep all workshop builds strictly low voltage — never wire mains AC power."
+      ],
+      "reviewed": false
+    },
+    "oled": {
+      "what": "A tiny bright screen that shows text, live readings, and status icons with only two data wires.",
+      "why": "Makes your project work stand-alone without staying plugged into a laptop.",
+      "comparison": "Like a tiny smartwatch display you control from code.",
+      "how": [
+        "Wire VCC to 3.3 V, GND to GND, SDA to GPIO21, and SCL to GPIO22.",
+        "Run the I2C address finder if the screen stays blank (usually 0x3C).",
+        "Clear the buffer before redrawing new numbers so text stays sharp."
+      ],
+      "reviewed": false
+    },
+    "storage-box": {
+      "what": "The plastic organiser box that holds your team's entire kit safely.",
+      "why": "Keeps loose wires, tiny resistors, and fragile screens from getting bent or lost.",
+      "comparison": "Like a pencil box built for circuit parts.",
+      "how": [
+        "Count every part against your kit sheet when collecting and returning.",
+        "Keep delicate screens and boards separate from loose metal pins.",
+        "Pack your tools cleanly before moving to the Demo Day table."
+      ],
+      "reviewed": false
+    },
+    "basic-kit": {
+      "what": "Your pack of resistors, LEDs, and push buttons for building simple indicators and dividers.",
+      "why": "LEDs need resistors to survive, and buttons let you test inputs cleanly.",
+      "comparison": "Like nuts, bolts, and washers — the basic building blocks of every circuit.",
+      "how": [
+        "Always pair an LED with a 220 Ω or 330 Ω resistor.",
+        "Use 1 kΩ + 2 kΩ resistors to step a 5 V sensor signal down safely to ~3.3 V.",
+        "Wire the long LED leg toward the GPIO pin and short leg toward GND."
+      ],
+      "reviewed": false
+    },
+    "multimeter": {
+      "what": "A handheld tester that checks voltage, resistance, and whether two points are connected.",
+      "why": "Instead of guessing why a circuit fails, it shows you the real electrical number.",
+      "comparison": "Like a doctor's stethoscope for wires and power rails.",
+      "how": [
+        "Plug black probe into COM and red probe into VΩmA.",
+        "Use DC Voltage (20 V) while USB is plugged in to check 3.3 V and 5 V rails.",
+        "Unplug USB before using continuity (beep) mode to test broken wires."
+      ],
+      "reviewed": false
+    }
+  },
+  "errorPatterns": [
+    {
+      "id": "upload-connecting-dots",
+      "stage": "upload",
+      "title": "Stuck on Connecting... (timed out waiting for packet header)",
+      "match": "failed to connect to esp32|timed out waiting for packet header|wrong boot mode",
+      "cause": "The ESP32 did not enter flashing mode when Arduino IDE tried to upload.",
+      "fixes": [
+        "Hold the BOOT button down as soon as you see 'Connecting....', then release once percentages appear.",
+        "Unplug any wires connected to GPIO0, GPIO2, or GPIO12 during upload.",
+        "Swap to a known USB data cable and avoid unpowered USB hubs."
+      ],
+      "partIds": [
+        "esp32",
+        "usb-cable"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "upload-port-not-found",
+      "stage": "upload",
+      "title": "Serial port not found or failed to open port",
+      "match": "port not found|no serial data received|could not open port|failed uploading.*does not exist",
+      "cause": "The laptop cannot see the ESP32 serial port, or another program holds it open.",
+      "fixes": [
+        "Close Serial Monitor or any other tab/app using the board port.",
+        "Make sure you are using a USB data cable, not a charge-only cable.",
+        "Install CP210x or CH340 USB-to-serial drivers if no new COM / /dev/ttyUSB port appears."
+      ],
+      "partIds": [
+        "usb-cable",
+        "esp32"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "upload-permission-denied",
+      "stage": "upload",
+      "title": "Permission denied opening serial port",
+      "match": "permission denied.*tty|access is denied.*com\\d+",
+      "cause": "Another app is locking the port, or your OS user lacks serial port permission.",
+      "fixes": [
+        "Close other IDEs, browsers using Web Serial, or background serial monitors.",
+        "Unplug and re-plug the USB cable and re-select the port.",
+        "On Linux, add your user to the dialout group and sign back in."
+      ],
+      "partIds": [
+        "usb-cable",
+        "esp32"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "serial-brownout",
+      "stage": "serial",
+      "title": "Brownout detector triggered",
+      "match": "brownout detector was triggered",
+      "cause": "Supply voltage sagged below the safe level when Wi-Fi or a heavy part (servo/MQ-2/relay) drew a spike.",
+      "fixes": [
+        "Switch to a shorter, thicker USB data cable plugged directly into the laptop.",
+        "Move servos, relays, and MQ-2 heaters off the 3V3 pin (use 5 V VIN).",
+        "Measure the 5 V and 3V3 rails with a multimeter during load."
+      ],
+      "partIds": [
+        "usb-cable",
+        "esp32",
+        "sg90",
+        "mq2",
+        "multimeter"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "serial-guru-meditation",
+      "stage": "serial",
+      "title": "Guru Meditation Error (crash & reboot)",
+      "match": "guru meditation error|loadprohibited|storeprohibited|instrfetchprohibited",
+      "cause": "Code accessed invalid memory (null pointer, out-of-bounds array, or uninitialised sensor object).",
+      "fixes": [
+        "Check array indexes so loops never write past the array length.",
+        "Confirm objects like display.begin() or mfrc522.PCD_Init() succeed before calling methods on them.",
+        "Look at the line right before the reboot in Serial Monitor to pinpoint which function crashed."
+      ],
+      "partIds": [
+        "esp32"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "serial-watchdog-wdt",
+      "stage": "serial",
+      "title": "Task watchdog triggered (loop blocked too long)",
+      "match": "task watchdog got triggered|wdt reset|rst:0x10 \\(rtc_wdt",
+      "cause": "A tight while() loop ran without yielding or calling delay().",
+      "fixes": [
+        "Avoid empty infinite loops like while (x == LOW) {} without a delay(1) or timeout.",
+        "Check pulseIn() calls include a timeout (e.g. pulseIn(ECHO, HIGH, 30000)).",
+        "Replace long blocking waits with millis() checks."
+      ],
+      "partIds": [
+        "esp32",
+        "hcsr04"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "serial-flash-boot-fail",
+      "stage": "serial",
+      "title": "Flash boot / invalid header loop",
+      "match": "invalid header: 0x|flash read err|md5 of file does not match",
+      "cause": "Something is pulling a boot-strapping/flash pin, or the flash write got interrupted.",
+      "fixes": [
+        "Disconnect any wires on GPIO6–GPIO11 (internal flash pins) and GPIO12 (flash voltage strap).",
+        "Press reset after removing external loads and re-upload the sketch.",
+        "Lower Upload Speed in Tools menu to 115200 baud."
+      ],
+      "partIds": [
+        "esp32"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "serial-garbage-baud",
+      "stage": "serial",
+      "title": "Garbled text or strange symbols in Serial Monitor",
+      "match": "\\uFFFD{2,}|garbled|baud rate mismatch",
+      "cause": "Serial Monitor baud rate does not match Serial.begin(...) in your sketch.",
+      "fixes": [
+        "Set Serial Monitor to 115200 baud (matching Serial.begin(115200)).",
+        "Note that early ESP32 boot ROM text prints at 115200 baud too.",
+        "Restart the board with EN after changing the dropdown."
+      ],
+      "partIds": [
+        "esp32",
+        "usb-cable"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "compile-missing-header",
+      "stage": "compile",
+      "title": "Missing library header (.h: No such file or directory)",
+      "match": "fatal error:.*\\.h: no such file or directory|no such file or directory",
+      "cause": "The required Arduino library is not installed or the header name is spelled differently.",
+      "fixes": [
+        "Open Library Manager and install the library named inside the #include line.",
+        "Check spelling and letter case (e.g. Adafruit_SSD1306.h, DHT.h, MFRC522.h, Keypad.h).",
+        "Restart Arduino IDE if you just installed a library zip."
+      ],
+      "partIds": [
+        "esp32",
+        "oled",
+        "dht11",
+        "rc522",
+        "keypad4x4"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "compile-ledc-v3-api",
+      "stage": "compile",
+      "title": "ledcSetup / ledcAttachPin removed in ESP32 core v3",
+      "match": "'ledcsetup' was not declared|'ledcattachpin' was not declared",
+      "cause": "ESP32 Arduino Core 3.x replaced ledcSetup + ledcAttachPin with ledcAttach(pin, freq, res).",
+      "fixes": [
+        "Use ledcAttach(pin, 5000, 8) in setup() and ledcWrite(pin, duty) to update PWM.",
+        "Or use tone(pin, freq) / noTone(pin) for a passive buzzer."
+      ],
+      "partIds": [
+        "esp32",
+        "buzzer"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "compile-wrong-board",
+      "stage": "compile",
+      "title": "Board selected is not ESP32",
+      "match": "d[0-9]{1,2}'?\\s*was not declared|gpio[0-9]+'?\\s*was not declared|avrdude:|board .* does not have",
+      "cause": "Arduino IDE may still be set to Arduino Uno instead of ESP32 Dev Module.",
+      "fixes": [
+        "Go to Tools -> Board -> esp32 -> ESP32 Dev Module.",
+        "Use plain pin numbers (like 21, 22, 32) instead of Uno labels like A0."
+      ],
+      "partIds": [
+        "esp32"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "compile-undeclared-id",
+      "stage": "compile",
+      "title": "Variable or function was not declared in this scope",
+      "match": "was not declared in this scope",
+      "cause": "A pin name, variable, or helper function is misspelled, defined inside another block, or missing above use.",
+      "fixes": [
+        "Check spelling and exact capitalization of the name in the error line.",
+        "Declare global pin constants (like const int TRIG_PIN = 5;) at the top of the sketch.",
+        "Check for a missing closing brace '}' earlier in the file."
+      ],
+      "partIds": [
+        "esp32"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "compile-expected-semicolon",
+      "stage": "compile",
+      "title": "Missing semicolon before token",
+      "match": "expected ';' before|expected ',' or ';' before",
+      "cause": "The line directly ABOVE the reported error line is missing a semicolon ';'.",
+      "fixes": [
+        "Look at the previous statement above the highlighted line and add ';'.",
+        "Check that string literals and parentheses are properly closed on that line."
+      ],
+      "partIds": [
+        "esp32"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "compile-redefinition",
+      "stage": "compile",
+      "title": "Duplicate function or variable definition",
+      "match": "redefinition of|multiple definition of",
+      "cause": "setup(), loop(), or a variable name appears twice in your sketch folder.",
+      "fixes": [
+        "Check if you pasted a second setup() or loop() at the bottom of the file.",
+        "Keep only one .ino sketch per folder so extra backup files do not compile together."
+      ],
+      "partIds": [
+        "esp32"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "compile-expected-brace",
+      "stage": "compile",
+      "title": "Unmatched curly brace '{' or '}'",
+      "match": "expected '\\}' at end of input|expected unqualified-id before '\\}'",
+      "cause": "There are more opening '{' braces than closing '}' braces, or one extra '}'.",
+      "fixes": [
+        "Use Auto Format (Ctrl/Cmd+T) in Arduino IDE to reveal misaligned indentation.",
+        "Match every opening '{' in if/for/setup/loop with one closing '}'."
+      ],
+      "partIds": [
+        "esp32"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "compile-no-matching-function",
+      "stage": "compile",
+      "title": "Wrong arguments passed to a library function",
+      "match": "no matching function for call to",
+      "cause": "The function exists, but the number or type of arguments does not match the installed library version.",
+      "fixes": [
+        "Compare your call against the library's own File -> Examples sketch.",
+        "For OLED, confirm width/height/&Wire arguments match Adafruit_SSD1306.",
+        "Check that you are not passing a String where const char* is expected (use .c_str())."
+      ],
+      "partIds": [
+        "oled",
+        "esp32"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "compile-esp32-servo-conflict",
+      "stage": "compile",
+      "title": "Servo.h does not support ESP32",
+      "match": "servo library.*not supported|this library only supports boards with an avr|esp32servo",
+      "cause": "Standard Arduino Servo.h is for AVR boards; ESP32 requires ESP32Servo.",
+      "fixes": [
+        "Install 'ESP32Servo' from Library Manager.",
+        "Replace #include <Servo.h> with #include <ESP32Servo.h>."
+      ],
+      "partIds": [
+        "sg90",
+        "esp32"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "compile-sketch-too-big",
+      "stage": "compile",
+      "title": "Sketch too big for default partition",
+      "match": "sketch too big|text section exceeds available space",
+      "cause": "Compiled code + libraries exceed the default 1.2 MB app partition.",
+      "fixes": [
+        "Change Tools -> Partition Scheme to 'Huge APP (3MB No OTA/1MB SPIFFS)'.",
+        "Remove unused heavy libraries or large embedded images."
+      ],
+      "partIds": [
+        "esp32"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "serial-dht-nan",
+      "stage": "serial",
+      "title": "DHT11 returns NaN / Failed to read from DHT sensor",
+      "match": "failed to read from dht|dht.*nan|humidity:\\s*nan|temperature:\\s*nan",
+      "cause": "Wrong DATA pin, loose jumper, missing pull-up resistor (on bare sensors), or reading faster than every 2 seconds.",
+      "fixes": [
+        "Wait at least 2000 ms between DHT11 reads.",
+        "Double-check DATA pin number and ensure VCC is 3.3 V with firm GND.",
+        "Check jumper continuity with your multimeter."
+      ],
+      "partIds": [
+        "dht11",
+        "jumpers",
+        "multimeter"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "serial-oled-blank",
+      "stage": "serial",
+      "title": "SSD1306 OLED allocation failed / no I2C device found",
+      "match": "ssd1306 allocation failed|no i2c devices found|i2c.*nack|oled.*not found",
+      "cause": "SDA/SCL wires are swapped or loose, address is 0x3D instead of 0x3C, or power is disconnected.",
+      "fixes": [
+        "Confirm SDA -> GPIO21 and SCL -> GPIO22, VCC -> 3V3, GND -> GND.",
+        "Run the I2C address finder sketch to confirm whether it reports 0x3C or 0x3D.",
+        "Call display.display() after printing text."
+      ],
+      "partIds": [
+        "oled",
+        "esp32",
+        "jumpers"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "serial-rfid-0xff",
+      "stage": "serial",
+      "title": "RC522 firmware version 0x00 or 0xFF (communication failure)",
+      "match": "communication failure.*(?:mfrc522|rfid|0xff|0x00)|(?:0xff|0x00).*communication failure|unknown.*mfrc522",
+      "cause": "SPI wires are loose/swapped or RC522 is unpowered / damaged by 5 V.",
+      "fixes": [
+        "Verify VCC is wired to 3V3 (NEVER 5 V VIN).",
+        "Check SCK=18, MISO=19, MOSI=23, SDA(SS)=5, RST=22 and firmly seat the soldered header pins.",
+        "Test each jumper wire for continuity."
+      ],
+      "partIds": [
+        "rc522",
+        "esp32",
+        "jumpers"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "serial-wifi-fail",
+      "stage": "serial",
+      "title": "Wi-Fi stays stuck connecting (WL_NO_SSID_AVAIL / WL_CONNECT_FAILED)",
+      "match": "wl_no_ssid_avail|wl_connect_failed|wifi.*disconnect|auth_expire",
+      "cause": "ESP32 only supports 2.4 GHz Wi-Fi; hotspot is on 5 GHz, password typo, or weak signal.",
+      "fixes": [
+        "Switch your phone hotspot band to 2.4 GHz (compatibility mode).",
+        "Check SSID and password spelling (both are case-sensitive).",
+        "Add WiFi.mode(WIFI_STA); before WiFi.begin(...)."
+      ],
+      "partIds": [
+        "esp32"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "serial-adc2-wifi-conflict",
+      "stage": "serial",
+      "title": "Analog sensor stuck at 0 or 4095 when Wi-Fi is on",
+      "match": "adc2|analogread.*wifi|stuck at 4095",
+      "cause": "ADC2 pins (GPIO0, 2, 4, 12–15, 25–27) cannot be used for analogRead() while Wi-Fi is active.",
+      "fixes": [
+        "Move the analog wire (LDR or MQ-2 AO) to an ADC1 pin: GPIO32, 33, 34, 35, 36, or 39.",
+        "Verify the voltage divider output is below 3.3 V."
+      ],
+      "partIds": [
+        "ldr",
+        "mq2",
+        "esp32"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "serial-ultrasonic-zero",
+      "stage": "serial",
+      "title": "HC-SR04 always prints 0 cm or huge spike",
+      "match": "distance:\\s*0\\s*cm|ultrasonic.*0\\b|echo.*timeout",
+      "cause": "ECHO never returned HIGH — usually VCC on 3V3 instead of 5 V, swapped TRIG/ECHO, or broken divider.",
+      "fixes": [
+        "Power HC-SR04 VCC from 5 V (VIN), not 3V3.",
+        "Verify TRIG and ECHO match your code and that the 1 kΩ / 2 kΩ divider passes ~3.3 V to ESP32.",
+        "Aim straight at a flat solid wall or book 10–50 cm away."
+      ],
+      "partIds": [
+        "hcsr04",
+        "basic-kit",
+        "multimeter"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "serial-i2c-busy-timeout",
+      "stage": "serial",
+      "title": "I2C bus timeout / Wire error",
+      "match": "i2c_master_cmd_begin|esp_err_timeout.*i2c|wire\\.endtransmission\\(\\)\\s*==\\s*[234]",
+      "cause": "Pull-up lines are stuck low by a loose jumper, missing power, or two boards sharing the same I2C address.",
+      "fixes": [
+        "Unplug and re-seat SDA (GPIO21) and SCL (GPIO22).",
+        "Check GND is shared between the ESP32 and every I2C module.",
+        "Keep I2C jumper wires short (< 20 cm)."
+      ],
+      "partIds": [
+        "oled",
+        "esp32",
+        "jumpers"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "compile-missing-return",
+      "stage": "compile",
+      "title": "Non-void function does not return a value",
+      "match": "control reaches end of non-void function|return-statement with no value",
+      "cause": "A function promised to return int/float/bool, but one branch forgets 'return ...;'.",
+      "fixes": [
+        "Add a fallback return statement at the bottom of the function.",
+        "Or change the return type to void if nothing needs to be returned."
+      ],
+      "partIds": [
+        "esp32"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "compile-missing-brace-class",
+      "stage": "compile",
+      "title": "Expected initializer or primary-expression before token",
+      "match": "expected primary-expression before|expected unqualified-id before",
+      "cause": "Code lines were pasted outside setup()/loop(), or an operator/comma is incomplete.",
+      "fixes": [
+        "Make sure executable lines (digitalWrite, Serial.println) live inside setup() or loop().",
+        "Check the exact column caret '^' for stray characters or missing values."
+      ],
+      "partIds": [
+        "esp32"
+      ],
+      "reviewed": false
+    },
+    {
+      "id": "upload-md5-or-usb-disconnect",
+      "stage": "upload",
+      "title": "Device disconnected / write timeout mid-upload",
+      "match": "device reports readiness to read but returned no data|serialexception|write timeout|lost connection",
+      "cause": "USB cable wiggled loose or a load on the breadboard dragged down USB power mid-flash.",
+      "fixes": [
+        "Disconnect servos, relays, and MQ-2 while uploading firmware.",
+        "Plug directly into a laptop USB port with a snug data cable.",
+        "Avoid touching the board until upload prints 'Hard resetting via RTS pin...'."
+      ],
+      "partIds": [
+        "usb-cable",
+        "esp32"
+      ],
+      "reviewed": false
+    }
+  ],
+  "powerCheckItems": {
+    "voltage": {
+      "id": "voltage",
+      "title": "Match supply voltage (3.3 V vs 5 V)",
+      "detail": "Confirm 3.3 V-only parts (like RC522, OLED, DHT11) connect to 3V3 and 5 V modules (HC-SR04, MQ-2, relay, servo) connect to VIN.",
+      "reviewed": false
+    },
+    "common-ground": {
+      "id": "common-ground",
+      "title": "Verify common ground (GND)",
+      "detail": "Every powered module and external supply must share a GND wire back to the ESP32 GND pin.",
+      "reviewed": false
+    },
+    "polarity": {
+      "id": "polarity",
+      "title": "Check polarity before plugging in USB",
+      "detail": "Confirm VCC/GND are not reversed, buzzer '+' matches signal, and servo brown/red/orange wires are in the right order.",
+      "reviewed": false
+    },
+    "led-resistor": {
+      "id": "led-resistor",
+      "title": "Place a series resistor on every LED",
+      "detail": "Never connect an LED directly across a GPIO or power rail — use a 220 Ω or 330 Ω resistor in series.",
+      "reviewed": false
+    },
+    "current-limit": {
+      "id": "current-limit",
+      "title": "Stay inside the USB current limit (500 mA)",
+      "detail": "Do not power multiple servos, relays, or gas heaters from the 3V3 regulator. Disconnect heavy loads while flashing.",
+      "reviewed": false
+    },
+    "no-mains": {
+      "id": "no-mains",
+      "title": "Low voltage only — no mains AC",
+      "detail": "Keep COM/NO/NC relay terminals disconnected or wired only to a low-voltage DC load (5 V / 3.3 V). Never connect wall mains power.",
+      "reviewed": false
+    },
+    "battery": {
+      "id": "battery",
+      "title": "Check battery cell handling and polarity",
+      "detail": "Confirm battery polarity, insulation, and fuse/protection board before switching on. Never short battery leads or leave cells loose on metal.",
+      "reviewed": false
+    },
+    "divider-check": {
+      "id": "divider-check",
+      "title": "Verify 5 V -> 3.3 V voltage divider output",
+      "detail": "Measure divider output with a multimeter (≤ 3.35 V) before connecting a 5 V sensor output (HC-SR04 ECHO, MQ-2 AO/DO) to an ESP32 GPIO.",
+      "reviewed": false
+    }
+  },
+  "translationNote": "Translated with AI help. Tell a host if something reads wrong.",
+  "localizedGuides": {
+    "hi": {
+      "locale": "hi",
+      "label": "हिन्दी",
+      "machineAssisted": true,
+      "reviewed": false,
+      "note": "Translated with AI help. Tell a host if something reads wrong.",
+      "parts": {
+        "esp32": {
+          "what": "एक बोर्ड पर लगी छोटी कंप्यूटर चिप जो सेंसर पढ़ती है, लाइट या मोटर चलाती है और Wi-Fi व Bluetooth से जुड़ती है।",
+          "why": "यह आपके प्रोजेक्ट का दिमाग है ताकि सर्किट खुद निर्णय ले सके।",
+          "how": [
+            "USB डेटा केबल से इसे लैपटॉप में लगाएँ।",
+            "Arduino IDE में 'ESP32 Dev Module' और सही पोर्ट चुनें।",
+            "एक छोटा टेस्ट प्रोग्राम अपलोड करें और Serial Monitor में संदेश देखें।"
+          ],
+          "taskTitles": [
+            "ऑन-बोर्ड LED ब्लिंक करें",
+            "एक बटन पढ़ें",
+            "ऑनलाइन जुड़ें"
+          ],
+          "safety": [
+            "GPIO पिन पर कभी भी 5 V न जोड़ें। ESP32 केवल 3.3 V पर चलता है।",
+            "कोई भी तार बदलने से पहले बिजली बंद करें।",
+            "एक पिन से करीब 12 mA से अधिक करंट न लें। बड़े लोड के लिए मॉड्यूल या ट्रांज़िस्टर उपयोग करें।",
+            "अच्छा USB केबल और पोर्ट उपयोग करें। कमजोर सप्लाई से सर्वो चलने पर बोर्ड रीसेट हो जाता है।"
+          ],
+          "mistakes": [
+            "'Connecting......' पर अपलोड रुक जाना",
+            "Wi-Fi चालू रहते हुए GPIO 25, 26 या 27 पर एनालॉग पढ़ना",
+            "किसी हिस्से को GPIO 12 से जोड़ना",
+            "3V3 पिन से सर्वो या रिले चलाना"
+          ]
+        },
+        "breadboard": {
+          "what": "छोटे छेदों वाला प्लास्टिक बोर्ड जिसके नीचे धातु की पट्टियाँ जुड़ी होती हैं।",
+          "why": "बिना सोल्डर किए सुरक्षित रूप से हिस्से और तार जोड़ने देता है।",
+          "how": [
+            "ESP32 को बीच की नाली के आर-पार लगाएँ ताकि दोनों ओर के पिन न टकराएँ।",
+            "लाल साइड स्ट्रिप को पावर (+) और नीली स्ट्रिप को ग्राउंड (-) रखें।",
+            "छोटे जंपर तारों से 5-छेद वाली सही पंक्ति में हिस्से जोड़ें।"
+          ],
+          "taskTitles": [
+            "पंक्तियाँ समझें",
+            "रेल जाँचें",
+            "साफ लेआउट बनाएँ"
+          ],
+          "safety": [
+            "तार या हिस्सा हटाने से पहले सप्लाई बंद करें।",
+            "छेद में मोटा तार जबरदस्ती न डालें, इससे क्लिप ढीला हो सकता है।",
+            "पेय पदार्थ सर्किट से दूर रखें।"
+          ],
+          "mistakes": [
+            "गलती से हिस्सा रेल वाले छेदों में लगा देना",
+            "हिस्से के दोनों पैर एक ही पाँच-छेद पंक्ति में लगना",
+            "यह मान लेना कि साइड रेल पूरी लंबाई में जुड़ी है",
+            "ढीला तार जो केवल छूने पर काम करे"
+          ]
+        },
+        "jumpers": {
+          "what": "दोनों सिरों पर धातु के टिप या सॉकेट वाले छोटे लचीले तार।",
+          "why": "ये ब्रेडबोर्ड, सेंसर और ESP32 के पिनों को आपस में जोड़ते हैं।",
+          "how": [
+            "पावर के लिए लाल, ग्राउंड के लिए काला और सिग्नल के लिए अलग रंग के तार रखें।",
+            "तार को प्लास्टिक टिप से पकड़कर लगाएँ ताकि पिन मुड़े नहीं।",
+            "जो तार ढीला लगे या बीप टेस्ट फेल करे उसे बदल दें।"
+          ],
+          "taskTitles": [
+            "हर तार जाँचें",
+            "रंग कोड से सर्किट जोड़ें",
+            "भीड़ कम करें"
+          ],
+          "safety": [
+            "तार बदलने से पहले पावर बंद करें।",
+            "तार को खींचकर न निकालें; हमेशा प्लास्टिक सिरे से पकड़ें।",
+            "मुड़े पिन या कटे कवर वाले तार हटा दें।"
+          ],
+          "mistakes": [
+            "तार जुड़ा दिखना पर असल में न जुड़ा होना",
+            "मुड़ा हुआ पिन ब्रेडबोर्ड में ठूँसना",
+            "हर काम के लिए एक ही रंग का तार उपयोग करना"
+          ]
+        },
+        "usb-cable": {
+          "what": "वह केबल जो ESP32 को पावर देता है और लैपटॉप से कोड भेजता है।",
+          "why": "कुछ सस्ते केबल केवल चार्जिंग करते हैं और डेटा नहीं भेज सकते।",
+          "how": [
+            "केबल को लैपटॉप और ESP32 के micro-USB सॉकेट में लगाएँ।",
+            "देखें कि लाल पावर लाइट जलती है और नया पोर्ट दिखाई देता है।",
+            "पोर्ट न दिखे तो दूसरा डेटा केबल आज़माएँ जो फ़ाइलें ट्रांसफर करता हो।"
+          ],
+          "taskTitles": [
+            "डेटा और चार्जिंग केबल पहचानें",
+            "पावर बैंक टेस्ट",
+            "ब्राउन-आउट खोजें"
+          ],
+          "safety": [
+            "केवल दिया गया या अच्छी गुणवत्ता का केबल उपयोग करें।",
+            "तार बदलने से पहले USB निकाल दें।",
+            "सॉकेट में लगे प्लग को किनारे से न मोड़ें।"
+          ],
+          "mistakes": [
+            "कोई पोर्ट दिखाई न देना",
+            "सर्वो चलने पर बोर्ड रीसेट होना",
+            "प्लग का ढीला होना"
+          ]
+        },
+        "hcsr04": {
+          "what": "दो धातु आँखों वाला सेंसर जो अल्ट्रासोनिक ध्वनि से दूरी मापता है।",
+          "why": "बिना छुए दीवार, व्यक्ति या पानी की सतह की दूरी पता करता है।",
+          "how": [
+            "इसे 5 V (VIN) और GND से पावर दें।",
+            "Echo पिन को दो रेसिस्टर के वोल्टेज डिवाइडर से होकर ESP32 से जोड़ें।",
+            "एक छोटा ट्रिगर पल्स भेजें और इको लौटने का समय मापें।"
+          ],
+          "taskTitles": [
+            "स्केल से टेस्ट",
+            "मीडियन फ़िल्टर",
+            "पास मतलब तेज़"
+          ],
+          "safety": [
+            "तार बदलने से पहले USB निकाल दें।",
+            "ECHO को सीधे GPIO से न जोड़ें; यह 5 V भेजता है और पिन खराब कर सकता है।",
+            "डिवाइडर बनाने से पहले रेसिस्टर को मल्टीमीटर से जाँचें।",
+            "दोनों सिल्वर सिलेंडर पर उँगली न लगाएँ; गंदगी से रीडिंग बदल जाती है।"
+          ],
+          "mistakes": [
+            "ECHO को सीधे ESP32 पिन पर जोड़ना",
+            "VCC को 3V3 पर लगाने से शून्य या गलत रीडिंग",
+            "कपड़े, फोम या तिरछी सतह पर गलत दूरी",
+            "दो सेंसर एक साथ चलाने से गड़बड़ मान",
+            "TRIG और ECHO आपस में बदल जाना"
+          ]
+        },
+        "ir-obstacle": {
+          "what": "एक छोटा बोर्ड जो अदृश्य इंफ्रारेड रोशनी छोड़कर सामने की वस्तु पहचानता है।",
+          "why": "पास की गिनती, हाथ ट्रिगर या दरवाज़ा बंद होने की पहचान के लिए बढ़िया।",
+          "how": [
+            "VCC को 3.3 V, GND को GND और OUT को GPIO पिन से जोड़ें।",
+            "अपनी तय दूरी पर सामने एक वस्तु रखें।",
+            "नीले स्क्रू को धीरे घुमाएँ जब तक इंडिकेटर LED ठीक उसी दूरी पर न जले।"
+          ],
+          "taskTitles": [
+            "दूरी सीमा खोजें",
+            "पास गिनें",
+            "किस दिशा में?"
+          ],
+          "safety": [
+            "तार बदलने से पहले USB निकाल दें।",
+            "इसे VIN नहीं बल्कि 3V3 से चलाएँ ताकि सिग्नल ESP32 के लिए सुरक्षित रहे।",
+            "इंफ्रारेड रोशनी दिखाई नहीं देती; LED में बहुत पास से न देखें।"
+          ],
+          "mistakes": [
+            "VCC को VIN पर जोड़ने से OUT में 5 V आना",
+            "बोर्ड की LED का हमेशा जलते रहना",
+            "रीडिंग का उल्टा दिखना",
+            "काली वस्तु का न दिखना",
+            "दो सेंसर का आपस में दखल देना"
+          ]
+        },
+        "sg90": {
+          "what": "एक छोटी नीली मोटर जो 0° से 180° तक किसी तय कोण पर घूमकर रुकती है।",
+          "why": "छोटा गेट, लैच या पॉइंटर आर्म घुमाने के काम आती है।",
+          "how": [
+            "भूरा तार GND, लाल 5 V (VIN) और नारंगी सिग्नल पिन में लगाएँ।",
+            "प्लास्टिक आर्म को हाथ से ज़ोर से न घुमाएँ; गियर टूट सकते हैं।",
+            "छोटे विराम के साथ धीरे-धीरे कोण कमांड भेजें।"
+          ],
+          "taskTitles": [
+            "स्वीप टेस्ट",
+            "बैरियर आर्म",
+            "टाइमर लैच"
+          ],
+          "safety": [
+            "आर्म चलते समय उँगली, बाल और ढीले तार दूर रखें।",
+            "बैरियर आर्म पावर जाने पर खुलना चाहिए; बाहर निकलने का रास्ता कभी बंद न करे।",
+            "अटका हुआ सर्वो बहुत करंट खींचता है और गर्म होता है; उसे रोके न रखें।",
+            "तार बदलने से पहले USB निकाल दें।"
+          ],
+          "mistakes": [
+            "मोटर चलने पर बोर्ड रीसेट होना या काँपना",
+            "सर्वो को 3V3 पिन पर जोड़ना",
+            "गलत Servo लाइब्रेरी से कोड कंपाइल न होना",
+            "सिग्नल तार GPIO 34–39 पर जोड़ना",
+            "आर्म अंत में अटककर भिनभिनाना"
+          ]
+        },
+        "buzzer": {
+          "what": "एक छोटा गोल स्पीकर जो पिन चालू होते ही तेज़ बीप करता है।",
+          "why": "फोन या स्क्रीन देखे बिना तुरंत आवाज़ वाला अलर्ट देता है।",
+          "how": [
+            "'+' (लंबा पैर) GPIO पिन में और '-' पैर GND में लगाएँ।",
+            "एक्टिव बज़र में HIGH/LOW और पैसिव बज़र में tone() उपयोग करें।",
+            "अलर्ट अलग पहचानने के लिए छोटे बीप पैटर्न रखें।"
+          ],
+          "taskTitles": [
+            "तीन बीप",
+            "पास मतलब तेज़",
+            "हाँ और ना टोन"
+          ],
+          "safety": [
+            "टेस्ट करते समय बज़र को कान से दूर रखें; पास में यह बहुत तेज़ है।",
+            "इसे लंबे समय तक लगातार चालू न रखें।",
+            "तार बदलने से पहले USB निकाल दें।"
+          ],
+          "mistakes": [
+            "पैर उल्टे जुड़ने से आवाज़ न आना",
+            "लगातार बजते रहना",
+            "पैसिव बज़र का केवल क्लिक करना",
+            "बहुत धीमी आवाज़",
+            "GPIO 12 या GPIO 2 पर होने से बोर्ड स्टार्ट न होना"
+          ]
+        },
+        "rc522": {
+          "what": "एक नीला कार्ड रीडर जो RFID कार्ड और की-फॉब की पहचान संख्या पढ़ता है।",
+          "why": "एक्सेस लॉक, चेक-इन डेस्क और सामान की पहचान के काम आता है।",
+          "how": [
+            "इसे केवल 3.3 V से जोड़ें (कभी 5 V VIN नहीं)।",
+            "SPI पिन सावधानी से जोड़ें (SCK, MISO, MOSI, SDA, RST)।",
+            "कार्ड टैप करें और उसकी हेक्स ID अपनी अनुमति सूची में लिखें।"
+          ],
+          "taskTitles": [
+            "UID पढ़ें",
+            "अनुमति सूची",
+            "दोहरा टैप रोकें"
+          ],
+          "safety": [
+            "केवल 3.3 V उपयोग करें। USB लगाने से पहले 3V3 तार दोबारा जाँचें।",
+            "तार बदलने से पहले USB निकाल दें।",
+            "किसी का असली बैंक, ट्रैवल या ऑफिस कार्ड न पढ़ें; केवल किट के टैग उपयोग करें।",
+            "केवल आवश्यक डेटा रखें; बिना जरूरत UID के साथ नाम न जोड़ें।"
+          ],
+          "mistakes": [
+            "रीडर को VIN (5 V) से चलाना",
+            "SDA को I2C पिन समझना",
+            "MOSI और MISO उल्टे जोड़ना",
+            "रीडर न मिलना या UID शून्य दिखना",
+            "कार्ड का न पढ़ा जाना",
+            "कॉलेज ID कार्ड का न पढ़ा जाना"
+          ]
+        },
+        "keypad4x4": {
+          "what": "4 पंक्ति और 4 कॉलम में जुड़े 16 नंबर व अक्षर बटनों का पैड।",
+          "why": "बिना लैपटॉप के PIN या मेन्यू चुनने की सुविधा देता है।",
+          "how": [
+            "8 फ्लैट पिन सुरक्षित इनपुट/आउटपुट GPIO पर लगाएँ (34–39 से बचें)।",
+            "Keypad लाइब्रेरी लोड करें और सही पिन क्रम मिलाएँ।",
+            "हर दबाई गई कुंजी Serial Monitor में प्रिंट कर जाँचें।"
+          ],
+          "taskTitles": [
+            "की इको",
+            "PIN एंट्री",
+            "तीन गलत प्रयास"
+          ],
+          "safety": [
+            "ऑनलाइन डाले गए कोड में असली PIN न लिखें।",
+            "किसी सार्वजनिक डैशबोर्ड या लॉग में PIN कभी न भेजें।",
+            "तार बदलने से पहले USB निकाल दें।",
+            "रिबन केबल को खींचें नहीं; यह कनेक्टर पर फट सकती है।"
+          ],
+          "mistakes": [
+            "गलत अक्षर छपना",
+            "पंक्ति पिन GPIO 34–39 पर लगाना",
+            "एक कुंजी से दो या तीन अक्षर आना",
+            "8 में से एक पिन ढीला रहना",
+            "GPIO 12 पर पिन होने से बोर्ड स्टार्ट न होना"
+          ]
+        },
+        "pir": {
+          "what": "सफेद गुंबद वाला सेंसर जो कमरे में हिलती हुई शरीर की गर्मी पहचानता है।",
+          "why": "तभी लाइट, अलार्म या स्क्रीन जगाता है जब कोई पास से गुज़रे।",
+          "how": [
+            "बोर्ड के लेबल के अनुसार VIN (5 V) या 3.3 V, GND और OUT जोड़ें।",
+            "लगाने के बाद 30–60 सेकंड रुकें ताकि यह कमरे की गर्मी के हिसाब से स्थिर हो सके।",
+            "टेस्ट करने के लिए गुंबद के सामने तिरछे चलकर देखें।"
+          ],
+          "taskTitles": [
+            "सीमा खोजें",
+            "स्थिर बैठें",
+            "जागें और सोएँ"
+          ],
+          "safety": [
+            "तार बदलने से पहले USB निकाल दें।",
+            "हीटर, पंखे और खिड़की से दूर रखें; ये नकली मोशन दिखाते हैं।",
+            "यह गर्मी पकड़ता है, इंसान नहीं; इसे अकेला सुरक्षा उपकरण न बनाएँ।"
+          ],
+          "mistakes": [
+            "पावर ऑन होते ही अपने आप ट्रिगर होना",
+            "कभी ट्रिगर न होना",
+            "OUT का बहुत देर तक HIGH रहना",
+            "स्थिर बैठे व्यक्ति को न पहचानना",
+            "हीटर, पंखे या धूप वाली खिड़की के पास गलत अलार्म"
+          ]
+        },
+        "dht11": {
+          "what": "एक छोटा नीला सेंसर जो कमरे का तापमान और हवा की नमी मापता है।",
+          "why": "आराम, स्टोरेज और पंखे के ऑटो कंट्रोल में काम आता है।",
+          "how": [
+            "VCC को 3.3 V, GND को GND और DATA को सुरक्षित GPIO से जोड़ें।",
+            "इसे हर 2 सेकंड में अधिकतम एक बार पढ़ें।",
+            "मान दिखाने से पहले NaN (खराब रीडिंग) जरूर जाँचें।"
+          ],
+          "taskTitles": [
+            "साँस टेस्ट",
+            "थर्मामीटर से मिलान",
+            "अंतर वाला पंखा"
+          ],
+          "safety": [
+            "तार बदलने से पहले USB निकाल दें।",
+            "DHT11 केवल 0 से 50 °C में काम करता है; हीटर या फ्रीज़र में न रखें।",
+            "यह फायर डिटेक्टर नहीं है; जीवन सुरक्षा के लिए इसका उपयोग न करें।"
+          ],
+          "mistakes": [
+            "Serial Monitor में read failed या nan दिखना",
+            "हर 100 ms में रीडिंग लेना",
+            "बंद डिब्बे में तापमान ज़्यादा दिखना",
+            "VCC और DATA उल्टे जुड़ना",
+            "खुले 4-पिन सेंसर का बिना रेसिस्टर काम न करना"
+          ]
+        },
+        "ldr": {
+          "what": "रोशनी के हिसाब से प्रतिरोध बदलने वाला छोटा प्रकाश सेंसर।",
+          "why": "अँधेरा होने पर लाइट जलाने या बॉक्स खुलने का पता लगाने में मदद करता है।",
+          "how": [
+            "VCC को 3.3 V, GND को GND और AO को ADC1 पिन (जैसे GPIO32 या 34) पर जोड़ें।",
+            "तेज़ रोशनी और हाथ से ढककर रीडिंग नोट करें।",
+            "दोनों के बीच का मान अपना थ्रेशोल्ड चुनें।"
+          ],
+          "taskTitles": [
+            "लाइट मीटर",
+            "दरवाज़ा डिटेक्टर",
+            "रीडिंग स्मूद करें"
+          ],
+          "safety": [
+            "तार बदलने से पहले USB निकाल दें।",
+            "मॉड्यूल को 3V3 से चलाएँ ताकि आउटपुट ESP32 के लिए सुरक्षित रहे।",
+            "बहुत पास से तेज़ टॉर्च देर तक न मारें; इससे मॉड्यूल गर्म हो सकता है।"
+          ],
+          "mistakes": [
+            "AO को ADC2 पिन (25, 26, 27) पर जोड़ना",
+            "VCC को VIN पर जोड़कर आउटपुट 5 V कर देना",
+            "ट्यूब लाइट में रीडिंग का हिलना",
+            "एक कमरे का थ्रेशोल्ड दूसरे कमरे में फेल होना",
+            "मान उम्मीद के उल्टी दिशा में बदलना"
+          ]
+        },
+        "mq2": {
+          "what": "धातु की जाली वाला गैस सेंसर जो गर्म होकर धुआँ या गैस भाँपता है।",
+          "why": "रसोई, लैब या खदान सेफ्टी अलर्ट का डेमो दिखाने के काम आता है।",
+          "how": [
+            "5 V (VIN) से पावर दें और कुछ मिनट गर्म होने दें।",
+            "AO/DO पर दो-रेसिस्टर डिवाइडर लगाएँ ताकि 5 V पिन पर न पहुँचे।",
+            "केवल बुझी अगरबत्ती के हल्के धुएँ से टेस्ट करें — कभी लौ से नहीं।"
+          ],
+          "taskTitles": [
+            "बेसलाइन खोजें",
+            "धुआँ टेस्ट",
+            "अंतर वाला अलार्म"
+          ],
+          "safety": [
+            "चलते समय धातु की कैप गर्म होती है; इसे न छुएँ।",
+            "केवल अगरबत्ती जैसे छोटे धुएँ का उपयोग करें; लाइटर या गैस कभी पास न लाएँ।",
+            "यह सीखने वाला सेंसर है, प्रमाणित गैस या स्मोक अलार्म नहीं।",
+            "तार बदलने से पहले USB निकाल दें।"
+          ],
+          "mistakes": [
+            "AO को सीधे ESP32 से जोड़ना",
+            "ऑन होते ही रीडिंग पर भरोसा करना",
+            "AO को ADC2 पिन (25, 26, 27) पर जोड़ना",
+            "VCC को 3V3 पर लगाने से कम रीडिंग",
+            "अलार्म का बार-बार चालू-बंद होना"
+          ]
+        },
+        "relay": {
+          "what": "एक इलेक्ट्रिक स्विच जो ESP32 के छोटे सिग्नल से दूसरे लो-वोल्टेज सर्किट को चालू/बंद करता है।",
+          "why": "5 V पंखे या लैंप जैसे हिस्से चलाने के काम आता है जिन्हें ज़्यादा करंट चाहिए।",
+          "how": [
+            "कंट्रोल साइड पर 5 V (VIN), GND और सुरक्षित GPIO जोड़ें।",
+            "पहले बिना लोड के क्लिक आवाज़ टेस्ट करें।",
+            "सभी लैब प्रोजेक्ट लो-वोल्टेज रखें — कभी मेन AC सप्लाई न जोड़ें।"
+          ],
+          "taskTitles": [
+            "क्लिक टेस्ट",
+            "टाइमर पर पंखा",
+            "सुरक्षित शुरुआत"
+          ],
+          "safety": [
+            "AURIX नियम: केवल लो-वोल्टेज लोड जैसे 5 V पंखा या लैंप ही जोड़ें। दीवार के मेन सॉकेट से कभी न जोड़ें।",
+            "इसे असली फायर अलार्म पैनल या सुरक्षा प्रणाली से न जोड़ें।",
+            "लोड के तार और ESP32 के तार अलग रखें। COM, NO और NC कभी ESP32 पिन को न छुएँ।",
+            "तार बदलने से पहले USB और लोड सप्लाई दोनों निकाल दें।",
+            "मेन वायरिंग जानलेवा हो सकती है; ज़रूरत लगे तो रुकें और मेंटर से पूछें।"
+          ],
+          "mistakes": [
+            "बंद की जगह रिले का चालू दिखना",
+            "रिले क्लिक होते ही बोर्ड रीसेट होना",
+            "COM, NO या NC को ESP32 पिन पर जोड़ना",
+            "स्टार्ट होते ही रिले का एक बार क्लिक करना",
+            "लोड का बंद न होना"
+          ]
+        },
+        "oled": {
+          "what": "दो डेटा तारों से टेक्स्ट, नंबर और स्टेटस दिखाने वाली छोटी चमकदार स्क्रीन।",
+          "why": "बिना लैपटॉप के आपका प्रोजेक्ट स्वतंत्र रूप से काम करता हुआ दिखता है।",
+          "how": [
+            "VCC को 3.3 V, GND को GND, SDA को GPIO21 और SCL को GPIO22 से जोड़ें।",
+            "स्क्रीन खाली हो तो I2C पता खोजक चलाएँ (आमतौर पर 0x3C)।",
+            "नया नंबर लिखने से पहले बफर साफ करें ताकि टेक्स्ट साफ रहे।"
+          ],
+          "taskTitles": [
+            "हैलो स्क्रीन",
+            "लाइव नंबर",
+            "स्टेटस स्क्रीन"
+          ],
+          "safety": [
+            "तार बदलने से पहले USB निकाल दें।",
+            "काँच पर दबाव न डालें; स्क्रीन नाज़ुक होती है।",
+            "कई दिनों तक एक ही चमकती छवि न छोड़ें; दाग पड़ सकता है।"
+          ],
+          "mistakes": [
+            "SDA और SCL उल्टे जुड़ना",
+            "कोड चलने पर भी स्क्रीन का काला रहना",
+            "पिन क्रम तस्वीर से अलग होना",
+            "OLED not found संदेश आना",
+            "VCC को VIN पर जोड़ना"
+          ]
+        },
+        "storage-box": {
+          "what": "प्लास्टिक का डिब्बा जिसमें आपकी टीम की पूरी किट सुरक्षित रहती है।",
+          "why": "तार, रेसिस्टर और नाज़ुक स्क्रीन को मुड़ने या खोने से बचाता है।",
+          "how": [
+            "लेते और लौटाते समय शीट से हर हिस्से की गिनती करें।",
+            "नाज़ुक स्क्रीन व बोर्ड को खुले धातु पिनों से अलग रखें।",
+            "डेमो डे टेबल पर जाने से पहले सामान सलीके से पैक करें।"
+          ],
+          "taskTitles": [
+            "सूची जाँचें",
+            "जगह तय करें",
+            "डेमो डे पैकिंग"
+          ],
+          "safety": [
+            "बेंच से जाते समय डिब्बा बंद रखें।",
+            "गीले हिस्से इसमें न रखें।",
+            "डिब्बे के ऊपर भारी सामान न रखें।"
+          ],
+          "mistakes": [
+            "छोटे हिस्से एक ही खाने में मिला देना",
+            "निकाला सामान नोट न करना",
+            "ढक्कन खुला छोड़ना"
+          ]
+        },
+        "basic-kit": {
+          "what": "रेसिस्टर, LED और पुश बटन का पैक।",
+          "why": "LED को बचाने के लिए रेसिस्टर चाहिए और बटन से साफ इनपुट टेस्ट होता है।",
+          "how": [
+            "LED के साथ हमेशा 220 Ω या 330 Ω रेसिस्टर लगाएँ।",
+            "5 V सेंसर सिग्नल को ~3.3 V करने के लिए 1 kΩ + 2 kΩ डिवाइडर बनाएँ।",
+            "LED का लंबा पैर GPIO पिन और छोटा पैर GND की ओर रखें।"
+          ],
+          "taskTitles": [
+            "रंग बैंड पढ़ें",
+            "डिवाइडर बनाएँ",
+            "बटन और LED"
+          ],
+          "safety": [
+            "बिना रेसिस्टर LED कभी न जोड़ें; इससे LED या पिन जल सकते हैं।",
+            "वायरिंग से पहले पावर बंद करें।",
+            "LED के पैरों को शरीर के बहुत पास से न मोड़ें।"
+          ],
+          "mistakes": [
+            "LED का न जलना",
+            "गलत रेसिस्टर से डिवाइडर बनाना",
+            "साझा किट पूरे हफ्ते अपने पास रखना"
+          ]
+        },
+        "multimeter": {
+          "what": "वोल्टेज, प्रतिरोध और तार की निरंतरता जाँचने वाला हैंडहेल्ड मीटर।",
+          "why": "अंदाज़ा लगाने के बजाय असली इलेक्ट्रिकल मान दिखाता है।",
+          "how": [
+            "काला प्रोब COM में और लाल प्रोब VΩmA में लगाएँ।",
+            "USB लगे होने पर DC Voltage (20 V) से 3.3 V और 5 V रेल जाँचें।",
+            "कंटिन्यूटी (बीप) मोड से तार जाँचने से पहले USB निकाल दें।"
+          ],
+          "taskTitles": [
+            "रेल वोल्टेज मापें",
+            "डिवाइडर जाँचें",
+            "फॉल्ट पकड़ें"
+          ],
+          "safety": [
+            "इस लैब में कभी भी मेन वोल्टेज न मापें।",
+            "चालू बोर्ड पर करंट (A) जैक का उपयोग कभी न करें।",
+            "प्रतिरोध या कंटिन्यूटी मापने से पहले सर्किट बंद करें।",
+            "काम पूरा होने पर डायल को OFF कर दें।"
+          ],
+          "mistakes": [
+            "चालू सर्किट पर प्रतिरोध मापना",
+            "लाल प्रोब करंट जैक में होना",
+            "डायल गलत रेंज पर होना"
+          ]
+        }
+      }
+    },
+    "or": {
+      "locale": "or",
+      "label": "ଓଡ଼ିଆ",
+      "machineAssisted": true,
+      "reviewed": false,
+      "note": "Translated with AI help. Tell a host if something reads wrong.",
+      "parts": {
+        "esp32": {
+          "what": "ଗୋଟିଏ ବୋର୍ଡରେ ଥିବା ଛୋଟ କମ୍ପ୍ୟୁଟର ଚିପ୍, ଯାହା ସେନ୍ସର ପଢେ, ଲାଇଟ୍ ବା ମୋଟର ଚଲାଏ ଏବଂ Wi-Fi ଓ Bluetooth ସହ ଯୋଡ଼ି ହୁଏ।",
+          "why": "ଏହା ଆପଣଙ୍କ ପ୍ରୋଜେକ୍ଟର ମସ୍ତିଷ୍କ ଭଳି କାମ କରେ।",
+          "how": [
+            "USB ଡାଟା କେବୁଲ୍ ଦ୍ୱାରା ଏହାକୁ ଲାପଟପ୍‌ରେ ଲଗାନ୍ତୁ।",
+            "Arduino IDE ରେ 'ESP32 Dev Module' ଏବଂ ସଠିକ୍ ପୋର୍ଟ ବାଛନ୍ତୁ।",
+            "ଛୋଟ ଟେଷ୍ଟ କୋଡ୍ ଅପଲୋଡ୍ କରି Serial Monitor ରେ ବାର୍ତ୍ତା ଦେଖନ୍ତୁ।"
+          ],
+          "taskTitles": [
+            "ଅନ୍-ବୋର୍ଡ LED ବ୍ଲିଙ୍କ କରନ୍ତୁ",
+            "ଗୋଟିଏ ବଟନ୍ ପଢନ୍ତୁ",
+            "ଅନଲାଇନ୍ ଯୋଡ଼ନ୍ତୁ"
+          ],
+          "safety": [
+            "GPIO ପିନ୍‌ରେ କେବେ ବି 5 V ଯୋଡ଼ନ୍ତୁ ନାହିଁ। ESP32 କେବଳ 3.3 V ରେ କାମ କରେ।",
+            "କୌଣସି ତାର ବଦଳାଇବା ପୂର୍ବରୁ ପାୱାର୍ ବନ୍ଦ କରନ୍ତୁ।",
+            "ଗୋଟିଏ ପିନ୍‌ରୁ ପ୍ରାୟ 12 mA ରୁ ଅଧିକ କରେଣ୍ଟ ନିଅନ୍ତୁ ନାହିଁ।",
+            "ଭଲ USB କେବୁଲ୍ ବ୍ୟବହାର କରନ୍ତୁ; ଦୁର୍ବଳ ସପ୍ଲାଏରେ ବୋର୍ଡ ରିସେଟ୍ ହୋଇପାରେ।"
+          ],
+          "mistakes": [
+            "'Connecting......' ରେ ଅପଲୋଡ୍ ଅଟକିଯିବା",
+            "Wi-Fi ଚାଲୁ ଥିବାବେଳେ GPIO 25, 26 ବା 27 ରେ ଆନାଲଗ୍ ପଢିବା",
+            "GPIO 12 ରେ ପାର୍ଟ ଯୋଡ଼ିବା",
+            "3V3 ପିନ୍‌ରୁ ସର୍ଭୋ ବା ରିଲେ ଚଳାଇବା"
+          ]
+        },
+        "breadboard": {
+          "what": "ଛୋଟ ଗାତ ଥିବା ପ୍ଲାଷ୍ଟିକ୍ ବୋର୍ଡ, ଯାହାର ଭିତରେ ଧାତୁ ପଟି ଯୋଡ଼ି ହୋଇଥାଏ।",
+          "why": "ସୋଲ୍ଡରିଂ ବିନା ସୁରକ୍ଷିତ ଭାବେ ତାର ଓ ପାର୍ଟ ଯୋଡ଼ିବାକୁ ଦିଏ।",
+          "how": [
+            "ESP32 କୁ ମଝି ଖାପର ଦୁଇ ପାଖରେ ବସାନ୍ତୁ।",
+            "ଲାଲ୍ ଧାଡ଼ିକୁ ପାୱାର୍ (+) ଓ ନୀଳ ଧାଡ଼ିକୁ ଗ୍ରାଉଣ୍ଡ (-) ରଖନ୍ତୁ।",
+            "ଛୋଟ ଜମ୍ପର ତାରରେ 5-ଗାତ ସମାନ ଧାଡ଼ିରେ ପାର୍ଟ ଯୋଡ଼ନ୍ତୁ।"
+          ],
+          "taskTitles": [
+            "ଧାଡ଼ି ବୁଝନ୍ତୁ",
+            "ରେଲ୍ ଯାଞ୍ଚ କରନ୍ତୁ",
+            "ସଫା ଲେଆଉଟ୍ କରନ୍ତୁ"
+          ],
+          "safety": [
+            "ତାର ବଦଳାଇବା ପୂର୍ବରୁ ପାୱାର୍ ବନ୍ଦ କରନ୍ତୁ।",
+            "ଗାତରେ ମୋଟା ତାର ଜୋର୍‌ରେ ପୂରାନ୍ତୁ ନାହିଁ।",
+            "ପାଣି ବା ପାନୀୟ ସର୍କିଟଠାରୁ ଦୂରରେ ରଖନ୍ତୁ।"
+          ],
+          "mistakes": [
+            "ଭୁଲ୍‌ରେ ରେଲ୍ ଗାତରେ ପାର୍ଟ ଲଗାଇବା",
+            "ଗୋଟିଏ ପାର୍ଟର ଦୁଇ ଗୋଡ଼ ସମାନ 5-ଗାତ ଧାଡ଼ିରେ ପଡ଼ିବା",
+            "ସାଇଡ୍ ରେଲ୍ ସବୁଠି ଯୋଡ଼ିଛି ବୋଲି ଭାବିବା",
+            "ଢିଲା ତାର ଯାହା ଛୁଇଁଲେ ହିଁ କାମ କରେ"
+          ]
+        },
+        "jumpers": {
+          "what": "ଦୁଇ ମୁଣ୍ଡରେ ଧାତୁ ଟିପ୍ ବା ସକେଟ୍ ଥିବା ଛୋଟ ନମନୀୟ ତାର।",
+          "why": "ବ୍ରେଡବୋର୍ଡ, ସେନ୍ସର ଏବଂ ESP32 ପିନ୍ ଯୋଡ଼ିବା ପାଇଁ ବ୍ୟବହୃତ।",
+          "how": [
+            "ପାୱାର୍ ପାଇଁ ଲାଲ୍, ଗ୍ରାଉଣ୍ଡ ପାଇଁ କଳା ଓ ସିଗ୍ନାଲ୍ ପାଇଁ ଅନ୍ୟ ରଙ୍ଗ ବ୍ୟବହାର କରନ୍ତୁ।",
+            "ପ୍ଲାଷ୍ଟିକ୍ ମୁଣ୍ଡ ଧରି ତାର ଲଗାନ୍ତୁ।",
+            "ଢିଲା ବା ଖରାପ ତାର ବଦଳାଇ ଦିଅନ୍ତୁ।"
+          ],
+          "taskTitles": [
+            "ପ୍ରତି ତାର ଯାଞ୍ଚ କରନ୍ତୁ",
+            "ରଙ୍ଗ କୋଡ୍ ସର୍କିଟ୍",
+            "ଅନାବଶ୍ୟକ ଭିଡ଼ କମାନ୍ତୁ"
+          ],
+          "safety": [
+            "ତାର ବଦଳାଇବା ପୂର୍ବରୁ ପାୱାର୍ ବନ୍ଦ କରନ୍ତୁ।",
+            "ତାର ଟାଣନ୍ତୁ ନାହିଁ; ସବୁବେଳେ ପ୍ଲାଷ୍ଟିକ୍ ମୁଣ୍ଡ ଧରନ୍ତୁ।",
+            "ବଙ୍କା ପିନ୍ ବା କଟା କଭର୍ ଥିବା ତାର ଫୋପାଡ଼ନ୍ତୁ।"
+          ],
+          "mistakes": [
+            "ତାର ଯୋଡ଼ିଛି ଦେଖାଗଲେ ବି ନ ଯୋଡ଼ିବା",
+            "ବଙ୍କା ପିନ୍ ପୂରାଇବା",
+            "ସବୁଥିରେ ସମାନ ରଙ୍ଗ ବ୍ୟବହାର"
+          ]
+        },
+        "usb-cable": {
+          "what": "ESP32 କୁ ପାୱାର୍ ଦେବା ଓ କୋଡ୍ ପଠାଇବା ପାଇଁ କେବୁଲ୍।",
+          "why": "କିଛି ସସ୍ତା କେବୁଲ୍ କେବଳ ଚାର୍ଜ କରେ, ଡାଟା ପଠାଏ ନାହିଁ।",
+          "how": [
+            "ଲାପଟପ୍ ଓ ESP32 ର micro-USB ରେ କେବୁଲ୍ ଲଗାନ୍ତୁ।",
+            "ଲାଲ୍ ପାୱାର୍ ଲାଇଟ୍ ଓ ନୂଆ ପୋର୍ଟ ଦେଖାଯାଉଛି କି ଯାଞ୍ଚ କରନ୍ତୁ।",
+            "ପୋର୍ଟ ନ ଦେଖାଗଲେ ଅନ୍ୟ ଏକ ଡାଟା କେବୁଲ୍ ଚେଷ୍ଟା କରନ୍ତୁ।"
+          ],
+          "taskTitles": [
+            "ଡାଟା ଓ ଚାର୍ଜିଂ କେବୁଲ୍ ଚିହ୍ନନ୍ତୁ",
+            "ପାୱାର୍ ବ୍ୟାଙ୍କ ଟେଷ୍ଟ",
+            "ବ୍ରାଉନ୍-ଆଉଟ୍ ଖୋଜନ୍ତୁ"
+          ],
+          "safety": [
+            "ଭଲ ଗୁଣମାନର କେବୁଲ୍ ବ୍ୟବହାର କରନ୍ତୁ।",
+            "ତାର ବଦଳାଇବା ପୂର୍ବରୁ USB ଖୋଲନ୍ତୁ।",
+            "ପ୍ଲଗ୍‌କୁ ପାଶ୍ୱକୁ ମୋଡ଼ନ୍ତୁ ନାହିଁ।"
+          ],
+          "mistakes": [
+            "ପୋର୍ଟ ନ ଦେଖାଯିବା",
+            "ସର୍ଭୋ ଚାଲିଲେ ବୋର୍ଡ ରିସେଟ୍ ହେବା",
+            "ପ୍ଲଗ୍ ଢିଲା ହେବା"
+          ]
+        },
+        "hcsr04": {
+          "what": "ଦୁଇ ଧାତୁ ଆଖି ଥିବା ସେନ୍ସର ଯାହା ଶବ୍ଦ ଦ୍ୱାରା ଦୂରତା ମାପେ।",
+          "why": "ନ ଛୁଇଁ କାନ୍ଥ, ଲୋକ ବା ପାଣିର ଦୂରତା ଜାଣିବାକୁ କାମ କରେ।",
+          "how": [
+            "5 V (VIN) ଓ GND ରେ ପାୱାର୍ ଦିଅନ୍ତୁ।",
+            "Echo ପିନ୍‌କୁ ଦୁଇ ରେଜିଷ୍ଟର ଡିଭାଇଡର ଦେଇ ESP32 ରେ ଯୋଡ଼ନ୍ତୁ।",
+            "ଛୋଟ ଟ୍ରିଗର ପଲ୍ସ ପଠାଇ ଇକୋ ଫେରିବା ସମୟ ମାପନ୍ତୁ।"
+          ],
+          "taskTitles": [
+            "ସ୍କେଲ୍ ଟେଷ୍ଟ",
+            "ମିଡିଆନ୍ ଫିଲ୍ଟର",
+            "ପାଖ ହେଲେ ଦ୍ରୁତ"
+          ],
+          "safety": [
+            "ତାର ବଦଳାଇବା ପୂର୍ବରୁ USB ଖୋଲନ୍ତୁ।",
+            "ECHO କୁ ସିଧା GPIO ରେ ଯୋଡ଼ନ୍ତୁ ନାହିଁ; ଏହା 5 V ପଠାଏ।",
+            "ଡିଭାଇଡର କରିବା ପୂର୍ବରୁ ମଲ୍ଟିମିଟରରେ ରେଜିଷ୍ଟର ମାପନ୍ତୁ।",
+            "ସିଲ୍ଭର ସିଲିଣ୍ଡରରେ ଆଙ୍ଗୁଠି ଲଗାନ୍ତୁ ନାହିଁ।"
+          ],
+          "mistakes": [
+            "ECHO ସିଧା ESP32 ରେ ଯୋଡ଼ିବା",
+            "VCC କୁ 3V3 ରେ ଲଗାଇଲେ ଭୁଲ୍ ରିଡିଂ",
+            "କପଡ଼ା ବା ଫୋମ୍ ଉପରେ ଭୁଲ୍ ମାପ",
+            "ଦୁଇ ସେନ୍ସର ଏକାଥରେ ଚଳାଇବା",
+            "TRIG ଓ ECHO ଅଦଳବଦଳ ହେବା"
+          ]
+        },
+        "ir-obstacle": {
+          "what": "ଅଦୃଶ୍ୟ ଇନଫ୍ରାରେଡ୍ ଆଲୋକ ଦ୍ୱାରା ପାଖର ଜିନିଷ ଚିହ୍ନୁଥିବା ଛୋଟ ବୋର୍ଡ।",
+          "why": "ଗଣତି, ହାତ ଟ୍ରିଗର ବା କବାଟ ବନ୍ଦ ଯାଞ୍ଚ ପାଇଁ ଭଲ।",
+          "how": [
+            "VCC କୁ 3.3 V, GND କୁ GND ଏବଂ OUT କୁ GPIO ରେ ଯୋଡ଼ନ୍ତୁ।",
+            "ଦରକାରୀ ଦୂରତାରେ ଜିନିଷ ରଖନ୍ତୁ।",
+            "ନୀଳ ସ୍କ୍ରୁ ଧୀରେ ଘୂରାଇ LED ଠିକ୍ ସ୍ଥାନରେ ଜଳାନ୍ତୁ।"
+          ],
+          "taskTitles": [
+            "ରେଞ୍ଜ ଖୋଜନ୍ତୁ",
+            "ପାସ୍ ଗଣନ୍ତୁ",
+            "କେଉଁ ଦିଗରେ?"
+          ],
+          "safety": [
+            "ତାର ବଦଳାଇବା ପୂର୍ବରୁ USB ଖୋଲନ୍ତୁ।",
+            "VIN ନୁହେଁ, 3V3 ରୁ ପାୱାର୍ ଦିଅନ୍ତୁ।",
+            "LED ଆଗରେ ବହୁତ ପାଖରୁ ଆଖି ରଖନ୍ତୁ ନାହିଁ।"
+          ],
+          "mistakes": [
+            "VCC କୁ VIN ରେ ଲଗାଇଲେ OUT ରେ 5 V",
+            "ବୋର୍ଡ LED ସବୁବେଳେ ଜଳିରହିବା",
+            "ରିଡିଂ ଓଲଟା ଦେଖାଯିବା",
+            "କଳା ଜିନିଷ ନ ଦେଖାଯିବା",
+            "ଦୁଇ ସେନ୍ସର ପରସ୍ପରକୁ ବାଧା ଦେବା"
+          ]
+        },
+        "sg90": {
+          "what": "0° ରୁ 180° ଯାଏଁ ନିର୍ଦ୍ଦିଷ୍ଟ କୋଣରେ ଘୂରି ଅଟକୁଥିବା ଛୋଟ ନୀଳ ମୋଟର।",
+          "why": "ଛୋଟ ଗେଟ୍, ଲ୍ୟାଚ୍ ବା ପଏଣ୍ଟର ଆର୍ମ ଘୂରାଇବା ପାଇଁ।",
+          "how": [
+            "ବାଦାମୀ GND, ଲାଲ୍ 5 V (VIN) ଓ କମଳା ସିଗ୍ନାଲ୍ ପିନ୍‌ରେ ଲଗାନ୍ତୁ।",
+            "ଆର୍ମକୁ ହାତରେ ଜୋର୍‌ରେ ଘୂରାନ୍ତୁ ନାହିଁ।",
+            "ଛୋଟ ବିରତି ସହ ଧୀରେ କୋଣ ବଦଳାନ୍ତୁ।"
+          ],
+          "taskTitles": [
+            "ସ୍ୱିପ୍ ଟେଷ୍ଟ",
+            "ବ୍ୟାରିୟର ଆର୍ମ",
+            "ଟାଇମ୍ଡ ଲ୍ୟାଚ୍"
+          ],
+          "safety": [
+            "ଚାଲୁଥିବା ବେଳେ ଆଙ୍ଗୁଠି ଓ ଢିଲା ତାର ଦୂରରେ ରଖନ୍ତୁ।",
+            "ପାୱାର୍ ଗଲେ ଗେଟ୍ ଖୋଲା ରହିବା ଦରକାର।",
+            "ଅଟକିଥିବା ସର୍ଭୋ ଗରମ ହୋଇଯାଏ; ତାହାକୁ ଧରି ରଖନ୍ତୁ ନାହିଁ।",
+            "ତାର ବଦଳାଇବା ପୂର୍ବରୁ USB ଖୋଲନ୍ତୁ।"
+          ],
+          "mistakes": [
+            "ବୋର୍ଡ ରିସେଟ୍ ବା ସର୍ଭୋ କମ୍ପିବା",
+            "3V3 ପିନ୍‌ରେ ସର୍ଭୋ ଲଗାଇବା",
+            "Servo ଲାଇବ୍ରେରୀ କମ୍ପାଇଲ୍ ତ୍ରୁଟି",
+            "GPIO 34–39 ରେ ସିଗ୍ନାଲ୍ ଲଗାଇବା",
+            "ଶେଷରେ ଅଟକି ଭଁ ଭଁ ଶବ୍ଦ ହେବା"
+          ]
+        },
+        "buzzer": {
+          "what": "ପିନ୍ ଚାଲୁ ହେଲେ ଜୋର୍‌ରେ ବିପ୍ କରୁଥିବା ଛୋଟ ସ୍ପିକର।",
+          "why": "ସ୍କ୍ରିନ୍ ନ ଦେଖି ତୁରନ୍ତ ଶବ୍ଦ ଆଲର୍ଟ ଦେବା ପାଇଁ।",
+          "how": [
+            "'+' (ଲମ୍ବା ଗୋଡ଼) GPIO ରେ ଓ '-' GND ରେ ଲଗାନ୍ତୁ।",
+            "ଆକ୍ଟିଭ୍ ପାଇଁ HIGH/LOW ଓ ପ୍ୟାସିଭ୍ ପାଇଁ tone() ବ୍ୟବହାର କରନ୍ତୁ।",
+            "ଆଲର୍ଟ ପାଇଁ ଛୋଟ ବିପ୍ ପ୍ୟାଟର୍ନ ରଖନ୍ତୁ।"
+          ],
+          "taskTitles": [
+            "ତିନୋଟି ବିପ୍",
+            "ପାଖ ହେଲେ ଦ୍ରୁତ",
+            "ଠିକ୍ ଓ ଭୁଲ୍ ଟୋନ୍"
+          ],
+          "safety": [
+            "ଟେଷ୍ଟ ବେଳେ କାନଠାରୁ ଦୂରରେ ରଖନ୍ତୁ।",
+            "ଅଧିକ ସମୟ ଲଗାତାର ବଜାନ୍ତୁ ନାହିଁ।",
+            "ତାର ବଦଳାଇବା ପୂର୍ବରୁ USB ଖୋଲନ୍ତୁ।"
+          ],
+          "mistakes": [
+            "ଗୋଡ଼ ଓଲଟା ଲଗାଇବା",
+            "ସବୁବେଳେ ବାଜିବା",
+            "ପ୍ୟାସିଭ୍ କେବଳ କ୍ଲିକ୍ କରିବା",
+            "ବହୁତ ଧୀମା ଶବ୍ଦ",
+            "GPIO 12 ବା 2 ରେ ବୋର୍ଡ ଷ୍ଟାର୍ଟ ନ ହେବା"
+          ]
+        },
+        "rc522": {
+          "what": "ଟ୍ୟାପ୍ କାର୍ଡ ଓ କି-ଫବ୍ ର ID ପଢୁଥିବା ନୀଳ କାର୍ଡ ରିଡର୍।",
+          "why": "ଆକ୍ସେସ୍ ଲକ୍ ଓ ଚେକ୍-ଇନ୍ ପାଇଁ ବ୍ୟବହୃତ।",
+          "how": [
+            "କେବଳ 3.3 V ରେ ଯୋଡ଼ନ୍ତୁ (କେବେ VIN ନୁହେଁ)।",
+            "SPI ପିନ୍ ସଠିକ୍ ଯୋଡ଼ନ୍ତୁ (SCK, MISO, MOSI, SDA, RST)।",
+            "କାର୍ଡ ଟ୍ୟାପ୍ କରି ତାହାର ହେକ୍ସ ID ନୋଟ୍ କରନ୍ତୁ।"
+          ],
+          "taskTitles": [
+            "UID ପଢନ୍ତୁ",
+            "ଅନୁମତି ତାଲିକା",
+            "ଡବଲ୍ ଟ୍ୟାପ୍ ରୋକନ୍ତୁ"
+          ],
+          "safety": [
+            "କେବଳ 3.3 V ବ୍ୟବହାର କରନ୍ତୁ। USB ପୂର୍ବରୁ ଯାଞ୍ଚ କରନ୍ତୁ।",
+            "ତାର ବଦଳାଇବା ପୂର୍ବରୁ USB ଖୋଲନ୍ତୁ।",
+            "କାହାର ଅସଲି ବ୍ୟାଙ୍କ ବା ଯାତ୍ରା କାର୍ଡ ପଢନ୍ତୁ ନାହିଁ; କିଟ୍ ଟ୍ୟାଗ୍ ବ୍ୟବହାର କରନ୍ତୁ।",
+            "ଦରକାର ନ ଥିଲେ UID ସହ ବ୍ୟକ୍ତିଗତ ନାମ ସଞ୍ଚୟ କରନ୍ତୁ ନାହିଁ।"
+          ],
+          "mistakes": [
+            "VIN (5 V) ଦେବା",
+            "SDA କୁ I2C ଭାବିବା",
+            "MOSI ଓ MISO ଓଲଟାଇବା",
+            "ରିଡର୍ ନ ମିଳିବା",
+            "କାର୍ଡ ନ ପଢିବା",
+            "କଲେଜ୍ ID ନ ପଢିବା"
+          ]
+        },
+        "keypad4x4": {
+          "what": "4 ଧାଡ଼ି ଓ 4 ସ୍ତମ୍ଭରେ ଥିବା 16 ବଟନର କିପ୍ୟାଡ୍।",
+          "why": "ଲାପଟପ୍ ବିନା PIN ବା ମେନୁ ଦେବାକୁ ସୁବିଧା ଦିଏ।",
+          "how": [
+            "8 ଟି ପିନ୍ ସୁରକ୍ଷିତ GPIO ରେ ଯୋଡ଼ନ୍ତୁ (34–39 ବାଦ)।",
+            "Keypad ଲାଇବ୍ରେରୀ ବ୍ୟବହାର କରି ପିନ୍ କ୍ରମ ମିଳାନ୍ତୁ।",
+            "Serial Monitor ରେ ପ୍ରତି ବଟନ୍ ଯାଞ୍ଚ କରନ୍ତୁ।"
+          ],
+          "taskTitles": [
+            "କି ଇକୋ",
+            "PIN ଏଣ୍ଟ୍ରି",
+            "ତିନି ଭୁଲ୍ ଚେଷ୍ଟା"
+          ],
+          "safety": [
+            "ଅନଲାଇନ୍ କୋଡ୍‌ରେ ଅସଲି PIN ରଖନ୍ତୁ ନାହିଁ।",
+            "ପବ୍ଲିକ୍ ଲଗ୍ ବା ଡ୍ୟାସବୋର୍ଡରେ PIN ପଠାନ୍ତୁ ନାହିଁ।",
+            "ତାର ବଦଳାଇବା ପୂର୍ବରୁ USB ଖୋଲନ୍ତୁ।",
+            "ରିବନ୍ କେବୁଲ୍ ଟାଣନ୍ତୁ ନାହିଁ।"
+          ],
+          "mistakes": [
+            "ଭୁଲ୍ ଅକ୍ଷର ଆସିବା",
+            "GPIO 34–39 ରେ ଧାଡ଼ି ଲଗାଇବା",
+            "ଗୋଟିଏ କି ରେ ଦୁଇ-ତିନି ଅକ୍ଷର",
+            "ଗୋଟିଏ ପିନ୍ ଢିଲା",
+            "GPIO 12 ରେ ବୋର୍ଡ ଷ୍ଟାର୍ଟ ନ ହେବା"
+          ]
+        },
+        "pir": {
+          "what": "ଧଳା ଡୋମ୍ ତଳେ ଥିବା ସେନ୍ସର ଯାହା ଶରୀରର ତାପ ଗତି ଧରେ।",
+          "why": "କେହି ଗଲାବେଳେ ଲାଇଟ୍ ବା ଆଲାର୍ମ ଚାଲୁ କରିବା ପାଇଁ।",
+          "how": [
+            "ବୋର୍ଡ ଲେବଲ୍ ଅନୁସାରେ VIN ବା 3.3 V, GND ଓ OUT ଯୋଡ଼ନ୍ତୁ।",
+            "30–60 ସେକେଣ୍ଡ ଅପେକ୍ଷା କରନ୍ତୁ।",
+            "ଡୋମ୍ ଆଗରେ ପାଶ୍ୱକୁ ଚାଲି ଟେଷ୍ଟ କରନ୍ତୁ।"
+          ],
+          "taskTitles": [
+            "ରେଞ୍ଜ ଖୋଜନ୍ତୁ",
+            "ସ୍ଥିର ବସନ୍ତୁ",
+            "ଜାଗ ଓ ଶୁଅ"
+          ],
+          "safety": [
+            "ତାର ବଦଳାଇବା ପୂର୍ବରୁ USB ଖୋଲନ୍ତୁ।",
+            "ହିଟର୍, ପଙ୍ଖା ଓ ଝରକାଠାରୁ ଦୂରରେ ରଖନ୍ତୁ।",
+            "ଏହା ତାପ ଧରେ, ମଣିଷ ନୁହେଁ; ଏକମାତ୍ର ସୁରକ୍ଷା ଉପକରଣ କରନ୍ତୁ ନାହିଁ।"
+          ],
+          "mistakes": [
+            "ଆପେ ଆପେ ଟ୍ରିଗର",
+            "କେବେ ଟ୍ରିଗର ନ ହେବା",
+            "OUT ବହୁତ ସମୟ HIGH ରହିବା",
+            "ସ୍ଥିର ଲୋକଙ୍କୁ ନ ଧରିବା",
+            "ହିଟର୍ ବା ଖରା ପାଖରେ ଭୁଲ୍ ଆଲାର୍ମ"
+          ]
+        },
+        "dht11": {
+          "what": "କୋଠରୀର ତାପମାତ୍ରା ଓ ଆର୍ଦ୍ରତା ମାପୁଥିବା ଛୋଟ ନୀଳ ସେନ୍ସର।",
+          "why": "ଷ୍ଟୋରେଜ୍ ବା ପଙ୍ଖା କଣ୍ଟ୍ରୋଲ୍ ପାଇଁ।",
+          "how": [
+            "VCC କୁ 3.3 V, GND କୁ GND ଏବଂ DATA କୁ ସୁରକ୍ଷିତ GPIO ରେ ଯୋଡ଼ନ୍ତୁ।",
+            "ପ୍ରତି 2 ସେକେଣ୍ଡରେ ସର୍ବାଧିକ ଥରେ ପଢନ୍ତୁ।",
+            "ଦେଖାଇବା ପୂର୍ବରୁ NaN ଯାଞ୍ଚ କରନ୍ତୁ।"
+          ],
+          "taskTitles": [
+            "ଶ୍ୱାସ ଟେଷ୍ଟ",
+            "ଥର୍ମୋମିଟର ମିଳାନ",
+            "ଗ୍ୟାପ୍ ସହ ପଙ୍ଖା"
+          ],
+          "safety": [
+            "ତାର ବଦଳାଇବା ପୂର୍ବରୁ USB ଖୋଲନ୍ତୁ।",
+            "ଏହା କେବଳ 0 ରୁ 50 °C ପାଇଁ।",
+            "ଏହା ଅଗ୍ନି ଚିହ୍ନଟକାରୀ ନୁହେଁ।"
+          ],
+          "mistakes": [
+            "read failed ବା nan",
+            "ପ୍ରତି 100 ms ରେ ପଢିବା",
+            "ବକ୍ସ ଭିତରେ ଅଧିକ ତାପ",
+            "VCC ଓ DATA ଓଲଟା",
+            "ଖୋଲା 4-ପିନ୍ କାମ ନ କରିବା"
+          ]
+        },
+        "ldr": {
+          "what": "ଆଲୋକ ଅନୁସାରେ ରେଜିଷ୍ଟାନ୍ସ ବଦଳୁଥିବା ଛୋଟ ସେନ୍ସର।",
+          "why": "ଅନ୍ଧାରରେ ଲାଇଟ୍ ଜଳାଇବା ବା ଢାଙ୍କୁଣି ଖୋଲିବା ଜାଣିବା ପାଇଁ।",
+          "how": [
+            "VCC କୁ 3.3 V, GND କୁ GND ଏବଂ AO କୁ ADC1 ପିନ୍ (GPIO32 ବା 34) ରେ ଯୋଡ଼ନ୍ତୁ।",
+            "ଆଲୋକ ଓ ଅନ୍ଧାରରେ ରିଡିଂ ନୋଟ୍ କରନ୍ତୁ।",
+            "ଦୁଇଟିର ମଝି ମୂଲ୍ୟକୁ ଥ୍ରେସହୋଲ୍ଡ ରଖନ୍ତୁ।"
+          ],
+          "taskTitles": [
+            "ଲାଇଟ୍ ମିଟର",
+            "କବାଟ ଡିଟେକ୍ଟର",
+            "ରିଡିଂ ସ୍ମୁଦ୍ କରନ୍ତୁ"
+          ],
+          "safety": [
+            "ତାର ବଦଳାଇବା ପୂର୍ବରୁ USB ଖୋଲନ୍ତୁ।",
+            "3V3 ରୁ ପାୱାର୍ ଦିଅନ୍ତୁ।",
+            "ବହୁତ ପାଖରୁ ତେଜ୍ ଟର୍ଚ୍ଚ ଅଧିକ ସମୟ ପକାନ୍ତୁ ନାହିଁ।"
+          ],
+          "mistakes": [
+            "ADC2 ପିନ୍‌ରେ AO",
+            "VIN ଦେବାରୁ 5 V ଆଉଟପୁଟ୍",
+            "ଟ୍ୟୁବ୍ ଲାଇଟ୍‌ରେ ରିଡିଂ କମ୍ପିବା",
+            "ଅନ୍ୟ କୋଠରୀରେ ଥ୍ରେସହୋଲ୍ଡ ଫେଲ୍",
+            "ମୂଲ୍ୟ ଓଲଟା ଦିଗରେ ବଦଳିବା"
+          ]
+        },
+        "mq2": {
+          "what": "ଧୂଆଁ ବା ଗ୍ୟାସ୍ ଧରୁଥିବା ଧାତୁ ଜାଲି ସେନ୍ସର।",
+          "why": "ରୋଷେଇ ଘର ବା ଲ୍ୟାବ୍ ସେଫ୍ଟି ଆଲର୍ଟ ଡେମୋ ପାଇଁ।",
+          "how": [
+            "5 V (VIN) ରେ ଲଗାଇ କିଛି ମିନିଟ୍ ଗରମ ହେବାକୁ ଦିଅନ୍ତୁ।",
+            "AO/DO ରେ ଡିଭାଇଡର ଲଗାନ୍ତୁ।",
+            "କେବଳ ନିଭିଥିବା ଧୂପକାଠି ଧୂଆଁରେ ଟେଷ୍ଟ କରନ୍ତୁ; ନିଆଁ କେବେ ନୁହେଁ।"
+          ],
+          "taskTitles": [
+            "ବେସଲାଇନ୍ ଖୋଜନ୍ତୁ",
+            "ଧୂଆଁ ଟେଷ୍ଟ",
+            "ଗ୍ୟାପ୍ ସହ ଆଲାର୍ମ"
+          ],
+          "safety": [
+            "ଚାଲୁଥିବା ବେଳେ ଧାତୁ କ୍ୟାପ୍ ଗରମ ହୁଏ; ଛୁଅନ୍ତୁ ନାହିଁ।",
+            "କେବଳ ଅଳ୍ପ ଧୂପ ଧୂଆଁ ବ୍ୟବହାର କରନ୍ତୁ; ଲାଇଟର୍ ବା ଗ୍ୟାସ୍ କେବେ ନୁହେଁ।",
+            "ଏହା ଶିକ୍ଷଣ ସେନ୍ସର, ପ୍ରମାଣିତ ଗ୍ୟାସ୍ ଆଲାର୍ମ ନୁହେଁ।",
+            "ତାର ବଦଳାଇବା ପୂର୍ବରୁ USB ଖୋଲନ୍ତୁ।"
+          ],
+          "mistakes": [
+            "AO ସିଧା ESP32 ରେ",
+            "ତୁରନ୍ତ ରିଡିଂ ବିଶ୍ୱାସ କରିବା",
+            "ADC2 ପିନ୍‌ରେ AO",
+            "3V3 ରେ ଭୁଲ୍ କମ୍ ରିଡିଂ",
+            "ଆଲାର୍ମ ବାରମ୍ବାର ଅନ-ଅଫ୍"
+          ]
+        },
+        "relay": {
+          "what": "ଛୋଟ ESP32 ସିଗ୍ନାଲ୍‌ରେ ଅନ୍ୟ ଲୋ-ଭୋଲ୍ଟେଜ୍ ସର୍କିଟ୍ ଚାଲୁ/ବନ୍ଦ କରୁଥିବା ସୁଇଚ୍।",
+          "why": "5 V ପଙ୍ଖା ବା ଲ୍ୟାମ୍ପ ଚଳାଇବା ପାଇଁ।",
+          "how": [
+            "କଣ୍ଟ୍ରୋଲ୍ ପାଖରେ 5 V (VIN), GND ଓ ସୁରକ୍ଷିତ GPIO ଯୋଡ଼ନ୍ତୁ।",
+            "ପ୍ରଥମେ ଲୋଡ୍ ବିନା କ୍ଲିକ୍ ଶବ୍ଦ ଯାଞ୍ଚ କରନ୍ତୁ।",
+            "କେବଳ ଲୋ-ଭୋଲ୍ଟେଜ୍ ବ୍ୟବହାର କରନ୍ତୁ — କେବେ ମେନ୍ AC ଯୋଡ଼ନ୍ତୁ ନାହିଁ।"
+          ],
+          "taskTitles": [
+            "କ୍ଲିକ୍ ଟେଷ୍ଟ",
+            "ଟାଇମରରେ ପଙ୍ଖା",
+            "ସୁରକ୍ଷିତ ଆରମ୍ଭ"
+          ],
+          "safety": [
+            "AURIX ନିୟମ: କେବଳ 5 V ପଙ୍ଖା ବା ଲ୍ୟାମ୍ପ ଭଳି ଲୋ-ଭୋଲ୍ଟେଜ୍ ଲୋଡ୍ ଯୋଡ଼ନ୍ତୁ। କାନ୍ଥ ସକେଟ୍‌ରେ କେବେ ଲଗାନ୍ତୁ ନାହିଁ।",
+            "ଅସଲି ଫାୟାର ଆଲାର୍ମ ବା ସୁରକ୍ଷା ସିଷ୍ଟମ୍‌ରେ ଯୋଡ଼ନ୍ତୁ ନାହିଁ।",
+            "COM, NO ଓ NC କେବେ ESP32 ପିନ୍‌କୁ ଛୁଇଁବ ନାହିଁ।",
+            "ତାର ବଦଳାଇବା ପୂର୍ବରୁ USB ଓ ଲୋଡ୍ ପାୱାର୍ ଖୋଲନ୍ତୁ।",
+            "ମେନ୍ ତାର ମାରାତ୍ମକ; ଦରକାର ପଡ଼ିଲେ ମେଣ୍ଟରଙ୍କୁ ପଚାରନ୍ତୁ।"
+          ],
+          "mistakes": [
+            "ଅଫ୍ ବଦଳରେ ଅନ୍ ହେବା",
+            "କ୍ଲିକ୍ ବେଳେ ବୋର୍ଡ ରିସେଟ୍",
+            "COM/NO/NC ESP32 ରେ ଯୋଡ଼ିବା",
+            "ଷ୍ଟାର୍ଟରେ ଥରେ କ୍ଲିକ୍",
+            "ଲୋଡ୍ ବନ୍ଦ ନ ହେବା"
+          ]
+        },
+        "oled": {
+          "what": "ଦୁଇ ଡାଟା ତାରରେ ଟେକ୍ସଟ୍ ଓ ନମ୍ବର ଦେଖାଉଥିବା ଛୋଟ ସ୍କ୍ରିନ୍।",
+          "why": "ଲାପଟପ୍ ବିନା ପ୍ରୋଜେକ୍ଟ ତଥ୍ୟ ଦେଖିବାକୁ ସୁବିଧା।",
+          "how": [
+            "VCC 3.3 V, GND GND, SDA GPIO21 ଓ SCL GPIO22 ରେ ଯୋଡ଼ନ୍ତୁ।",
+            "ଖାଲି ଦେଖାଗଲେ I2C ଠିକଣା ଖୋଜକ ଚଳାନ୍ତୁ (0x3C)।",
+            "ନୂଆ ନମ୍ବର ଆଗରୁ ବଫର ସଫା କରନ୍ତୁ।"
+          ],
+          "taskTitles": [
+            "ହ୍ୟାଲୋ ସ୍କ୍ରିନ୍",
+            "ଲାଇଭ୍ ନମ୍ବର",
+            "ଷ୍ଟାଟସ୍ ସ୍କ୍ରିନ୍"
+          ],
+          "safety": [
+            "ତାର ବଦଳାଇବା ପୂର୍ବରୁ USB ଖୋଲନ୍ତୁ।",
+            "କାଚ ଉପରେ ଚାପ ଦିଅନ୍ତୁ ନାହିଁ।",
+            "ଏକା ଛବି ବହୁତ ଦିନ ରଖନ୍ତୁ ନାହିଁ।"
+          ],
+          "mistakes": [
+            "SDA ଓ SCL ଓଲଟା",
+            "ସ୍କ୍ରିନ୍ କଳା ରହିବା",
+            "ପିନ୍ କ୍ରମ ଭିନ୍ନ",
+            "OLED not found",
+            "VCC VIN ରେ ଲଗାଇବା"
+          ]
+        },
+        "storage-box": {
+          "what": "ଦଳର ସବୁ କିଟ୍ ସୁରକ୍ଷିତ ରଖିବାର ପ୍ଲାଷ୍ଟିକ୍ ବାକ୍ସ।",
+          "why": "ତାର, ରେଜିଷ୍ଟର ଓ ସ୍କ୍ରିନ୍ ହଜିବା ବା ଭାଙ୍ଗିବାରୁ ବଞ୍ଚାଏ।",
+          "how": [
+            "ନେବା ଓ ଫେରାଇବା ବେଳେ ତାଲିକା ଅନୁସାରେ ଗଣନ୍ତୁ।",
+            "ସ୍କ୍ରିନ୍ ଓ ବୋର୍ଡକୁ ଖୋଲା ଧାତୁ ପିନ୍‌ଠାରୁ ଅଲଗା ରଖନ୍ତୁ।",
+            "ଡେମୋ ଡେ ଆଗରୁ ସଫାରେ ପ୍ୟାକ୍ କରନ୍ତୁ।"
+          ],
+          "taskTitles": [
+            "ତାଲିକା ଯାଞ୍ଚ",
+            "ସଜାଡ଼ି ରଖନ୍ତୁ",
+            "ଡେମୋ ଡେ ପ୍ୟାକିଂ"
+          ],
+          "safety": [
+            "ବାକ୍ସ ବନ୍ଦ ରଖନ୍ତୁ।",
+            "ଓଦା ପାର୍ଟ ରଖନ୍ତୁ ନାହିଁ।",
+            "ଉପରେ ଭାରୀ ଜିନିଷ ରଖନ୍ତୁ ନାହିଁ।"
+          ],
+          "mistakes": [
+            "ଛୋଟ ପାର୍ଟ ମିଶାଇଦେବା",
+            "ନେବା ପାର୍ଟ ନ ଲେଖିବା",
+            "ଢାଙ୍କୁଣି ଖୋଲା ଛାଡ଼ିବା"
+          ]
+        },
+        "basic-kit": {
+          "what": "ରେଜିଷ୍ଟର, LED ଓ ପୁସ୍ ବଟନ୍ ର ପ୍ୟାକ୍।",
+          "why": "LED ବଞ୍ଚାଇବାକୁ ରେଜିଷ୍ଟର ଓ ଇନପୁଟ୍ ପାଇଁ ବଟନ୍ ଦରକାର।",
+          "how": [
+            "LED ସହ ସବୁବେଳେ 220 Ω ବା 330 Ω ରେଜିଷ୍ଟର ଲଗାନ୍ତୁ।",
+            "5 V ସିଗ୍ନାଲ୍ କମାଇବାକୁ 1 kΩ + 2 kΩ ଡିଭାଇଡର କରନ୍ତୁ।",
+            "ଲମ୍ବା ଗୋଡ଼ GPIO ଓ ଛୋଟ ଗୋଡ଼ GND ରେ ଲଗାନ୍ତୁ।"
+          ],
+          "taskTitles": [
+            "ରଙ୍ଗ ବ୍ୟାଣ୍ଡ ପଢନ୍ତୁ",
+            "ଡିଭାଇଡର କରନ୍ତୁ",
+            "ବଟନ୍ ଓ LED"
+          ],
+          "safety": [
+            "ରେଜିଷ୍ଟର ବିନା LED କେବେ ଯୋଡ଼ନ୍ତୁ ନାହିଁ।",
+            "ପାୱାର୍ ବନ୍ଦ କରି ତାର ଯୋଡ଼ନ୍ତୁ।",
+            "LED ଗୋଡ଼ ବେଶି ମୋଡ଼ନ୍ତୁ ନାହିଁ।"
+          ],
+          "mistakes": [
+            "LED ନ ଜଳିବା",
+            "ଭୁଲ୍ ଡିଭାଇଡର ମୂଲ୍ୟ",
+            "ସେୟାର କିଟ୍ ନିଜ ପାଖରେ ରଖିବା"
+          ]
+        },
+        "multimeter": {
+          "what": "ଭୋଲ୍ଟେଜ୍, ରେଜିଷ୍ଟାନ୍ସ ଓ ତାର ଯାଞ୍ଚ କରୁଥିବା ମିଟର।",
+          "why": "ଅନୁମାନ ନ କରି ଅସଲି ଇଲେକ୍ଟ୍ରିକାଲ୍ ମୂଲ୍ୟ ଦେଖାଏ।",
+          "how": [
+            "କଳା ପ୍ରୋବ୍ COM ଓ ଲାଲ୍ VΩmA ରେ ଲଗାନ୍ତୁ।",
+            "USB ଲାଗିଥିବାବେଳେ DC Voltage (20 V) ରେ 3.3 V ଓ 5 V ମାପନ୍ତୁ।",
+            "ବିପ୍ ମୋଡ୍ ଆଗରୁ USB ଖୋଲନ୍ତୁ।"
+          ],
+          "taskTitles": [
+            "ରେଲ୍ ମାପନ୍ତୁ",
+            "ଡିଭାଇଡର ଯାଞ୍ଚ",
+            "ତୃଟି ଖୋଜନ୍ତୁ"
+          ],
+          "safety": [
+            "ଏହି ଲ୍ୟାବ୍‌ରେ ମେନ୍ ଭୋଲ୍ଟେଜ୍ କେବେ ମାପନ୍ତୁ ନାହିଁ।",
+            "ଚାଲୁ ବୋର୍ଡରେ କରେଣ୍ଟ (A) ଜ୍ୟାକ୍ ବ୍ୟବହାର କରନ୍ତୁ ନାହିଁ।",
+            "ରେଜିଷ୍ଟାନ୍ସ ବା କଣ୍ଟିନ୍ୟୁଇଟି ଆଗରୁ ପାୱାର୍ ବନ୍ଦ କରନ୍ତୁ।",
+            "କାମ ସରିଲେ ଡାୟଲ୍ OFF କରନ୍ତୁ।"
+          ],
+          "mistakes": [
+            "ଚାଲୁ ସର୍କିଟରେ ରେଜିଷ୍ଟାନ୍ସ ମାପିବା",
+            "ଲାଲ୍ ପ୍ରୋବ୍ କରେଣ୍ଟ ଜ୍ୟାକ୍‌ରେ",
+            "ଭୁଲ୍ ରେଞ୍ଜ"
+          ]
+        }
+      }
+    }
+  },
   "legal": {
-    "updated": "24 November 2026",
+    "updated": "27 December 2026",
     "retention": "while the event runs and for up to 12 months after it ends, unless you delete your account sooner",
     "replyWithin": "30 days",
     "sections": [
@@ -8280,13 +11501,13 @@
         "id": "priv-data",
         "doc": "privacy",
         "title": "What AURIX keeps",
-        "body": "Sign-in name and email, registration number and branch, team membership and role, build path progress, doubts and replies, checkpoint links, hardware issue/return ledger, attendance marks, and viva/rubric marks."
+        "body": "Sign-in name and email, registration number and branch, team membership and role, build path progress and quiz status, doubts and replies, checkpoint links, hardware issue/return ledger, attendance marks, optional workshop feedback, and viva/rubric marks."
       },
       {
-        "id": "priv-photos",
+        "id": "priv-ai",
         "doc": "privacy",
-        "title": "Photos you scan",
-        "body": "Part scanner and wiring check photos are sent transiently for recognition and never stored on AURIX servers. Keep faces, ID cards, and screens out of the camera frame."
+        "title": "AI help and voice input",
+        "body": "Text you type into AI help tools is sent to Google's Gemini service to generate answers. Depending on the plan used, Google may use submitted text to improve its products, so leave personal details, passwords, Wi-Fi names, and keys out of prompts. Voice input uses your browser's own speech service, which may send audio to that service to transcribe text into the box."
       },
       {
         "id": "priv-delete",
@@ -8298,13 +11519,19 @@
         "id": "terms-use",
         "doc": "terms",
         "title": "Account & Lab Rules",
-        "body": "Use your own account, keep event/host invite codes private, submit only your team's work, respect daily scanner limits, and follow lab electrical safety rules (no mains work, use 5V->3.3V dividers on ECHO/MQ-2)."
+        "body": "Use your own account, keep event/host invite codes private, submit only your team's work, respect daily usage limits, and follow lab electrical safety rules (no mains work, use 5V->3.3V dividers on ECHO/MQ-2)."
+      },
+      {
+        "id": "terms-ai",
+        "doc": "terms",
+        "title": "AI suggestions and decisions",
+        "body": "AI answers can be wrong or incomplete. Always check wiring, code, and safety notes against the part guide and with a mentor. Hosts decide every score, approval, and attendance mark — AI never writes scores or grades."
       },
       {
         "id": "terms-guides",
         "doc": "terms",
-        "title": "Scanner & Teaching Material",
-        "body": "Camera part recognition is advisory only — always verify part markings, pinouts, and polarity with the guide or a mentor before powering circuits via USB or external supplies."
+        "title": "Teaching Material & Guides",
+        "body": "Always verify part markings, pinouts, and polarity with the guide or a mentor before powering circuits via USB or external supplies."
       },
       {
         "id": "terms-kits",

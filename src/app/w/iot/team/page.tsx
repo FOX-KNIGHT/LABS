@@ -12,6 +12,10 @@ import { describeRef } from "@/content/esp32";
 import { kitLines, ledgerFor } from "@/lib/domain/kits";
 import { trackBoard } from "@/lib/domain/tracks";
 import { cancelSwapAction, leaveTeamAction, pickTrackAction, renameMyTeamAction, requestSwapAction, setMyRoleAction } from "@/actions/member";
+import { ReadmeGeneratorPanel, PitchCoachPanel } from "@/components/team/tier-d-team-tools";
+import { readAiStatus } from "@/lib/domain/ai-usage";
+import { aiProvider } from "@/lib/env";
+import { PART_ORDER } from "@/content/kits";
 import { ActionForm, CopyButton, QuickForm, SubmitButton } from "@/components/forms";
 import { Avatar, Badge, Empty, Field, Notice, PageTitle, Panel, Pips, SectionTitle, Tabs, TONE, TrackChip, cn, fmtDateTime } from "@/components/ui";
 
@@ -64,6 +68,15 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
 async function TeamTab({ team, meEmail, openSwap }: { team: Team; meEmail: string; openSwap: boolean }) {
   const s = await db();
   const settings = await getSettings(s);
+  const aiStatus = await readAiStatus(s);
+  const envProvider = (() => {
+    try {
+      return aiProvider();
+    } catch {
+      return "off";
+    }
+  })();
+  const aiAvailable = envProvider !== "off" && aiStatus.aiOn;
   const [mates, swaps] = await Promise.all([Promise.all(team.memberEmails.map((e) => s.get<Member>(C.members, e))), s.list<SwapRequest>(C.swaps, { where: { requester: meEmail } })]);
   const mine = mates.filter((m): m is Member => !!m);
   const pending = swaps.find((r) => r.status === "pending");
@@ -211,6 +224,11 @@ async function TeamTab({ team, meEmail, openSwap }: { team: Team; meEmail: strin
             </ActionForm>
           </Panel>
         ) : null}
+      </div>
+
+      <div className="space-y-6 lg:col-span-2">
+        <ReadmeGeneratorPanel trackId={team.trackId} availablePartIds={[...PART_ORDER]} aiAvailable={aiAvailable} />
+        <PitchCoachPanel aiAvailable={aiAvailable} />
       </div>
     </div>
   );

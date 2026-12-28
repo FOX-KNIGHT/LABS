@@ -821,7 +821,6 @@ public struct AccountAndAboutView: View {
     @State private var regNo = ""
     @State private var branch = ""
     @State private var teamRole = ""
-    @State private var geminiKey = ""
     @State private var savedBanner: String?
     @State private var showGuide = false
     @State private var showLegal = false
@@ -866,29 +865,14 @@ public struct AccountAndAboutView: View {
 
                     Button("Save Profile") {
                         if member != nil {
-                            _ = store.updateMemberProfile(email: email, name: fullName, regNo: regNo, branch: branch, teamRole: teamRole.isEmpty ? nil : teamRole, teamName: nil)
+                            store.updateMemberProfile(email: email, name: fullName, regNo: regNo, branch: branch, teamRole: teamRole.isEmpty ? nil : teamRole, teamName: nil)
                         } else {
-                            _ = store.updateHostProfile(email: email, name: fullName)
+                            store.updateHostProfile(email: email, name: fullName)
                         }
                         savedBanner = "Profile saved."
                     }
                     .buttonStyle(.borderedProminent)
                     if let savedBanner { Text(savedBanner).font(.caption).foregroundStyle(c.green) }
-                }
-
-                AurixCard {
-                    Text("Gemini AI & Appearance").font(.headline)
-                    SecureField("Gemini API key (for live camera & photo wiring review)", text: $geminiKey)
-                        .textFieldStyle(.roundedBorder)
-                    Button("Save API Key") {
-                        store.geminiApiKey = geminiKey.trimmingCharacters(in: .whitespacesAndNewlines)
-                        savedBanner = "Gemini key updated."
-                    }
-                    .buttonStyle(.bordered)
-                    Toggle("Dark Theme", isOn: Binding(
-                        get: { store.darkTheme },
-                        set: { _ in store.toggleTheme() }
-                    ))
                 }
 
                 AurixCard {
@@ -922,7 +906,6 @@ public struct AccountAndAboutView: View {
             regNo = member?.regNo ?? ""
             branch = member?.branch ?? ""
             teamRole = team?.roles[email] ?? ""
-            geminiKey = store.geminiApiKey
         }
         .sheet(isPresented: $showGuide) {
             NavigationStack {
@@ -1001,7 +984,7 @@ private struct ProgrammeGuideSheet: View {
                 AurixCard {
                     Text("Global Lab Rules").font(.headline)
                     ForEach(content.globalRules, id: \.self) { rule in
-                        Text("• \(rule)").font(.caption).foregroundStyle(c.soft)
+                        Text("• \(rule.title): \(rule.text)").font(.caption).foregroundStyle(c.soft)
                     }
                 }
             }

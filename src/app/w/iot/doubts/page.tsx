@@ -3,9 +3,11 @@ import { Live, liveStart } from "@/components/live";
 import { requireMember } from "@/lib/auth/session";
 import { db } from "@/lib/store";
 import { C, DOUBT_CATEGORIES, type Doubt } from "@/lib/types";
-import { PARTS, getPart } from "@/content/parts";
+import { getPart } from "@/content/parts";
 import { isPartId } from "@/content/part-types";
-import { askDoubtAction, replyMyDoubtAction, setMyDoubtStatusAction } from "@/actions/member";
+import { setMyDoubtStatusAction, replyMyDoubtAction } from "@/actions/member";
+import { AskDoubtWithSimilar } from "@/components/doubts/similar-doubts-form";
+import { stripDoubtDraft } from "@/lib/domain/work";
 import { ActionForm, QuickForm, SubmitButton } from "@/components/forms";
 import { Badge, ButtonLink, Empty, Field, PageTitle, Panel, Tabs, cn, timeAgo, type Tone } from "@/components/ui";
 
@@ -49,12 +51,15 @@ export default async function DoubtsPage({ searchParams }: { searchParams: Promi
   // The shared answers of other teams can be many, and only the "Answered for everyone" tab lists them. On the other tab the
   // tab label only needs their number, so they are counted (one read for every 1,000) instead of read.
   const onShared = tab === "shared";
-  const [mine, shared, publicAll, publicOwn] = await Promise.all([
+  const [mineRaw, sharedRaw, publicAll, publicOwn] = await Promise.all([
     s.list<Doubt>(C.doubts, { where: { teamId: team.id } }),
     onShared ? s.list<Doubt>(C.doubts, { where: { isPublic: true } }) : Promise.resolve([] as Doubt[]),
     onShared ? Promise.resolve(0) : s.count(C.doubts, { isPublic: true }),
     onShared ? Promise.resolve(0) : s.count(C.doubts, { isPublic: true, teamId: team.id }),
   ]);
+  // Never expose unapproved host-only AI drafts to student read paths.
+  const mine = mineRaw.map(stripDoubtDraft);
+  const shared = sharedRaw.map(stripDoubtDraft);
   mine.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   const sharedOthers = shared.filter((d) => d.teamId !== team.id).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   const sharedCount = onShared ? sharedOthers.length : publicAll - publicOwn;
@@ -147,34 +152,7 @@ export default async function DoubtsPage({ searchParams }: { searchParams: Promi
           <aside className="order-1 lg:sticky lg:top-20 lg:order-2">
             <Panel accent="blue">
               <h2 className="font-sans text-lg font-bold">Ask a mentor</h2>
-              <ActionForm action={askDoubtAction} className="mt-3 space-y-4" resetOnSuccess>
-                <Field label="Short title" hint="For example: Echo reads 0 on the second sensor.">
-                  <input name="title" maxLength={120} required className="field" autoComplete="off" />
-                </Field>
-                <Field label="What is it about?">
-                  <select name="category" className="field" defaultValue="wiring" required>
-                    {DOUBT_CATEGORIES.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.label}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-                <Field label="Which part? (optional)">
-                  <select name="partId" className="field" defaultValue={presetPart}>
-                    <option value="">No particular part</option>
-                    {PARTS.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.short}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-                <Field label="What happened?" hint="Say what you expected, what you saw, and which pins you used. A link to a photo of your wiring helps a lot.">
-                  <textarea name="body" rows={5} maxLength={2000} required className="field" />
-                </Field>
-                <SubmitButton pendingText="Sending">Send to mentors</SubmitButton>
-              </ActionForm>
+              <AskDoubtWithSimilar presetPart={presetPart} presetAsk={sp.ask} />
             </Panel>
           </aside>
         </div>

@@ -24,7 +24,7 @@ export default function TermsPage() {
           <ul>
             <li>Be kind and clear in doubts, replies and team names. No harassment, and nothing unlawful or offensive.</li>
             <li>Submit only work and links that you or your team made, or that you are allowed to share.</li>
-            <li>Do not try to break the app, overload it, or get around its limits, such as the daily scan limit.</li>
+            <li>Do not try to break the app, overload it, or get around its limits.</li>
             <li>Do not put other people&apos;s private details, or your own, in doubts or notes. Other people can read them.</li>
           </ul>
           <p>The organisers can remove content, and can remove accounts that break these rules.</p>
@@ -34,10 +34,11 @@ export default function TermsPage() {
           <p>What you submit stays yours. By submitting it you let your team and the organisers see and use it to run and assess the event, and to show it, with credit to the team, as part of the event&apos;s reports and demo day.</p>
         </LegalSection>
 
-        <LegalSection title="The scanner and the guides">
+        <LegalSection title="Guides, AI help and safety">
           <ul>
-            <li>The scanner guesses from a photo. It can be wrong. Check the part&apos;s name against the guide, the label on the part, or ask a mentor, before you connect anything.</li>
             <li>The guides and wiring plans are teaching material. Follow the lab&apos;s safety rules. Do not work on mains power. If you are not sure, ask a mentor first.</li>
+            <li>AI answers can be wrong. Always check them against the part guide before wiring or uploading code.</li>
+            <li>Hosts decide every score, review approval, and attendance mark. AI tools only draft suggestions for a person to check.</li>
           </ul>
         </LegalSection>
 

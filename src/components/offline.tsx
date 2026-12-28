@@ -5,7 +5,7 @@
 import { CircleCheck, CloudDownload, RefreshCw, Trash2, WifiOff } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { megabytes, removeSaved, saveGuides, savedStatus, SAVED_HOME, type SavedInfo } from "@/lib/client/offline";
-import { isIOS } from "@/lib/client/camera";
+import { isIOS } from "@/lib/client/native";
 import { btn, cn } from "./styles";
 
 function subscribe(cb: () => void) {

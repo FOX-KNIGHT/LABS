@@ -44,7 +44,7 @@ export function resetLabel(now: Date = new Date(), timeZone = "Asia/Kolkata"): R
   return { time, zone, day, text: `about ${time} ${zone} ${day}` };
 }
 
-/** The sentence people see when something could not be saved, or the scanner is paused. */
+/** The sentence people see when something could not be saved, or AI help is paused. */
 export function quotaMessage(now: Date = new Date()): string {
   return `The platform has reached its daily limit, so this could not be done right now. It starts again by itself at ${resetLabel(now).text}. Everything saved before is safe.`;
 }

@@ -1,5 +1,5 @@
 import Link from "@/components/link";
-import { ArrowRight, Boxes, Cpu, MessageCircleQuestion, ScanLine } from "lucide-react";
+import { ArrowRight, Boxes, Cpu, MessageCircleQuestion } from "lucide-react";
 import { Live, liveStart } from "@/components/live";
 import { requireMember } from "@/lib/auth/session";
 import { db, getSettings } from "@/lib/store";
@@ -132,18 +132,11 @@ export default async function WorkshopHome() {
           <div className="grid gap-3 sm:grid-cols-3">
             <Link href="/w/iot/workzone" className={tile}>
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line bg-paper-3 text-blue-t">
-                <ScanLine aria-hidden className="touch-only h-5 w-5" />
-                <Boxes aria-hidden className="fine-only h-5 w-5" />
+                <Boxes aria-hidden className="h-5 w-5" />
               </span>
               <span className="min-w-0">
-                <span className="block truncate font-medium text-fg">
-                  <span className="touch-only">Scan a part</span>
-                  <span className="fine-only">3D parts library</span>
-                </span>
-                <span className="block truncate text-xs text-muted">
-                  <span className="touch-only">Identify and check wiring</span>
-                  <span className="fine-only">Pinouts and starter code</span>
-                </span>
+                <span className="block truncate font-medium text-fg">3D parts library</span>
+                <span className="block truncate text-xs text-muted">Pinouts and starter code</span>
               </span>
             </Link>
             <Link href={team?.trackId ? `/w/iot/workzone/bench?track=${team.trackId}` : "/w/iot/workzone/bench"} className={tile}>
@@ -155,13 +148,13 @@ export default async function WorkshopHome() {
                 <span className="block truncate text-xs text-muted">Connect full kit in 3D</span>
               </span>
             </Link>
-            <Link href="/w/iot/doubts" className={tile}>
+            <Link href="/w/iot/help" className={tile}>
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line bg-paper-3 text-yellow-t">
                 <MessageCircleQuestion aria-hidden className="h-5 w-5" />
               </span>
               <span className="min-w-0">
-                <span className="block truncate font-medium text-fg">Ask a doubt</span>
-                <span className="block truncate text-xs text-muted">Mentor support desk</span>
+                <span className="block truncate font-medium text-fg">Help &amp; debug lab</span>
+                <span className="block truncate text-xs text-muted">Errors, code &amp; ideas</span>
               </span>
             </Link>
           </div>
@@ -170,7 +163,7 @@ export default async function WorkshopHome() {
             <div className="min-w-0">
               <p className="text-xs font-medium text-blue-t">SIH&apos;27 plan</p>
               <p className="mt-0.5 text-sm font-bold text-fg">See how the six workshop tracks scale into eight SIH 2027 builds</p>
-              <p className="mt-0.5 text-xs text-muted">Shared Tier 0-3 hardware specs, LoRa 865-868 MHz rules, team splits, and staged BOM budget</p>
+              <p className="mt-0.5 text-xs text-muted">Shared Tier 0-3 hardware specs, LoRa 865-868 MHz rules, team splits, and staged parts cost</p>
             </div>
             <span className="inline-flex items-center gap-1 text-sm font-medium text-blue-t">
               Open plan

@@ -7,7 +7,6 @@ import {
   type KitDoc,
   type Member,
   type PathProgress,
-  type ScanUsage,
   type Submission,
   type SwapRequest,
   type Team,
@@ -27,7 +26,7 @@ const holds = (kit: KitDoc | null) => !!kit && Object.values(kit.issued).some((n
 /**
  * A participant deletes their own account.
  *
- * Removed: the profile (name, email, registration number, branch, photo), the place in the team, the scan counters,
+ * Removed: the profile (name, email, registration number, branch, photo), the place in the team,
  * the attendance marks and the viva mark.
  * Kept, with the name replaced by "Former member": what the person wrote in the team's doubts, the submissions the
  * team sent, ticks on the build path, and the organisers' activity log. The text of a doubt or a reply stays with the team.
@@ -93,7 +92,6 @@ export async function deleteMyAccount(s: Store, member: Member): Promise<ActionR
     const teams = await tx.list<Team>(C.teams);
     const mine = teams.find((t) => t.memberEmails.includes(email)) ?? null;
     const attendance = await tx.list<AttendanceRecord>(C.attendance, { where: { email } });
-    const scans = await tx.list<ScanUsage>(C.scanUsage, { where: { email } });
     const score = mine ? await tx.get<TeamScore>(C.scores, mine.id) : null;
     const kit = mine ? await tx.get<KitDoc>(C.kits, mine.id) : null;
 
@@ -112,7 +110,6 @@ export async function deleteMyAccount(s: Store, member: Member): Promise<ActionR
     }
     for (const t of teams) if (t.id !== mine?.id && t.createdBy === email) tx.update(C.teams, t.id, { createdBy: FORMER_EMAIL });
     for (const a of attendance) tx.delete(C.attendance, a.id);
-    for (const u of scans) tx.delete(C.scanUsage, u.id);
     tx.delete(C.members, email);
     // nothing in this line names the person
     logTx(tx, { email: FORMER_EMAIL, name: FORMER_NAME, role: "member" }, "member.delete.self", "A participant deleted their own account", mine?.id ?? "");

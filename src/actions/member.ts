@@ -1,6 +1,8 @@
 "use server";
 
+import { after } from "next/server";
 import { redirect } from "next/navigation";
+import { runDoubtEnrichment } from "@/lib/ai/doubts-ai";
 import { actionMember, actorOf, forgetSignIn } from "@/lib/auth/session";
 import { MILESTONE_BY_ID, isMilestoneId } from "@/content/schedule";
 import { ROLES } from "@/content/rubric";
@@ -121,7 +123,15 @@ export async function askDoubtAction(_prev: FormState, fd: FormData): Promise<Fo
   if (!DOUBT_CATEGORIES.some((c) => c.id === category)) return fail("Choose what the doubt is about.");
   return run(async () => {
     const { team, actor } = await myTeam();
-    return askDoubt(await db(), actor, team, { title: str(fd, "title", 120), body: str(fd, "body", 2000), category, partId: str(fd, "partId", 30) || null });
+    const store = await db();
+    const res = await askDoubt(store, actor, team, { title: str(fd, "title", 120), body: str(fd, "body", 2000), category, partId: str(fd, "partId", 30) || null });
+    if (res.ok && res.data?.doubt) {
+      const saved = res.data.doubt;
+      after(async () => {
+        await runDoubtEnrichment(store, saved);
+      });
+    }
+    return res;
   }, (r) => ({ keys: ["doubts"], teams: teamOf(r) }));
 }
 

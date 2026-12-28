@@ -222,7 +222,7 @@ export function Sih27Workspace({
             <dd className="mt-0.5 text-xs text-muted">ITER builds 5 (270h / 165h fallback) | GDGoC 6 pairs</dd>
           </div>
           <div className="rounded-lg border border-line bg-paper-2/90 p-3.5">
-            <dt className="text-xs text-muted">Team hardware budget</dt>
+            <dt className="text-xs text-muted">Team hardware cost</dt>
             <dd className="font-mono mt-1 text-xl font-bold tabular-nums text-yellow-t">₹46.5k - 63.1k</dd>
             <dd className="mt-0.5 text-xs text-muted">₹51.2k - 69.4k with spares (+₹2,854 Tier 0)</dd>
           </div>
@@ -778,7 +778,7 @@ export function Sih27Workspace({
                           {stage.buy}
                           {stage.isChapterShelf ? (
                             <span className="ml-2 rounded border border-yellow/40 bg-yellow/10 px-1.5 py-0.5 text-[10px] font-medium text-yellow-t">
-                              Chapter budget
+                              Chapter shelf
                             </span>
                           ) : null}
                         </td>

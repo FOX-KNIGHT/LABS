@@ -6,26 +6,29 @@ The locked system for AURIX by GDGoC ITER, S'O'A University. Pages and app scree
 - Genre: modern-minimal
 - Shape of the first page: Workbench (Stage hero)
 - App scope shape: Precision 3D Studio split bench + tabular operations console (`shape: app screen`)
-- Theme: custom (idea: "Anodized precision hardware bench with hairline reticles and quiet cobalt controls" · vibe: "anodized, precise, hardware-first, legible, restrained")
-- Axes: `dark/geometric-sans/cool` (default `dark`, full derived `light` parity · `modes: light+dark`) · posture: restrained (cobalt accent under 5% viewport area; GDGoC Red/Yellow/Green strictly semantic)
+- Theme: custom (idea: "Precision light hardware bench with hairline reticles and quiet cobalt controls" · vibe: "precise, hardware-first, legible, restrained")
+- Axes: `light/geometric-sans/cool` (`light` only · `modes: light`) · posture: restrained (cobalt accent under 5% viewport area; GDGoC Red/Yellow/Green strictly semantic)
 
 ## Tokens
-[`src/app/tokens.css`](src/app/tokens.css) is the source of truth across light and dark modes (anchor hue `258°`).
+[`src/app/tokens.css`](src/app/tokens.css) is the single source of truth for the light-only palette (anchor hue `258°`).
 
 ```css
-/* Dark default */
-:root, [data-theme="dark"] {
-  --color-paper: oklch(13.5% 0.012 258);
-  --color-paper-2: oklch(17.2% 0.014 258);
-  --color-paper-3: oklch(21% 0.016 258);
-  --color-ink: oklch(94.5% 0.006 256);
-  --color-ink-2: oklch(82% 0.012 256);
-  --color-muted: oklch(68% 0.016 256);
-  --color-rule: oklch(26.5% 0.014 258);
-  --color-rule-2: oklch(52% 0.02 258);
-  --color-accent: oklch(54% 0.20 258);
-  --color-accent-ink: oklch(98.5% 0.004 256);
-  --color-focus: oklch(68% 0.18 258);
+/* Light only */
+:root {
+  color-scheme: light;
+  --paper: oklch(97.5% 0.005 256);
+  --paper-2: oklch(94.6% 0.007 256);
+  --paper-3: oklch(91.4% 0.01 256);
+  --ink: oklch(18.5% 0.02 260);
+  --ink-2: oklch(32% 0.02 260);
+  --muted-c: oklch(47% 0.018 258);
+  --rule: oklch(88% 0.01 256);
+  --rule-2: oklch(62% 0.02 258);
+  --accent: oklch(52% 0.21 258);
+  --accent-ink: oklch(98.5% 0.004 256);
+  --focus: oklch(52% 0.21 258);
+  --code-well: oklch(17.5% 0.018 260);
+  --term-fg: oklch(93% 0.008 256);
   --font-display: "Satoshi", ui-sans-serif, system-ui, sans-serif;
   --font-body: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --font-outlier: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;

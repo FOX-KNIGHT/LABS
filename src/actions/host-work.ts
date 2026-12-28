@@ -5,14 +5,18 @@ import { isTrackId } from "@/content/tracks";
 import { C, type Team } from "@/lib/types";
 import { fail, Rejected, type FormState } from "@/lib/result";
 import { db } from "@/lib/store";
-import { deleteAnnouncement, postAnnouncement, reopenSubmission, replyDoubt, reviewSubmission, saveScore, setDoubtPublic, setDoubtStatus, togglePin } from "@/lib/domain/work";
+import { deleteAnnouncement, postAnnouncement, reopenSubmission, replyDoubt, reviewSubmission, saveScore, setDoubtAiTags, setDoubtPublic, setDoubtStatus, togglePin } from "@/lib/domain/work";
+import { isPartId, type PartId } from "@/content/part-types";
+import { DOUBT_TOPICS } from "@/lib/ai/prompts/ops";
 import { flag, num, run, str, teamOf } from "./util";
 
 // ───────────── doubts ─────────────
 export async function hostReplyDoubtAction(_prev: FormState, fd: FormData): Promise<FormState> {
   return run(async () => {
     const id = await actionHost("doubts.manage");
-    return replyDoubt(await db(), actorOf(id), str(fd, "id", 40), str(fd, "text", 2000), "host");
+    return replyDoubt(await db(), actorOf(id), str(fd, "id", 40), str(fd, "text", 2000), "host", undefined, {
+      aiAssisted: flag(fd, "aiAssisted"),
+    });
   }, (r) => ({ keys: ["doubts"], teams: teamOf(r) }));
 }
 
@@ -29,6 +33,23 @@ export async function hostDoubtPublicAction(_prev: FormState, fd: FormData): Pro
   return run(async () => {
     const id = await actionHost("doubts.manage");
     return setDoubtPublic(await db(), actorOf(id), str(fd, "id", 40), flag(fd, "public"));
+  }, { keys: ["doubts"] });
+}
+
+export async function hostDoubtTagsAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  return run(async () => {
+    await actionHost("doubts.manage");
+    const rawTrack = str(fd, "trackId", 4);
+    const trackId = rawTrack && isTrackId(Number(rawTrack)) ? (Number(rawTrack) as 1 | 2 | 3 | 4 | 5 | 6) : null;
+    const rawParts = str(fd, "partIds", 200)
+      .split(",")
+      .map((p) => p.trim())
+      .filter(isPartId) as PartId[];
+    const rawTopics = str(fd, "topics", 160)
+      .split(",")
+      .map((t) => t.trim().toLowerCase())
+      .filter((t) => (DOUBT_TOPICS as readonly string[]).includes(t));
+    return setDoubtAiTags(await db(), str(fd, "id", 40), { trackId, partIds: rawParts, topics: rawTopics });
   }, { keys: ["doubts"] });
 }
 

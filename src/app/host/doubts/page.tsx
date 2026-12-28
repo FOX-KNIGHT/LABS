@@ -1,13 +1,21 @@
 import Link from "@/components/link";
-import { ActionForm, QuickForm, SubmitButton } from "@/components/forms";
+import { QuickForm } from "@/components/forms";
+import { HostDigestCard, HostDraftReplyBox, HostTagsEditor } from "@/components/host/doubts-ai-ui";
 import { Live, liveStart } from "@/components/live";
 import { Badge, Empty, PageTitle, Panel, TrackChip, cn, fmtDateTime, timeAgo, type Tone } from "@/components/ui";
-import { hostDoubtPublicAction, hostDoubtStatusAction, hostReplyDoubtAction } from "@/actions/host-work";
+import { hostDoubtPublicAction, hostDoubtStatusAction } from "@/actions/host-work";
 import { partName } from "@/content/kits";
+import { aiCacheKeys, readAiCache } from "@/lib/ai/cache";
+import { DOUBT_TOPICS } from "@/lib/ai/prompts/ops";
+import { readAiStatus } from "@/lib/domain/ai-usage";
+import { eventDay } from "@/lib/domain/day";
+import { aiProvider } from "@/lib/env";
 import { requireHost } from "@/lib/auth/session";
+import { can } from "@/lib/permissions";
 import { db } from "@/lib/store";
 import type { Eq } from "@/lib/store/types";
 import { C, DOUBT_CATEGORIES, type Doubt } from "@/lib/types";
+import type { DoubtDigestCache } from "@/app/api/ai/doubt-digest/route";
 
 export const metadata = { title: "Doubts" };
 export const dynamic = "force-dynamic";
@@ -24,36 +32,59 @@ const FILTERS = [
   { id: "all", label: "All" },
 ];
 
-export default async function HostDoubtsPage({ searchParams }: { searchParams: Promise<{ status?: string; track?: string; id?: string }> }) {
-  await requireHost("doubts.manage");
+export default async function HostDoubtsPage({ searchParams }: { searchParams: Promise<{ status?: string; track?: string; topic?: string; id?: string }> }) {
+  const { host } = await requireHost("doubts.manage");
+  const isLead = can(host.level, "hosts.manage");
   const live = await liveStart(["doubts"]);
   const q = await searchParams;
   const status = FILTERS.some((f) => f.id === q.status) ? (q.status as string) : "open";
   const track = q.track && /^[1-6]$/.test(q.track) ? Number(q.track) : null;
+  const topicFilter = q.topic && (DOUBT_TOPICS as readonly string[]).includes(q.topic) ? q.topic : null;
   // The filter buttons show how many doubts are in each state, so those are counted (one read for every 1,000). Only the doubts
   // in the list on screen are read, not every doubt there has ever been.
   const s = await db();
   const where: Eq = {};
   if (status !== "all") where.status = status;
   if (track != null) where.trackId = track;
-  const [nOpen, nAnswered, nResolved, found] = await Promise.all([
+  const [nOpen, nAnswered, nResolved, found, digestEntry, aiStatus] = await Promise.all([
     s.count(C.doubts, { status: "open" }),
     s.count(C.doubts, { status: "answered" }),
     s.count(C.doubts, { status: "resolved" }),
     s.list<Doubt>(C.doubts, Object.keys(where).length ? { where } : undefined),
+    readAiCache<DoubtDigestCache>(s, aiCacheKeys.digest(eventDay())),
+    readAiStatus(s),
   ]);
-  const list = found.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const envProvider = (() => {
+    try {
+      return aiProvider();
+    } catch {
+      return "off";
+    }
+  })();
+  const aiAvailable = envProvider !== "off" && aiStatus.aiOn;
+  const fallbackTopics: Record<string, number> = {};
+  const fallbackParts: Record<string, number> = {};
+  for (const d of found) {
+    for (const t of d.aiTags?.topics ?? [d.category]) fallbackTopics[t] = (fallbackTopics[t] ?? 0) + 1;
+    for (const p of d.aiTags?.partIds ?? (d.partId ? [d.partId] : [])) fallbackParts[p] = (fallbackParts[p] ?? 0) + 1;
+  }
+  const filteredByTopic = topicFilter
+    ? found.filter((d) => (d.aiTags?.topics ?? []).includes(topicFilter) || d.category === topicFilter)
+    : found;
+  const list = filteredByTopic.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   const counts: Record<string, number> = { open: nOpen, answered: nAnswered, resolved: nResolved, all: nOpen + nAnswered + nResolved };
   const count = (st: string) => counts[st] ?? 0;
   // A doubt that is open in the panel may no longer match the list (it was answered, say), so it is looked up by itself.
   const wanted = q.id && /^[A-Za-z0-9_-]{1,80}$/.test(q.id) ? q.id : null;
   const open = wanted ? list.find((d) => d.id === wanted) ?? (await s.get<Doubt>(C.doubts, wanted)) : null;
-  const href = (o: { status?: string; track?: number | null; id?: string | null }) => {
+  const href = (o: { status?: string; track?: number | null; topic?: string | null; id?: string | null }) => {
     const p = new URLSearchParams();
     const st = o.status ?? status;
     const tr = o.track === undefined ? track : o.track;
+    const tp = o.topic === undefined ? topicFilter : o.topic;
     if (st !== "open") p.set("status", st);
     if (tr) p.set("track", String(tr));
+    if (tp) p.set("topic", tp);
     if (o.id) p.set("id", o.id);
     const qs = p.toString();
     return `/host/doubts${qs ? `?${qs}` : ""}`;
@@ -63,6 +94,13 @@ export default async function HostDoubtsPage({ searchParams }: { searchParams: P
     <>
       <Live live={live} />
       <PageTitle eyebrow="Mentor Queue" title="Doubts">Questions from teams. Reply here and the team sees your answer in its app.</PageTitle>
+      <HostDigestCard
+        initialDigest={digestEntry?.data ?? null}
+        initialGeneratedAt={digestEntry?.generatedAt ?? null}
+        fallbackCounts={{ topics: fallbackTopics, parts: fallbackParts }}
+        isLead={isLead}
+        aiAvailable={aiAvailable}
+      />
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {FILTERS.map((f) => (
           <Link key={f.id} href={href({ status: f.id, id: null })} aria-current={f.id === status ? "page" : undefined} className={cn("chip px-3.5 py-1.5 text-sm font-bold transition", f.id === status ? "border-blue/50 bg-blue/14 text-blue-t" : "hover:border-fg/20 hover:text-fg")}>
@@ -74,6 +112,21 @@ export default async function HostDoubtsPage({ searchParams }: { searchParams: P
         {[1, 2, 3, 4, 5, 6].map((n) => (
           <Link key={n} href={href({ track: n, id: null })} aria-label={`Track ${n}`} className={cn("chip px-3 py-1.5 text-sm font-bold transition", track === n ? "border-blue/50 bg-blue/14 text-blue-t" : "hover:border-fg/20 hover:text-fg")}>T{n}</Link>
         ))}
+        <span className="mx-1 hidden h-5 w-px bg-line sm:block" />
+        {topicFilter ? (
+          <Link href={href({ topic: null, id: null })} className="chip border-purple/50 bg-purple/12 px-3 py-1.5 text-xs font-bold text-purple-t">
+            Topic: {topicFilter} ×
+          </Link>
+        ) : (
+          Object.keys(fallbackTopics)
+            .slice(0, 4)
+            .filter((t) => (DOUBT_TOPICS as readonly string[]).includes(t))
+            .map((t) => (
+              <Link key={t} href={href({ topic: t, id: null })} className="chip px-2.5 py-1 text-xs font-medium hover:border-blue/40">
+                #{t}
+              </Link>
+            ))
+        )}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[22rem_1fr]">
@@ -112,20 +165,19 @@ export default async function HostDoubtsPage({ searchParams }: { searchParams: P
               <div className="mt-6 space-y-3">
                 {open.replies.map((r) => (
                   <div key={r.id} className={cn("rounded-xl border p-3", r.side === "host" ? "border-blue/40 bg-blue/10" : "border-line bg-bg2")}>
-                    <p className="text-sm font-bold">{r.byName} <span className="font-normal text-muted">{r.side === "host" ? "Host" : "Team"}, {fmtDateTime(r.at)}</span></p>
+                    <p className="flex flex-wrap items-center gap-2 text-sm font-bold">
+                      <span>{r.byName}</span>
+                      <span className="font-normal text-muted">{r.side === "host" ? "Host" : "Team"}, {fmtDateTime(r.at)}</span>
+                      {r.aiAssisted ? <Badge tone="purple">AI-assisted</Badge> : null}
+                    </p>
                     <p className="mt-1 whitespace-pre-wrap leading-relaxed">{r.text}</p>
                   </div>
                 ))}
               </div>
 
-              <ActionForm action={hostReplyDoubtAction} resetOnSuccess className="mt-5 space-y-3">
-                <input type="hidden" name="id" value={open.id} />
-                <label className="block">
-                  <span className="mb-1.5 block text-sm font-bold text-soft">Your reply</span>
-                  <textarea name="text" required minLength={2} maxLength={2000} rows={4} className="field" placeholder="Explain what to try, and why." />
-                </label>
-                <SubmitButton pendingText="Sending">Send reply</SubmitButton>
-              </ActionForm>
+              <HostTagsEditor doubtId={open.id} aiTags={open.aiTags} />
+
+              <HostDraftReplyBox doubtId={open.id} aiDraft={open.aiDraft} />
 
               <div className="mt-5 flex flex-wrap gap-2 border-t border-line pt-4">
                 {open.status === "resolved" ? (

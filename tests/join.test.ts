@@ -209,8 +209,8 @@ describe("a lead makes a new event code", () => {
   });
 
   it("keeps the other settings when it changes the code", async () => {
-    await s.set(C.settings, "main", { ...defaultSettings(), joinCode: "K7M2QX4P", editionName: "Winter Lab", scannerOn: false });
+    await s.set(C.settings, "main", { ...defaultSettings(), joinCode: "K7M2QX4P", editionName: "Winter Lab", showLeaderboard: true });
     await makeEventCode(s, lead);
-    expect(await settings()).toMatchObject({ editionName: "Winter Lab", scannerOn: false });
+    expect(await settings()).toMatchObject({ editionName: "Winter Lab", showLeaderboard: true });
   });
 });

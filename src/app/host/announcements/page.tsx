@@ -1,9 +1,12 @@
 import { ActionForm, QuickForm, SubmitButton } from "@/components/forms";
+import { AnnouncementDrafterBox } from "@/components/host/tier-c-widgets";
 import { Badge, Check, Empty, Field, PageTitle, Panel, SectionTitle, TrackChip, fmtDateTime } from "@/components/ui";
 import { deleteAnnouncementAction, postAnnouncementAction, togglePinAction } from "@/actions/host-work";
 import { TRACKS } from "@/content/tracks";
 import { Live, liveStart } from "@/components/live";
 import { requireHost } from "@/lib/auth/session";
+import { readAiStatus } from "@/lib/domain/ai-usage";
+import { aiProvider } from "@/lib/env";
 import { db } from "@/lib/store";
 import { C, type Announcement } from "@/lib/types";
 
@@ -13,12 +16,24 @@ export const dynamic = "force-dynamic";
 export default async function AnnouncementsPage() {
   await requireHost("announcements.manage");
   const live = await liveStart(["ann"]);
-  const list = (await (await db()).list<Announcement>(C.announcements)).sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.createdAt.localeCompare(a.createdAt));
+  const s = await db();
+  const [rawList, aiStatus] = await Promise.all([s.list<Announcement>(C.announcements), readAiStatus(s)]);
+  const list = rawList.sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.createdAt.localeCompare(a.createdAt));
+  const envProvider = (() => {
+    try {
+      return aiProvider();
+    } catch {
+      return "off";
+    }
+  })();
+  const aiAvailable = envProvider !== "off" && aiStatus.aiOn;
   return (
     <>
       <Live live={live} />
       <PageTitle title="Announcements">Post news to every team, or to one track. Pinned posts stay at the top of the members’ Home, and up to five can be pinned.</PageTitle>
+      <AnnouncementDrafterBox aiAvailable={aiAvailable} />
       <Panel accent="blue">
+        <div id="announcement-post-form">
         <ActionForm action={postAnnouncementAction} resetOnSuccess className="space-y-4">
           <Field label="Title"><input name="title" required maxLength={120} minLength={3} className="field" placeholder="For example: Kit desk hours" /></Field>
           <Field label="Message"><textarea name="body" required maxLength={2000} minLength={3} rows={4} className="field" placeholder="What should teams know or do?" /></Field>
@@ -33,6 +48,7 @@ export default async function AnnouncementsPage() {
           </div>
           <SubmitButton pendingText="Posting">Post announcement</SubmitButton>
         </ActionForm>
+        </div>
       </Panel>
 
       <SectionTitle title="Posted">{list.length} {list.length === 1 ? "announcement" : "announcements"}.</SectionTitle>

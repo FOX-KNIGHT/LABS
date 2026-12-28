@@ -33,9 +33,7 @@ import org.gdgociter.aurix.model.TeamRecord
 import java.time.Instant
 
 private const val PREF_NAME = "aurix_prefs"
-private const val KEY_DARK_THEME = "dark_theme"
 private const val KEY_SESSION_EMAIL = "session_email"
-private const val KEY_GEMINI_KEY = "gemini_api_key"
 
 sealed interface ActiveIdentity {
     data object SignedOut : ActiveIdentity
@@ -63,9 +61,6 @@ class AurixRepository(
     val firebase = FirebaseSyncBridge(appContext)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
-
-    private val _darkTheme = MutableStateFlow(true)
-    val darkTheme: StateFlow<Boolean> = _darkTheme.asStateFlow()
 
     private val _sessionEmail = MutableStateFlow<String?>("aarav@demo.aurix.test")
     val sessionEmail: StateFlow<String?> = _sessionEmail.asStateFlow()
@@ -109,15 +104,15 @@ class AurixRepository(
         prefs.edit().remove("sih_problem_title").remove("sih_scores_json").apply()
     }
 
-    private val _geminiKey = MutableStateFlow("")
-    val geminiKey: StateFlow<String> = _geminiKey.asStateFlow()
-
     init {
-        _darkTheme.value = prefs.getBoolean(KEY_DARK_THEME, true)
+        prefs.edit().remove("dark_theme").apply()
         if (prefs.contains(KEY_SESSION_EMAIL)) {
             _sessionEmail.value = prefs.getString(KEY_SESSION_EMAIL, "")?.ifBlank { null }
         }
-        _geminiKey.value = prefs.getString(KEY_GEMINI_KEY, "") ?: ""
+        // One-time cleanup: delete any legacy user-supplied Gemini API key stored by older builds.
+        if (prefs.contains("gemini_api_key")) {
+            prefs.edit().remove("gemini_api_key").apply()
+        }
 
         scope.launch {
             val existing = dao.getEventSnapshot()
@@ -153,12 +148,6 @@ class AurixRepository(
         return ActiveIdentity.Unregistered(e, p?.name ?: e.substringBefore("@"))
     }
 
-    fun toggleTheme() {
-        val next = !_darkTheme.value
-        _darkTheme.value = next
-        prefs.edit().putBoolean(KEY_DARK_THEME, next).apply()
-    }
-
     fun signInAs(email: String) {
         val norm = email.trim().lowercase()
         _sessionEmail.value = norm
@@ -171,12 +160,6 @@ class AurixRepository(
         scope.launch {
             firebase.signOut()
         }
-    }
-
-    fun setGeminiKey(key: String) {
-        val trimmed = key.trim()
-        _geminiKey.value = trimmed
-        prefs.edit().putString(KEY_GEMINI_KEY, trimmed).apply()
     }
 
     fun toggleSihStageBought(stageId: String) {
@@ -413,7 +396,6 @@ class AurixRepository(
             CommandSearchItem("nav:bench", "3D Studio & Tools", "3D Multi-Part System Bench", "Wire modules & check GPIO conflicts in 3D", "bench"),
             CommandSearchItem("nav:resistor", "3D Studio & Tools", "Resistor & 5V->3.3V Divider Lab", "4/5-band decoder and divider safety math", "resistor"),
             CommandSearchItem("nav:serial", "3D Studio & Tools", "USB-OTG Serial Monitor", "Live ESP32 serial console over phone OTG", "serial"),
-            CommandSearchItem("nav:scanner", "3D Studio & Tools", "Camera Part Scanner", "Identify hardware modules with camera or demo", "scanner"),
             CommandSearchItem("nav:sih27", "SIH'27", "SIH 2027 Hardware Design Plan", "156 problems, 4 tiers, 8 ideas, battery & demo tools", "sih27"),
             CommandSearchItem("nav:path", "Navigation", "Build Path (Weeks 1-4)", "Track step-by-step hardware milestones", "path"),
             CommandSearchItem("nav:team", "Navigation", "Team & Track Roster", "Roles, join code, and track kit list", "team"),
@@ -422,7 +404,7 @@ class AurixRepository(
             CommandSearchItem("nav:progress", "Navigation", "Progress, Badges & Leaderboard", "Attendance ring, earned badges & team rankings", "progress"),
             CommandSearchItem("nav:gpio", "3D Studio & Tools", "ESP32 30-Pin Reference Matrix", "Check ADC1 vs ADC2, Flash, Boot & I2C safety pins", "gpio"),
             CommandSearchItem("nav:about", "Profile", "Programme Guide & Assessment", "Rubric /100 breakdown, roles & workshop schedule", "about"),
-            CommandSearchItem("nav:account", "Profile", "Profile, Privacy & Settings", "Edit profile, Gemini key, privacy/terms & delete account", "account"),
+            CommandSearchItem("nav:account", "Profile", "Profile, Privacy & Settings", "Edit profile, privacy/terms & delete account", "account"),
         )
         if (isHost) {
             items += CommandSearchItem("host:home", "Host Console", "Organiser Console", "Parts desk, attendance, submissions & scoring", "host")

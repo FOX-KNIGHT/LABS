@@ -1,10 +1,14 @@
+import Link from "@/components/link";
 import { ChevronDown } from "lucide-react";
 import { ActionForm, SubmitButton } from "@/components/forms";
-import { Avatar, Badge, Field, PageTitle, Panel, SectionTitle, TrackChip } from "@/components/ui";
+import { ScoringAssistantPanel } from "@/components/host/tier-c-widgets";
+import { Avatar, Badge, ButtonLink, Field, PageTitle, Panel, SectionTitle, TrackChip } from "@/components/ui";
 import { saveScoreAction } from "@/actions/host-work";
 import { RUBRIC, TEAM_MAX, VIVA_MAX } from "@/content/rubric";
 import { requireHost } from "@/lib/auth/session";
+import { readAiStatus } from "@/lib/domain/ai-usage";
 import { leaderboard } from "@/lib/domain/work";
+import { aiProvider } from "@/lib/env";
 import { db } from "@/lib/store";
 import { C, type Member, type Team, type TeamScore } from "@/lib/types";
 
@@ -14,7 +18,20 @@ export const dynamic = "force-dynamic";
 export default async function ScoresPage() {
   await requireHost("scoring.manage");
   const s = await db();
-  const [teams, scores, members] = await Promise.all([s.list<Team>(C.teams), s.list<TeamScore>(C.scores), s.list<Member>(C.members)]);
+  const [teams, scores, members, aiStatus] = await Promise.all([
+    s.list<Team>(C.teams),
+    s.list<TeamScore>(C.scores),
+    s.list<Member>(C.members),
+    readAiStatus(s),
+  ]);
+  const envProvider = (() => {
+    try {
+      return aiProvider();
+    } catch {
+      return "off";
+    }
+  })();
+  const aiAvailable = envProvider !== "off" && aiStatus.aiOn;
   const rows = leaderboard(teams, scores);
   const teamOf = new Map(teams.map((t) => [t.id, t]));
   const scoreOf = new Map(scores.map((x) => [x.teamId, x]));
@@ -23,7 +40,12 @@ export default async function ScoresPage() {
 
   return (
     <>
-      <PageTitle title="Scoring">Marks out of 100: {TEAM_MAX} for the team and {VIVA_MAX} for each person’s viva. Leave a box empty until that part is marked.</PageTitle>
+      <PageTitle
+        title="Scoring"
+        actions={<ButtonLink href="/host/scores/print" variant="soft" size="sm">Print all judging sheets</ButtonLink>}
+      >
+        Marks out of 100: {TEAM_MAX} for the team and {VIVA_MAX} for each person’s viva. Leave a box empty until that part is marked.
+      </PageTitle>
       <SectionTitle title="Leaderboard">Highest total first. Members see this only when you switch it on in Tracks and event.</SectionTitle>
       <Panel className="!p-0 overflow-x-auto">
         <table className="tbl w-full min-w-[34rem] text-left">
@@ -46,6 +68,7 @@ export default async function ScoresPage() {
       </Panel>
 
       <SectionTitle title="Enter marks">Open a team, fill in what you have marked, then save.</SectionTitle>
+      <ScoringAssistantPanel teams={byName.map((t) => ({ id: t.id, name: t.name }))} aiAvailable={aiAvailable} />
       <div className="space-y-3">
         {byName.map((t) => {
           const sc = scoreOf.get(t.id);
@@ -81,7 +104,12 @@ export default async function ScoresPage() {
                   </div>
                 </div>
                 <Field label="Notes (only hosts see these)"><textarea name="notes" rows={2} maxLength={600} defaultValue={sc?.notes ?? ""} className="field" /></Field>
-                <SubmitButton pendingText="Saving">Save marks</SubmitButton>
+                <div className="flex flex-wrap items-center gap-3">
+                  <SubmitButton pendingText="Saving">Save marks</SubmitButton>
+                  <Link href={`/host/scores/print?team=${t.id}`} className="text-xs font-bold text-blue-t hover:underline">
+                    Print judging sheet
+                  </Link>
+                </div>
               </ActionForm>
             </details>
           );

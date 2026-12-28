@@ -58,7 +58,7 @@ export default async function HostsPage() {
         ))}
       </Panel>
 
-      <SectionTitle title="Add a host">They are recognised as a host the next time they sign in with this email.</SectionTitle>
+      <SectionTitle title="Add a host">They are matched as a host the next time they sign in with this email.</SectionTitle>
       <Panel>
         <ActionForm action={addHostAction} resetOnSuccess className="grid items-end gap-4 sm:grid-cols-[1fr_1fr_12rem_auto]">
           <Field label="Email"><input type="email" name="email" required maxLength={120} className="field" placeholder="name@college.edu" /></Field>

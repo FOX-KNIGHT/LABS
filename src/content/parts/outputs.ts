@@ -137,8 +137,6 @@ void loop() {
     [3, "Opens a latch for 3 seconds after a valid card or PIN."],
     [4, "Moves the latch bolt for 20 seconds, then locks again. The latch must fail secure."],
   ),
-  recognitionHints:
-    "A small blue (or black) plastic box about 23 x 12 x 29 mm with a white plastic output spindle on top and a cable of three wires (brown, red and orange or yellow) ending in a 3-pin female connector. It is often packed with white plastic horns (a single arm, a double arm, a cross) and tiny screws. Easily confused with a DC motor or a stepper motor, which have two or five wires.",
 };
 
 export const buzzer: PartGuide = {
@@ -289,8 +287,6 @@ void loop() {
     [5, "Gives the local alarm for heat, smoke or an intrusion."],
     [6, "Plays a short warning before the load switches off."],
   ),
-  recognitionHints:
-    "A black plastic cylinder about 12 mm across and 9 mm high with a small hole on top, often covered by a sticker, and two legs underneath with one longer than the other. A + sign is printed on top next to the long leg. An active buzzer has a sealed black back, while a passive one shows a green circuit board underneath. Easily confused with a small electrolytic capacitor, which is taller, and with a flat piezo disc.",
 };
 
 export const relay: PartGuide = {
@@ -423,8 +419,6 @@ void loop() {
     [5, "Switches a 5 V cooling fan with hysteresis and also works as a low-voltage alarm contact."],
     [6, "Switches a 5 V fan or lamp when the room is empty or occupied."],
   ),
-  recognitionHints:
-    "A blue (or green or black) PCB about 5 x 4 cm with a large blue cube-shaped relay in the middle, marked SRD-05VDC-SL-C with 10A 250VAC. A green or blue 3-way screw terminal block (COM, NO, NC) on one side, a 3-pin header (VCC, GND, IN) on the other side, a red power LED and a second LED for the relay. Easily confused with a motor driver or a power supply module. The big blue cube is the sign.",
 };
 
 export const oled: PartGuide = {
@@ -441,7 +435,7 @@ export const oled: PartGuide = {
     "Wire VCC to 3V3, GND to GND, SDA to GPIO 21 and SCL to GPIO 22.",
     "Install two libraries from the Library Manager: Adafruit SSD1306 and Adafruit GFX Library.",
     "Upload the hello sketch. The word AURIX should appear on the screen.",
-    "If the screen stays blank, upload the I2C scanner sketch. It prints the address of the display, usually 0x3C.",
+    "If the screen stays blank, upload the I2C address finder sketch. It prints the address of the display, usually 0x3C.",
     "Keep the text short and large. Symbols and numbers can be read at a glance.",
   ],
   tryThis: [
@@ -549,9 +543,9 @@ void loop() {
       explain: ["The screen is cleared and drawn again once a second.", "Text size 2 gives the state word and size 4 gives the big timer.", "Later, set state from your own logic, for example EMPTY or LINGERING."],
     },
     {
-      id: "scanner",
-      title: "I2C scanner: find the address",
-      filename: "i2c_scanner.ino",
+      id: "i2c-finder",
+      title: "I2C address finder: find the address",
+      filename: "i2c_finder.ino",
       libraries: [],
       code: `#include <Wire.h>
 
@@ -584,13 +578,11 @@ void loop() {
     { mistake: "SDA and SCL swapped.", fix: "SDA (data) goes to GPIO 21 and SCL (clock) goes to GPIO 22." },
     { mistake: "The screen stays blank although the code runs.", fix: "Call display.display() after you draw. Nothing shows until you do." },
     { mistake: "The pin order does not match the picture.", fix: "Read the print on your board. The order differs between makers." },
-    { mistake: "The sketch says OLED not found.", fix: "Run the I2C scanner and use the address it prints, which may be 0x3D." },
+    { mistake: "The sketch says OLED not found.", fix: "Run the I2C address finder and use the address it prints, which may be 0x3D." },
     { mistake: "VCC on VIN.", fix: "Move VCC to 3V3. On VIN the I2C lines sit at 5 V." },
   ],
   usedIn: uses(
     [5, "Shows the local status of the cabinet: the temperature, the door and the alarm state."],
     [6, "Shows the room state (Empty, Entering, Present, Lingering) and the timer."],
   ),
-  recognitionHints:
-    "A very small module about 27 x 27 mm, usually a blue or black PCB with a black glass rectangle of about 0.96 inch (128 x 64 pixels) that glows white, blue or yellow and blue when on. A 4-pin header along one edge labelled GND, VCC, SCL, SDA. A thin ribbon joins the glass to the board. Easily confused with a 16x2 character LCD (much bigger, 16 pins) and a 1.3 inch OLED.",
 };

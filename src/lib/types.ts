@@ -45,10 +45,12 @@ export const C = {
   swaps: "swaps",
   attendance: "attendance",
   pathProgress: "pathProgress",
+  /** per-user per-day AI call usage counters */
+  aiUsage: "aiUsage",
+  /** minimal student feedback (one document per member) */
+  feedback: "feedback",
   /** small shared documents, such as the pulse that tells open pages something changed */
   meta: "meta",
-  /** how many scans each participant has used today */
-  scanUsage: "scanUsage",
 } as const;
 export const ALL_COLLECTIONS: string[] = Object.values(C);
 
@@ -147,13 +149,10 @@ export interface Settings {
   /** members can ask hosts to swap or move them */
   swapRequests: boolean;
   showLeaderboard: boolean;
-  scannerOn: boolean;
-  /** members can also scan with a laptop webcam. Off by default: scanning is for phones and tablets. */
-  scannerLaptop: boolean;
   /** open pages check every minute or two whether doubts, announcements or attendance changed, and refresh themselves */
   liveRefresh: boolean;
-  /** photo scans (part scanner and wiring photo check) each participant may use per day. 0 means no limit. Hosts are never limited. */
-  scanLimit: number;
+  /** lead-only kill switch for all live AI calls (mirrored in meta/ai-control) */
+  aiOn: boolean;
   milestones: Record<MilestoneId, MilestoneSetting>;
   updatedAt: string;
   updatedBy: string;
@@ -190,10 +189,8 @@ export function defaultSettings(): Settings {
     selfFormation: true,
     swapRequests: true,
     showLeaderboard: false,
-    scannerOn: true,
-    scannerLaptop: false,
     liveRefresh: true,
-    scanLimit: 5,
+    aiOn: true,
     milestones: {
       m1: { open: true, due: null },
       m2: { open: true, due: null },
@@ -203,15 +200,6 @@ export function defaultSettings(): Settings {
     updatedAt: new Date(0).toISOString(),
     updatedBy: "system",
   };
-}
-
-/** One participant's scans on one day. Document id: `${email}__${day}`, where day is the event's local date, like 2026-11-24. */
-export interface ScanUsage {
-  id: string;
-  email: string;
-  day: string;
-  used: number;
-  updatedAt: string;
 }
 
 /** The outstanding parts a team holds right now. */
@@ -275,6 +263,21 @@ export interface DoubtReply {
   side: "member" | "host";
   text: string;
   at: string;
+  aiAssisted?: boolean;
+}
+
+export interface DoubtAiTags {
+  trackId: TrackId | null;
+  partIds: PartId[];
+  topics: string[];
+  taggedAt: string;
+}
+
+export interface DoubtAiDraft {
+  text: string;
+  usedSections: string[];
+  answerable: boolean;
+  generatedAt: string;
 }
 
 export interface Doubt {
@@ -294,6 +297,9 @@ export interface Doubt {
   createdAt: string;
   updatedAt: string;
   replies: DoubtReply[];
+  aiTags?: DoubtAiTags;
+  /** Host-only draft reply. Never send to student-facing reads. */
+  aiDraft?: DoubtAiDraft;
 }
 
 export interface Announcement {
@@ -375,8 +381,43 @@ export interface AttendanceRecord {
 
 // ───────────── guided build path ─────────────
 /** Which build-path steps a team has ticked. Document id: the team id. `done` maps a step id to who ticked it and when. */
+export interface QuizProgressEntry {
+  score: number;
+  total: number;
+  at: string;
+}
+
 export interface PathProgress {
   teamId: string;
   done: Record<string, { by: string; byName: string; at: string }>;
+  quizzes?: Partial<Record<PartId, QuizProgressEntry>>;
+  updatedAt: string;
+}
+
+// ───────────── AI usage, control & feedback ─────────────
+export interface AiUsageDoc {
+  id: string; // `${email}__${day}`
+  email: string;
+  day: string;
+  total: number;
+  features: Record<string, number>;
+  updatedAt: string;
+}
+
+export interface AiControlDoc {
+  id: "ai-control";
+  aiOn: boolean;
+  day: string;
+  siteTotal: number;
+  updatedAt: string;
+}
+
+export interface StudentFeedback {
+  id: string; // member email
+  email: string;
+  clarity: number; // 1..5
+  pace: number; // 1..5
+  support: number; // 1..5
+  comment: string;
   updatedAt: string;
 }

@@ -597,9 +597,6 @@ public struct EventState: Codable, Sendable {
     public var trackPickMode: String // closed | turns | open | locked
     public var seatsPerTrack: Int
     public var maxTeamSize: Int
-    public var scanLimit: Int
-    public var scannerOn: Bool
-    public var scannerLaptop: Bool
     public var selfFormation: Bool
     public var swapRequestsEnabled: Bool
     public var showLeaderboard: Bool
@@ -632,9 +629,6 @@ public struct EventState: Codable, Sendable {
         trackPickMode: String,
         seatsPerTrack: Int = 2,
         maxTeamSize: Int = 5,
-        scanLimit: Int = 8,
-        scannerOn: Bool = true,
-        scannerLaptop: Bool = false,
         selfFormation: Bool = true,
         swapRequestsEnabled: Bool = true,
         showLeaderboard: Bool = true,
@@ -666,9 +660,6 @@ public struct EventState: Codable, Sendable {
         self.trackPickMode = trackPickMode
         self.seatsPerTrack = seatsPerTrack
         self.maxTeamSize = maxTeamSize
-        self.scanLimit = scanLimit
-        self.scannerOn = scannerOn
-        self.scannerLaptop = scannerLaptop
         self.selfFormation = selfFormation
         self.swapRequestsEnabled = swapRequestsEnabled
         self.showLeaderboard = showLeaderboard
@@ -703,9 +694,6 @@ public struct EventState: Codable, Sendable {
         trackPickMode = try c.decode(String.self, forKey: .trackPickMode)
         seatsPerTrack = try c.decodeIfPresent(Int.self, forKey: .seatsPerTrack) ?? 2
         maxTeamSize = try c.decodeIfPresent(Int.self, forKey: .maxTeamSize) ?? 5
-        scanLimit = try c.decodeIfPresent(Int.self, forKey: .scanLimit) ?? 8
-        scannerOn = try c.decodeIfPresent(Bool.self, forKey: .scannerOn) ?? true
-        scannerLaptop = try c.decodeIfPresent(Bool.self, forKey: .scannerLaptop) ?? false
         selfFormation = try c.decodeIfPresent(Bool.self, forKey: .selfFormation) ?? true
         swapRequestsEnabled = try c.decodeIfPresent(Bool.self, forKey: .swapRequestsEnabled) ?? true
         showLeaderboard = try c.decodeIfPresent(Bool.self, forKey: .showLeaderboard) ?? true
@@ -864,9 +852,6 @@ public enum DemoSeeder {
             trackPickMode: "open",
             seatsPerTrack: 2,
             maxTeamSize: 5,
-            scanLimit: 8,
-            scannerOn: true,
-            scannerLaptop: false,
             selfFormation: true,
             swapRequestsEnabled: true,
             showLeaderboard: true,

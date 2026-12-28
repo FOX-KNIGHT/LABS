@@ -1,4 +1,4 @@
-/* Hallmark · theme: custom · genre: modern-minimal · axes: dark/geometric-sans/cool · modes: light+dark · posture: restrained · v2.0.0 */
+/* Hallmark · theme: custom · genre: modern-minimal · axes: light/geometric-sans/cool · modes: light · posture: restrained · v2.0.0 */
 
 html {
   -webkit-text-size-adjust: 100%;
@@ -69,16 +69,6 @@ a[href]:active {
   cursor: progress;
 }
 
-[data-theme="dark"] .logo-light,
-[data-theme="light"] .logo-dark {
-  display: none;
-}
-
-[data-theme="light"] .when-dark,
-[data-theme="dark"] .when-light {
-  display: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -107,7 +97,7 @@ a[href]:active {
   box-shadow: var(--inset-edge);
 }
 
-/* Precision optical corner ticks on hardware instrumentation stages and camera viewfinders. */
+/* Precision optical corner ticks on hardware instrumentation stages. */
 .ticks {
   position: relative;
 }
@@ -142,69 +132,6 @@ a[href]:active {
   background: linear-gradient(90deg, var(--blue) 0 25%, var(--red) 25% 50%, var(--yellow) 50% 75%, var(--green) 75% 100%);
 }
 
-/* Scanner viewfinder corner brackets and GPU-composited optical sweep. */
-.vf {
-  position: relative;
-}
-.vf > i {
-  position: absolute;
-  width: 24px;
-  height: 24px;
-  border: 0 solid;
-  pointer-events: none;
-  z-index: 2;
-}
-.vf > i:nth-child(1) {
-  top: 12px;
-  left: 12px;
-  border-top-width: 3px;
-  border-left-width: 3px;
-  border-color: var(--blue);
-  border-top-left-radius: 6px;
-}
-.vf > i:nth-child(2) {
-  top: 12px;
-  right: 12px;
-  border-top-width: 3px;
-  border-right-width: 3px;
-  border-color: var(--red);
-  border-top-right-radius: 6px;
-}
-.vf > i:nth-child(3) {
-  bottom: 12px;
-  left: 12px;
-  border-bottom-width: 3px;
-  border-left-width: 3px;
-  border-color: var(--yellow);
-  border-bottom-left-radius: 6px;
-}
-.vf > i:nth-child(4) {
-  bottom: 12px;
-  right: 12px;
-  border-bottom-width: 3px;
-  border-right-width: 3px;
-  border-color: var(--green);
-  border-bottom-right-radius: 6px;
-}
-.vf-sweep {
-  position: absolute;
-  top: 16px;
-  left: 16px;
-  right: 16px;
-  height: 2px;
-  z-index: 3;
-  background: linear-gradient(90deg, transparent, var(--blue-t), transparent);
-  animation: vf-sweep 1.8s var(--ease-in-out) infinite alternate;
-}
-@keyframes vf-sweep {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(220px);
-  }
-}
-
 .pb-nav {
   padding-bottom: calc(var(--space-3xl) + env(safe-area-inset-bottom));
 }
@@ -234,22 +161,6 @@ dialog.sheet[open] {
   to {
     transform: none;
     opacity: 1;
-  }
-}
-
-/* Touch vs desktop pointer scanning visibility (controlled by lead host setting data-laptop-scan="1"). */
-@media (pointer: coarse) {
-  .fine-only {
-    display: none !important;
-  }
-}
-@media (pointer: fine) {
-  body:not(:has([data-laptop-scan="1"])) .touch-only,
-  body:not(:has([data-laptop-scan="1"])) .vf > i.touch-frame {
-    display: none !important;
-  }
-  body:has([data-laptop-scan="1"]) .fine-only {
-    display: none !important;
   }
 }
 

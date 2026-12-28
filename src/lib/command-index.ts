@@ -25,7 +25,8 @@ const BENCH_PART_SET = new Set(partsForBench());
 
 const MEMBER_ROUTES: CommandEntry[] = [
   { id: "route:home", group: "routes", title: "Member home", subtitle: "Workspace overview, next directive, team kit status", href: "/w/iot", badge: "Page", keywords: "home overview cockpit dashboard" },
-  { id: "route:workzone", group: "routes", title: "Workzone and scanner", subtitle: "Component catalog, camera scanner, and resistor tool", href: "/w/iot/workzone", badge: "Page", keywords: "workzone parts catalog scanner camera resistor" },
+  { id: "route:workzone", group: "routes", title: "Workzone and part library", subtitle: "Searchable component catalog, 3D guides, and resistor tool", href: "/w/iot/workzone", badge: "Page", keywords: "workzone parts catalog library search resistor" },
+  { id: "route:help", group: "workbench", title: "Help & debug lab", subtitle: "Error explainer, code explainer, circuit helper, and debug coach", href: "/w/iot/help", badge: "Help", keywords: "help error explainer won't upload wont upload brownout guru meditation compile failed port not found debug coach code explainer circuit idea" },
   { id: "route:bench", group: "workbench", title: "3D multi-component bench", subtitle: "Connect modules in 3D, check collisions, Wi-Fi ADC2 & Serial", href: "/w/iot/workzone/bench", badge: "3D Studio", keywords: "3d bench multi component wiring system usability serial" },
   { id: "route:resistor", group: "workbench", title: "Resistor & divider calculator", subtitle: "Decode 4-band color codes and verify 5 V to 3.3 V dividers", href: "/w/iot/workzone#lab-tools", badge: "Tool", keywords: "resistor color code voltage divider echo 1k 2k 3.3v" },
   { id: "route:path", group: "routes", title: "Build path", subtitle: "Four-week build checklist synced with your team", href: "/w/iot/path", badge: "Page", keywords: "build path checklist steps weeks" },
@@ -46,15 +47,36 @@ const HOST_ROUTES: CommandEntry[] = [
   { id: "host:submissions", group: "routes", title: "Submissions review", subtitle: "Approve or request changes on milestone links", href: "/host/submissions", badge: "Host", keywords: "submissions review checkpoints" },
   { id: "host:teams", group: "routes", title: "Teams & roster", subtitle: "Team formation, swap requests, and CSV roster import", href: "/host/teams", badge: "Host", keywords: "teams roster csv swaps" },
   { id: "host:scores", group: "routes", title: "Scoring & rubric", subtitle: "Team marks, individual viva grades, leaderboard", href: "/host/scores", badge: "Host", keywords: "scores viva leaderboard rubric" },
-  { id: "host:tracks", group: "routes", title: "Tracks & event settings", subtitle: "Track seats, join mode, scanner limit, announcements", href: "/host/tracks", badge: "Host", keywords: "tracks settings event code scanner" },
+  { id: "host:tracks", group: "routes", title: "Tracks & event settings", subtitle: "Track seats, join mode, switches, announcements", href: "/host/tracks", badge: "Host", keywords: "tracks settings event code switches" },
   { id: "host:account", group: "routes", title: "Host profile & settings", subtitle: "Edit your host display name and review permissions", href: "/host/account", badge: "Profile", keywords: "host profile edit display name account settings" },
 ];
+
+const PART_SYNONYMS: Record<string, string> = {
+  sg90: "servo twitching servo jitter motor shaking gate barrier arm angle",
+  "basic-kit": "led not lighting dim led burnt led button floating resistor divider 1k 2k",
+  "usb-cable": "won't upload wont upload not connecting no com port port not found brownout charge only",
+  esp32: "won't upload wont upload connecting dots boot button flash reset wifi 2.4ghz adc2",
+  oled: "blank oled black screen no display i2c not found 0x3c ssd1306",
+  dht11: "nan temperature humidity failed to read dht",
+  hcsr04: "distance 0 cm ultrasonic echo spike ruler 5v divider",
+  rc522: "rfid not reading 0xff 0x00 card tag spi",
+  relay: "relay clicking chattering active low not switching",
+  mq2: "gas smoke hot sensor warm up baseline",
+  ldr: "dark light sensor flickering adc",
+  pir: "motion false trigger warm vent dome",
+  jumpers: "loose wire broken wire continuity beep",
+  breadboard: "split rail power row not connected",
+  multimeter: "measure voltage continuity beep resistance",
+  buzzer: "no sound passive active tone beep",
+  keypad4x4: "wrong key pin matrix row col",
+};
 
 /** Builds all deterministic searchable entries for the requested workspace scope. */
 export function buildCommandEntries(scope: "member" | "host" | "public"): CommandEntry[] {
   const partEntries: CommandEntry[] = PART_IDS.flatMap((id) => {
     const g = getPart(id);
     const guideHref = scope === "public" ? "/signin" : `/w/iot/workzone/${id}`;
+    const syn = PART_SYNONYMS[id] ?? "";
     const items: CommandEntry[] = [
       {
         id: `part:${id}`,
@@ -63,7 +85,7 @@ export function buildCommandEntries(scope: "member" | "host" | "public"): Comman
         subtitle: g.tagline,
         href: guideHref,
         badge: g.category,
-        keywords: `${id} ${PART_SHORT[id]} ${PART_NAMES[id]} ${g.category} ${g.tagline}`,
+        keywords: `${id} ${PART_SHORT[id]} ${PART_NAMES[id]} ${g.category} ${g.tagline} ${g.aliases.join(" ")} ${syn}`,
       },
     ];
     if (scope !== "public" && BENCH_PART_SET.has(id)) {
@@ -156,10 +178,10 @@ export function buildCommandEntries(scope: "member" | "host" | "public"): Comman
       id: "sih27:teams",
       group: "routes",
       title: "SIH'27 Teams & Staged Buying",
-      subtitle: "ITER 6-seat split (270h / 165h fallback), 12 GDGoC pair splits, ₹15 Jan-31 Jul buying",
+      subtitle: "ITER 6-seat split (270h / 165h fallback), 12 GDGoC pair splits, staged buying schedule",
       href: "/sih-27?tab=teams",
       badge: "Teams",
-      keywords: "sih27 seats gdgoc pairs borrow shelf procurement buying budget 270h 165h",
+      keywords: "sih27 seats gdgoc pairs borrow shelf procurement buying cost 270h 165h",
     },
     {
       id: "sih27:playbooks",

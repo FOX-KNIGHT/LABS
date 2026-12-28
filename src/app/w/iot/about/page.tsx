@@ -6,9 +6,11 @@ import { contactEmail } from "@/lib/env";
 import { FAMILIES, GLOBAL_RULES, TRACKS } from "@/content/tracks";
 import { MILESTONES, SESSIONS, WEEKS, currentWeek, defaultDue, fmtDate } from "@/content/schedule";
 import { ASSESSMENT_BLURB, RUBRIC } from "@/content/rubric";
+import { saveFeedbackAction } from "@/actions/feedback";
+import { ActionForm, SubmitButton } from "@/components/forms";
 import { InstallApp } from "@/components/pwa";
 import { SaveOffline } from "@/components/offline";
-import { Badge, ButtonLink, PageTitle, Panel, SectionTitle, TONE, cn } from "@/components/ui";
+import { Badge, ButtonLink, Field, PageTitle, Panel, SectionTitle, TONE, cn } from "@/components/ui";
 
 export const metadata = { title: "About" };
 export const dynamic = "force-dynamic";
@@ -123,6 +125,33 @@ export default async function AboutPage() {
 
       <SectionTitle title="Use it in the lab">Save the guides on your phone before you go, in case the Wi-Fi is weak.</SectionTitle>
       <SaveOffline trackId={team?.trackId ?? null} />
+
+      <SectionTitle title="Share feedback">Tell organisers what worked and what felt unclear. One response per person, editable anytime. Leave out personal details.</SectionTitle>
+      <Panel>
+        <ActionForm action={saveFeedbackAction} className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Field label="Guide clarity (1–5)">
+              <select name="clarity" defaultValue="4" className="field">
+                {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}
+              </select>
+            </Field>
+            <Field label="Workshop pacing (1–5)">
+              <select name="pace" defaultValue="4" className="field">
+                {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}
+              </select>
+            </Field>
+            <Field label="Mentor support (1–5)">
+              <select name="support" defaultValue="4" className="field">
+                {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}
+              </select>
+            </Field>
+          </div>
+          <Field label="One thing to keep or improve">
+            <textarea name="comment" rows={3} maxLength={1000} className="field" placeholder="What helped most, or where did your team get stuck?" />
+          </Field>
+          <SubmitButton pendingText="Saving">Save feedback</SubmitButton>
+        </ActionForm>
+      </Panel>
 
       <SectionTitle title="Who to ask" />
       <Panel className="flex flex-wrap items-center justify-between gap-4">

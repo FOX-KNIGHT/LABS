@@ -381,14 +381,14 @@ export function analyzeSystem(parts: SystemPartInstance[], env: SystemEnvironmen
     });
   }
 
-  // 4. Power & USB brownout budget
+  // 4. Power & USB current limit
   const power = estimatePower(parts, env);
   if (power.usbOverloaded) {
     findings.push({
       id: "power:usb-brownout",
       scope: "power",
       severity: "warning",
-      title: `Combined peak load (~${power.fiveVoltMa} mA) exceeds 500 mA USB budget`,
+      title: `Combined peak load (~${power.fiveVoltMa} mA) exceeds 500 mA USB current limit`,
       detail: "With ESP32 Wi-Fi active plus high-draw parts (servo sweeps, MQ-2 heater, or relay coils), laptop USB 5 V can dip and trigger brownout resets.",
       fix: "Use a powered 5 V external rail / power bank for servos and heaters while sharing GND with the ESP32.",
     });
