@@ -21,7 +21,10 @@ async function main() {
 
   for (let i = 0; i < list.length; i += batchSize) {
     const chunk = list.slice(i, i + batchSize);
-    const texts = chunk.map((e) => `${e.title}. ${e.subtitle}. ${e.keywords}`);
+    const texts = chunk.map((e) => {
+      const kw = Array.isArray(e.keywords) ? e.keywords.join(" ") : (e.keywords ?? "");
+      return `${e.title}. ${e.subtitle}. ${kw}`;
+    });
     const vecs = await embedTexts(texts, 256);
     for (let j = 0; j < chunk.length; j++) {
       vectors[chunk[j].id] = quantizeInt8(vecs[j]);
