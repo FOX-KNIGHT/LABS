@@ -1,14 +1,14 @@
 # AURIX AI Features & Light-Only Build Report
 
-Branch: `ai-features-light-only` (branched from `main` at `aee6e64`; **not pushed**).
+Branch: `ai-features-light-only` (branched from `main` at `b05b20a`; merged into `main` via PR #1 `e0a0f2d`, followed by `ac1d82f` on 31 Dec 2026).
 
 ## Summary by Phase
 
-- **Phase 1 — Remove AI scanner (`b7ebc38`, `7153c17`):** Deleted scanner API routes, client/image helpers, `scanUsage`/`reserveScan`, `scannerOn`/`scannerLaptop`/`scanLimit`, `recognitionHints`, Android `GeminiVisionClient`/`PartScannerHelper`/CameraX/CAMERA permission, iOS `CameraScannerView`/`GeminiVisionService`/`NSCameraUsageDescription`, and user-supplied Gemini API key inputs (with one-time key cleanup on upgrade). Set `camera=()` in `next.config.ts`.
-- **Phase 2 — Light theme only (`43462ae`):** Locked web, Android, and iPhone strictly to the light palette (`color-scheme: light`, `UIUserInterfaceStyle=Light`, `forceDarkAllowed=false`). Removed `ThemeToggle`, `data-theme`, `values-night/`, dark logos (`gdg-dark.png`/`soa-dark.png`), and dark splash screens, regenerating light CAD-grid splash assets for Android and iOS. Kept `--code-well` and `--term-fg` dark in one block for an easy two-token switch later.
-- **Phase 3 — Shared AI foundation (`d085478`):** Built `generateText`, `generateJson` (Zod + grounding + 1 retry), `embedTexts` (`GEMINI_EMBED_MODEL` defaulting to `gemini-embedding-2`), strictly demo/test-guarded mock provider, `claimAiUsage`/`releaseAiUsage` on `meta/ai-control` (`<=2` reads, `<=2` writes proved via `CountingStore`), `aiOn` lead toggle on `/host`, `aiGuard`, `scrub`/`untrusted`/`clip`, `renderSafe`, `<AiNote>`, `useAiCall`, and `meta` cache helpers.
-- **Phase 4 — Features (`0e02928`, `d7e4ade`, `5acb872`, `a2c8e75`, `1d4b27f`):** Delivered Tier A (pre-made content + rules + native Android & iOS parity with shared JSON fixture tests), Tier B (7 live learning help routes + web-only voice input + `/w/iot/help`), Tier C (doubt enrichment, similar doubts, stripped `aiDraft`, digest, capability-scoped daily briefing, placeholder follow-ups, bands-only scoring assistant, feedback writer, announcement drafter, constrained Ask the data), and Tier D (README generator, pitch coach, printable judging sheets, signed-in SIH'27 planner copilot, search by meaning script + fallback, plain-language command picker, aggregate-only event report writer, student feedback form + lead-only themes). Skipped optional Tier E translations and optional native Bearer token auth.
-- **Phase 5 — Docs, legal, CI, wording & e2e:** Updated `README.md`, `docs/launch.md`, `.env.example` (empty values only), `.github/workflows/ci.yml`, `.github/workflows/mobile.yml`, `src/content/legal.ts`, `/privacy`, `/terms`, wording fixes (`USB current limit`, `Keep`, `supply safely`, `extra`), and expanded `e2e/run.mjs` for light-theme, `AI_PROVIDER=off`, and `AI_PROVIDER=mock` end-to-end checks.
+- **Phase 1 — Remove AI scanner (`dffd9ee`, `0304e41`):** Deleted scanner API routes, client/image helpers, `scanUsage`/`reserveScan`, `scannerOn`/`scannerLaptop`/`scanLimit`, `recognitionHints`, Android `GeminiVisionClient`/`PartScannerHelper`/CameraX/CAMERA permission, iOS `CameraScannerView`/`GeminiVisionService`/`NSCameraUsageDescription`, and user-supplied Gemini API key inputs (with one-time key cleanup on upgrade). Set `camera=()` in `next.config.ts`.
+- **Phase 2 — Light theme only (`dda41f3`):** Locked web, Android, and iPhone strictly to the light palette (`color-scheme: light`, `UIUserInterfaceStyle=Light`, `forceDarkAllowed=false`). Removed `ThemeToggle`, `data-theme`, `values-night/`, dark logos (`gdg-dark.png`/`soa-dark.png`), and dark splash screens, regenerating light CAD-grid splash assets for Android and iOS. Kept `--code-well` and `--term-fg` dark in one block for an easy two-token switch later.
+- **Phase 3 — Shared AI foundation (`787616e`):** Built `generateText`, `generateJson` (Zod + grounding + 1 retry), `embedTexts` (`GEMINI_EMBED_MODEL` defaulting to `gemini-embedding-2`), strictly demo/test-guarded mock provider, `claimAiUsage`/`releaseAiUsage` on `meta/ai-control` (`<=2` reads, `<=2` writes proved via `CountingStore`), `aiOn` lead toggle on `/host`, `aiGuard`, `scrub`/`untrusted`/`clip`, `renderSafe`, `<AiNote>`, `useAiCall`, and `meta` cache helpers.
+- **Phase 4 — Features (`a86cef6`, `f4edf99`, `80699e9`, `8964e0b`, `a0ee03f`, `e97d0ca`, `929e7d8`, `781d88b`):** Delivered Tier A (pre-made content + rules + native Android & iOS parity with shared JSON fixture tests), Tier B (7 live learning help routes + web-only voice input + `/w/iot/help`), Tier C (doubt enrichment, similar doubts, stripped `aiDraft`, digest, capability-scoped daily briefing, placeholder follow-ups, bands-only scoring assistant, feedback writer, announcement drafter, constrained Ask the data), Tier D (README generator, pitch coach, printable judging sheets, signed-in SIH'27 planner copilot, search by meaning script + fallback, plain-language command picker, aggregate-only event report writer, student feedback form + lead-only themes), Tier E (Hindi & Odia simple-layer translations synced to web, Android, and iOS), and the optional native Bearer Firebase ID token path (`AurixAiClient.{kt,swift}`).
+- **Phase 5 — Docs, legal, CI, wording & e2e (`3157a48`, `75a559a`, `24a46bf`, `ac1d82f`):** Updated `README.md`, `docs/launch.md`, `.env.example` (empty values only), `.github/workflows/ci.yml`, `.github/workflows/mobile.yml`, `src/content/legal.ts`, `/privacy`, `/terms`, wording fixes (`USB current limit`, `Keep`, `supply safely`, `extra`), and expanded `e2e/run.mjs` for light-theme, `AI_PROVIDER=off`, `AI_PROVIDER=mock`, judging sheets, and Hindi/Odia end-to-end checks. `ac1d82f` cleaned keyword formatting inside `scripts/build-embeddings.ts`.
 
 ## Feature Table
 
@@ -52,7 +52,8 @@ Branch: `ai-features-light-only` (branched from `main` at `aee6e64`; **not pushe
 ## Verification Results
 
 - **Web `npm run lint` (`tsc --noEmit`):** PASS (0 errors)
-- **Web `npm test` (`vitest run`):** PASS (**33/33 files, 492/492 tests**)
+- **Web `npm test` (`vitest run` on `main`):** PASS (**35/35 files, 498/498 tests**)
+- **GitHub Actions `Check` (`.github/workflows/ci.yml`):** PASS on `24a46bf`, `e0a0f2d`, and `ac1d82f`
 - **Web `npm run build` (`next build --webpack`):** PASS (all 22 `/api/ai/*` routes, `/w/iot/help`, `/host/scores/print` built cleanly)
 - **Playwright `e2e/run.mjs` (light theme gate, 390px & 1280px, dark scheme + `aurix-theme=dark`):** PASS (all 8 page checks light, no `data-theme`, `color-scheme: light`)
 - **Playwright `E2E_ONLY=ai AI_PROVIDER=mock npm run e2e`:** PASS (all 6 AI flows)
@@ -67,7 +68,7 @@ Branch: `ai-features-light-only` (branched from `main` at `aee6e64`; **not pushe
 - Used `gemini-embedding-2` as the default `GEMINI_EMBED_MODEL` (current stable Gemini embedding model supporting 256 dimensions).
 - Stored both `aiOn` and daily `siteTotal` on `meta/ai-control` so `aiGuard` plumbing takes exactly `2` reads and `2` writes per live call.
 - Stored `daily-briefing` summaries per host level inside one `meta/ai-briefing-<day>` document to preserve strict capability isolation and enforce the lead's 3/day regenerate limit atomically.
-- Skipped optional Tier E translations and optional native Bearer Firebase ID token path, documenting both in `docs/AI_BUILD_PROGRESS.md`.
+- Shipped optional Tier E Hindi/Odia simple-layer translations and optional native Bearer Firebase ID token verification (following commit `3157a48`).
 - Kept `--code-well` and `--term-fg` dark in one commented block inside `src/app/tokens.css`.
 
 ## Needs the Owner
