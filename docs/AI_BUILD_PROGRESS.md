@@ -1,6 +1,6 @@
 # AURIX AI Features & Light-Only Build Progress
 
-Branch: `ai-features-light-only` (branched from `main` at `aee6e64`)
+Branch: `ai-features-light-only` (branched from `main` at `b05b20a`; merged into `main` via PR #1 `e0a0f2d`, latest `ac1d82f` with GitHub Actions `Check` passing and `35/35` files / `498/498` tests passing locally).
 Prompt saved verbatim at: `docs/BUILD_PROMPT.md`
 
 Status values: `todo`, `doing`, `done`, `skipped` (with reason).
@@ -9,7 +9,7 @@ Status values: `todo`, `doing`, `done`, `skipped` (with reason).
 
 ### Bootstrap
 - [x] `done` Save prompt unchanged as `docs/BUILD_PROMPT.md`
-- [x] `done` Create branch `ai-features-light-only` from `main` (`aee6e64`)
+- [x] `done` Create branch `ai-features-light-only` from `main` (`b05b20a`; originally `aee6e64` before author-email rewrite)
 - [x] `done` Verify repo layout (19 part guides, Next 16 docs, `gemini-embedding-2` current embedding model, toolchains present)
 - [x] `done` Create `docs/AI_BUILD_PROGRESS.md`
 
