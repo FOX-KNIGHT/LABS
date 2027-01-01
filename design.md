@@ -27,11 +27,13 @@ The locked system for AURIX by GDGoC ITER, S'O'A University. Pages and app scree
   --accent: oklch(52% 0.21 258);
   --accent-ink: oklch(98.5% 0.004 256);
   --focus: oklch(52% 0.21 258);
+  /* Code and terminal wells stay dark by design (two-token swap if owner wants light wells). */
   --code-well: oklch(17.5% 0.018 260);
   --term-fg: oklch(93% 0.008 256);
-  --font-display: "Satoshi", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-outlier: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+  --font-display: "Satoshi", "Noto Sans Devanagari", "Kohinoor Devanagari", "Devanagari Sangam MN", "Noto Sans Oriya", "Kohinoor Oriya", "Oriya Sangam MN", "Nirmala UI", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans", "Noto Sans Devanagari", "Kohinoor Devanagari", "Devanagari Sangam MN", "Noto Sans Oriya", "Kohinoor Oriya", "Oriya Sangam MN", "Nirmala UI", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Noto Sans Devanagari", "Kohinoor Devanagari", "Devanagari Sangam MN", "Noto Sans Oriya", "Kohinoor Oriya", "Oriya Sangam MN", "Nirmala UI", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: "JetBrains Mono Variable", ui-monospace, Menlo, Consolas, monospace;
 }
 ```
 
