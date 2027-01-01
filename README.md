@@ -34,7 +34,7 @@ Web Browser (Next.js PWA)       Android (Kotlin/Compose)       iPhone (SwiftUI/S
 - **Server AI Layer:** Google Gemini (default embedding model `gemini-embedding-2`), optional Anthropic, and strictly guarded `mock` provider (demo/tests only)
 - **Android:** Kotlin, Jetpack Compose, Material 3, Room, OpenGL ES (`android/`)
 - **iPhone:** SwiftUI, SceneKit, `AurixCore` Swift Package Manager module (`ios/`)
-- **Testing:** Vitest (`tests/*.test.ts`), Playwright e2e (`e2e/run.mjs`), JUnit (`android/`), Swift Testing (`ios/AurixCore/`)
+- **Testing:** Vitest (`tests/*.test.ts`, 35 files / 498 tests), Playwright e2e (`e2e/run.mjs`), JUnit (`android/`), Swift Testing (`ios/AurixCore/`), GitHub Actions `Check` (`.github/workflows/ci.yml`)
 
 ---
 
@@ -54,6 +54,8 @@ All live routes live under `/api/ai/*`, require sign-in, enforce `can()` capabil
 - **Learning help (Tier B, `/w/iot/help` & part guides):** Error explainer (rules first), Ask the guide (grounded, hint-first), Code explainer, Circuit idea helper (`LAB_STOCK` + wiring warnings), Debug coach (`<=8` turns), Pin & wiring Q&A, Web voice input (`en-IN`/`hi-IN`, user-confirmed), Next-step wording (cached per team/day).
 - **Doubts & Host tools (Tier C):** Doubt auto-tags (`after()`), Similar-doubt finder (int8 256-dim vector shard + lexical fallback), Host-only `aiDraft` (`aiAssisted: true` on edit/post; stripped from all student reads), Common-confusions digest (`meta/ai-digest-<day>`), Capability-scoped Daily briefing (`meta/ai-briefing-<day>`, lead regenerate <=3/day), Stuck-team/absence follow-ups (placeholder-only drafts), Scoring assistant (bands only, never writes scores), Feedback writer (80–120 words), Announcement drafter (preserves `[DATE]`/`[TIME]`/`[PLACE]`), Ask the data (constrained report IDs + 60 s cache + refusal guard).
 - **Teams, Demo Day, Search & Reports (Tier D):** README generator (wiring table + `[TEAM MEMBERS]`), Pitch coach (3/5 min + `<=5`-turn judge practice), Printable judging sheets (`/host/scores/print`, `meta/ai-judging-<teamId>`), SIH'27 planner copilot (`/sih-27` public; copilot signed-in only), Search by meaning (`npm run embed:build` -> `src/content/embeddings.json`, lexical fallback), Plain-language command picker (`top-8` role-filtered), Event report writer (aggregate-only + number verification + `.md` export), Student feedback form (`/w/iot/about`) + Lead-only Feedback themes (verbatim quote & count checks).
+- **Hindi & Odia simple guides (Tier E — Web, Android & iOS):** Machine-assisted Hindi (`hi`) and Odia (`or`) simple-layer translations (`src/content/i18n/`, `reviewed: false`) with Devanagari & Odia fallback font stacks in `src/app/tokens.css`, exported via `npm run mobile:sync`, and paired with persistent language pickers in web, Android, and iOS.
+- **Optional native Bearer AI path (`AurixAiClient.{kt,swift}`):** Opt-in `Authorization: Bearer <Firebase ID token>` verification in `aiGuard` so signed-in native apps can invoke Ask the guide and Error explainer on a deployed HTTPS host without embedding any AI API key on device.
 
 ---
 
