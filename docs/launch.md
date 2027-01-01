@@ -137,8 +137,8 @@ Firebase > **Authentication > Settings > Authorized domains > Add domain**: your
 2. **Tracks and event > Joining.** The event code is already there, because the site makes one the first time it is used with your database. It looks like `K7M2-QX4P`. Press **Copy code**. Press **Make a new code** only if you want a different one: people already in stay in, and everyone else needs the new code. Leave "Anyone with the event code" selected and press **Save how people join**.
 3. Same page, **Event settings**: the event name, the date of the Monday of Week 1, and the switches. Press **Save settings**.
 4. **Hosts and codes**: add the mentors and lab volunteers by email and level, or make invite codes for them.
-6. **Teams > Add people**: use **Import a roster** if you have one (name, email, registration number, branch, team, section). People on it are members from their first sign-in. Without a roster, students join with the event code.
-7. **Announcements**: post a welcome.
+5. **Teams > Add people**: use **Import a roster** if you have one (name, email, registration number, branch, team, section). People on it are members from their first sign-in. Without a roster, students join with the event code.
+6. **Announcements**: post a welcome.
 
 ## 7. Rehearse before the real day
 
@@ -216,10 +216,10 @@ Configure these server-only environment variables in Vercel (see `.env.example` 
 
 Tested where the code was written:
 
-- More than 450 automated tests: the rules for teams, tracks, kit issue and return, attendance, joining, account deletion, and the daily-limit behaviour (using a database that pretends to be out of reads and writes).
+- 498 automated tests across 35 test files: the rules for teams, tracks, kit issue and return, attendance, joining, account deletion, the daily-limit behaviour (using a database that pretends to be out of reads and writes), the light-only theme guard, shared AI safety/usage limits, Tier A–E features, and Bearer token verification (mocked).
 - The tests run on a strict test database that refuses what Firestore refuses (a date object, a list inside a list, a dotted field name, an `undefined` value, a transaction of more than 500 writes) and that runs every transaction twice, the way Firestore does when two changes collide. That is how mistakes that would only show up on Firestore were looked for.
 - The code that talks to Firestore (`src/lib/store/firestore.ts`) was run against a stand-in that follows Firestore's rules: which queries it accepts, reads before writes in a transaction, a retried transaction, counting, batches of at most 400 deletes, and the daily-limit error. The stand-in is not Firestore.
-- Walk-throughs in a real browser (Chromium): member and host screens at phone and laptop size, the resting page, scanning, deleting an account, the privacy, terms and Get the app pages.
+- Walk-throughs in a real browser (Chromium): member and host screens at phone (390 px) and laptop (1280 px) size, the light-only theme lock, the resting page, `AI_PROVIDER=mock` and `AI_PROVIDER=off` flows, printable judging sheets, the Hindi/Odia guide switcher, deleting an account, and the privacy, terms and Get the app pages.
 - A production build, and the standalone server build used for containers, which started and answered.
 - Reads per page, measured on demo data of event size and of 150 people, on the production build (the figures above). The day totals are estimates from those numbers, not measurements of a real crowd.
 - Speed of a page, measured on the demo on a small 2-core computer: about 10 to 15 milliseconds of server work, and every page answered with 500 virtual people on one process (slowly). The demo makes no network calls to a database, so it says nothing about Vercel or Firestore.
@@ -230,7 +230,7 @@ Tested where the code was written:
 - A real Firebase project: sign-in, the real Firestore connection, your rules. The Firestore code was only run against the stand-in described above, so treat step 7 as its first real test.
 - Real Gemini answers. Test your configured key and models before the event.
 - A real crowd. Nobody has loaded a deployed copy with hundreds of people.
-- The Android and iPhone builds, the Docker image, and the GitHub workflows. The two workflow files were checked against GitHub's workflow schema and the action versions in them were checked to exist, but no workflow has run on GitHub.
+- Signed release builds on physical Android and iPhone devices, the Docker image, and the manual `Native apps` GitHub workflow (`.github/workflows/mobile.yml`). The Android debug build/unit tests (`./gradlew testDebugUnitTest assembleDebug`) and iOS `AurixCore` tests plus unsigned simulator build (`swift test`, `xcodebuild`) passed locally, and the automatic web `Check` workflow (`.github/workflows/ci.yml`) passed on GitHub (`main` at `ac1d82f`).
 - The privacy notice and terms are written in plain language, not by a lawyer. Ask the college to read them before you launch.
 
 ## If something goes wrong
