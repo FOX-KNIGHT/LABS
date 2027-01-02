@@ -23,7 +23,10 @@ async function main() {
     const chunk = list.slice(i, i + batchSize);
     const texts = chunk.map((e) => {
       const kw = Array.isArray(e.keywords) ? e.keywords.join(" ") : (e.keywords ?? "");
-      return `${e.title}. ${e.subtitle}. ${kw}`;
+      // Filter out null, undefined, or empty components to avoid embedding strings like "Title. null. Keywords".
+      return [e.title, e.subtitle, kw]
+        .filter((val) => val !== undefined && val !== null && String(val).trim() !== "")
+        .join(". ");
     });
     const vecs = await embedTexts(texts, 256);
     for (let j = 0; j < chunk.length; j++) {
